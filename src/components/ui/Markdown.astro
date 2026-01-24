@@ -1,0 +1,278 @@
+---
+interface Props {
+  content: string
+  class?: string
+}
+
+const { content, class: className = '' } = Astro.props
+---
+
+<article class={['prose prose-sm max-w-none', ...className]} set:html={content} />
+
+<style>
+  .prose {
+    color: #000;
+    line-height: 1.6;
+  }
+
+  .prose :first-child {
+    margin-top: 0;
+  }
+
+  .prose :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Use :global() for dynamically injected HTML */
+  .prose :global(h1),
+  .prose :global(h2),
+  .prose :global(h3),
+  .prose :global(h4),
+  .prose :global(h5),
+  .prose :global(h6) {
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+    letter-spacing: -0.02em;
+  }
+
+  .prose :global(h1) {
+    font-size: 1.5rem;
+  }
+
+  .prose :global(h2) {
+    font-size: 1.25rem;
+  }
+
+  .prose :global(h3) {
+    font-size: 1.1rem;
+  }
+
+  .prose :global(h4) {
+    font-size: 1rem;
+  }
+
+  .prose :global(h5) {
+    font-size: 0.875rem;
+  }
+
+  .prose :global(h6) {
+    font-size: 0.75rem;
+  }
+
+  .prose :global(p) {
+    margin-bottom: 1em;
+  }
+
+  /* Text formatting - bold, italic, strikethrough */
+  .prose :global(strong),
+  .prose :global(b) {
+    font-weight: 700;
+  }
+
+  .prose :global(em),
+  .prose :global(i) {
+    font-style: italic;
+  }
+
+  .prose :global(del),
+  .prose :global(s) {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .prose :global(mark) {
+    background: #fef08a;
+    padding: 0.1em 0.2em;
+  }
+
+  /* Links */
+  .prose :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .prose :global(a):hover {
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  /* Lists */
+  .prose :global(ul),
+  .prose :global(ol) {
+    list-style-position: outside;
+    padding-left: 1.5em;
+    margin-bottom: 1em;
+  }
+
+  .prose :global(ul) {
+    list-style-type: disc;
+  }
+
+  .prose :global(ol) {
+    list-style-type: decimal;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 0.25em;
+  }
+
+  .prose :global(li) > :global(ul),
+  .prose :global(li) > :global(ol) {
+    margin-top: 0.25em;
+    margin-bottom: 0.25em;
+  }
+
+  /* Task lists */
+  .prose :global(input[type="checkbox"]) {
+    margin-right: 0.5em;
+  }
+
+  .prose :global(li:has(input[type="checkbox"])) {
+    list-style-type: none;
+    padding-left: 0.5em;
+  }
+
+  /* Blockquote */
+  .prose :global(blockquote) {
+    border-left: 2px solid #000;
+    padding-left: 1em;
+    font-style: italic;
+    margin: 1em 0;
+  }
+
+  /* Code */
+  .prose :global(code) {
+    background: #f4f4f4;
+    padding: 0.2em 0.4em;
+    font-size: 0.9em;
+    font-family: 'Courier New', Courier, monospace;
+    border-radius: 3px;
+  }
+
+  .prose :global(pre) {
+    background: #f4f4f4;
+    padding: 1em;
+    overflow-x: auto;
+    margin: 1em 0;
+    border-radius: 5px;
+  }
+
+  .prose :global(pre) :global(code) {
+    background: none;
+    padding: 0;
+    font-size: 0.875em;
+  }
+
+  /* Images */
+  .prose :global(img) {
+    margin: 1em 0;
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+
+  /* Horizontal rule */
+  .prose :global(hr) {
+    border: none;
+    border-top: 1px solid #000;
+    margin: 2em 0;
+  }
+
+  /* Tables */
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    border: 1px solid #000;
+    padding: 0.5em;
+    text-align: left;
+  }
+
+  .prose :global(th) {
+    background: #f4f4f4;
+    font-weight: 700;
+  }
+
+  .prose :global(tr):hover :global(td) {
+    background: #f9f9f9;
+  }
+
+  /* Definition lists */
+  .prose :global(dt) {
+    font-weight: 700;
+  }
+
+  .prose :global(dd) {
+    margin-left: 1.5em;
+    margin-bottom: 1em;
+  }
+
+  /* Subscript and superscript */
+  .prose :global(sub) {
+    font-size: 0.75em;
+    vertical-align: sub;
+  }
+
+  .prose :global(sup) {
+    font-size: 0.75em;
+    vertical-align: super;
+  }
+
+  /* Abbreviations */
+  .prose :global(abbr[title]) {
+    text-decoration: underline dotted;
+    cursor: help;
+  }
+
+  /* Dark mode support */
+  :global(.dark) .prose {
+    color: #fff;
+  }
+
+  :global(.dark) .prose :global(a):hover {
+    background: #fff;
+    color: #000;
+  }
+
+  :global(.dark) .prose :global(code) {
+    background: #333;
+    color: #fbbf24;
+  }
+
+  :global(.dark) .prose :global(pre) {
+    background: #333;
+  }
+
+  :global(.dark) .prose :global(blockquote) {
+    border-left-color: #fff;
+  }
+
+  :global(.dark) .prose :global(hr) {
+    border-top-color: #fff;
+  }
+
+  :global(.dark) .prose :global(th),
+  :global(.dark) .prose :global(td) {
+    border-color: #555;
+  }
+
+  :global(.dark) .prose :global(th) {
+    background: #333;
+  }
+
+  :global(.dark) .prose :global(tr):hover :global(td) {
+    background: #222;
+  }
+
+  :global(.dark) .prose :global(mark) {
+    background: #854d0e;
+    color: #fff;
+  }
+</style>

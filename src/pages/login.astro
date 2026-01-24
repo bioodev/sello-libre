@@ -1,0 +1,108 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { useEffect } from "astro:js";
+---
+
+<Layout title="Login - Netlabel Admin">
+  <section class="section flex items-center justify-center">
+    <div class="w-full max-w-md">
+      <div class="bg-white p-8">
+        <h1 class="text-2xl font-bold uppercase mb-6 text-center">
+          Admin Login
+        </h1>
+
+        <form id="login-form" class="space-y-4" method="POST">
+          <div>
+            <label for="email" class="block text-sm font-bold mb-1 uppercase">
+              Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              autocomplete="email"
+            />
+          </div>
+
+          <div>
+            <label
+              for="password"
+              class="block text-sm font-bold mb-1 uppercase"
+            >
+              Password
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              autocomplete="current-password"
+            />
+          </div>
+
+          <div
+            id="error"
+            class="hidden bg-red-50 border border-red-600 text-red-600 p-3 text-sm"
+          >
+            Invalid email or password
+          </div>
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="w-full bg-black text-white font-bold py-2 px-4 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          >
+            Login
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById("login-form");
+  const errorDiv = document.getElementById("error");
+  const submitBtn = document.getElementById("submit-btn");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Logging in...";
+    }
+
+    try {
+      const response = await fetch("/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (response.ok) {
+        window.location.href = "/admin";
+      } else {
+        const json = await response.json();
+        errorDiv?.classList.remove("hidden");
+        if (json.message && errorDiv) {
+          errorDiv.textContent = json.message;
+        }
+      }
+    } catch {
+      errorDiv?.classList.remove("hidden");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Login";
+      }
+    }
+  });
+</script>

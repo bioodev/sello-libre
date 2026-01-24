@@ -1,0 +1,154 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import { createDB } from '@/db'
+import { artists } from '@/db/schema'
+import { isNull, desc } from 'drizzle-orm'
+
+const db = createDB(Astro.locals.db)
+
+// Fetch all artists for dropdown
+const artistsData = await db
+  .select({
+    id: artists.id,
+    name: artists.name,
+  })
+  .from(artists)
+  .where(isNull(artists.deletedAt))
+  .orderBy(desc(artists.createdAt))
+---
+
+<Layout title="Artist Registration - Netlabel">
+  <section class="section">
+    <div class="container max-w-xl mx-auto">
+      <div class="mb-8 text-center">
+        <h1 class="text-4xl font-black uppercase tracking-tighter mb-2">Artist Account</h1>
+        <p class="text-gray-600">Create your artist account to manage your releases</p>
+      </div>
+
+      <form id="artist-register-form" class="space-y-6">
+        <div>
+          <label class="block text-sm font-bold mb-1 uppercase">Select Your Artist Profile *</label>
+          <select
+            name="artistId"
+            required
+            class="w-full border border-black p-2 bg-white text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          >
+            <option value="">Select your artist...</option>
+            {artistsData.map((artist) => (
+              <option value={artist.id}>{artist.name}</option>
+            ))}
+          </select>
+          {artistsData.length === 0 && (
+            <p class="text-xs text-red-600 mt-1">
+              No artists found. Please contact an administrator to create one first.
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold mb-1 uppercase">Email *</label>
+          <input
+            type="email"
+            name="email"
+            required
+            class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            placeholder="your@email.com"
+            autocomplete="email"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold mb-1 uppercase">Password *</label>
+          <input
+            type="password"
+            name="password"
+            required
+            minlength="8"
+            class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            placeholder="At least 8 characters"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold mb-1 uppercase">Confirm Password *</label>
+          <input
+            type="password"
+            name="confirmPassword"
+            required
+            minlength="8"
+            class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            placeholder="Repeat password"
+            autocomplete="new-password"
+          />
+        </div>
+
+        <div class="bg-gray-50 border border-black p-4 text-sm">
+          <p class="font-bold mb-2">📋 What you'll be able to do:</p>
+          <ul class="list-disc list-inside space-y-1 text-gray-600">
+            <li>Create and manage your releases (albums, EPs, singles)</li>
+            <li>Upload tracks and audio files</li>
+            <li>Set cover images and metadata</li>
+            <li>Control when your releases are published</li>
+          </ul>
+        </div>
+
+        <div id="error" class="hidden bg-red-50 border border-red-600 text-red-600 p-3 text-sm">
+          Error creating account
+        </div>
+
+        <button
+          type="submit"
+          class="w-full bg-black text-white font-bold py-3 px-6 uppercase focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        >
+          Create Artist Account
+        </button>
+
+        <p class="text-center text-sm text-gray-500">
+          Already have an account? <a href="/login" class="underline hover:text-black">Login</a>
+        </p>
+      </form>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById('artist-register-form') as HTMLFormElement
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+
+    const formData = new FormData(form)
+    const password = formData.get('password')
+    const confirmPassword = formData.get('confirmPassword')
+
+    if (password !== confirmPassword) {
+      const errorDiv = document.getElementById('error')!
+      errorDiv.textContent = 'Passwords do not match'
+      errorDiv.classList.remove('hidden')
+      return
+    }
+
+    const data = {
+      artistId: Number(formData.get('artistId')),
+      email: formData.get('email'),
+      password,
+    }
+
+    const response = await fetch('/api/auth/register-artist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+
+    if (response.ok) {
+      // Redirect to artist dashboard
+      window.location.href = '/artist/dashboard'
+    } else {
+      const error = await response.json()
+      const errorDiv = document.getElementById('error')!
+      errorDiv.textContent = error.message || 'Error creating account'
+      errorDiv.classList.remove('hidden')
+    }
+  })
+</script>

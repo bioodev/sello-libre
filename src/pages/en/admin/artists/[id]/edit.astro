@@ -1,0 +1,10 @@
+---
+import AdminArtistEditorPage from "@/components/pages/admin/AdminArtistEditorPage.astro";
+
+const { id } = Astro.params;
+const artistId = id ? parseInt(id) : undefined;
+
+export const prerender = false;
+---
+
+<AdminArtistEditorPage id={artistId} />

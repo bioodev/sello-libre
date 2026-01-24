@@ -1,0 +1,25 @@
+name = "netlabel"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "netlabel_db"
+database_name = "netlabel-db"
+database_id = "58e6c409-ff39-47d4-bd5e-5f9b8944888f"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "netlabel-media"
+remote = true
+
+[vars]
+ENVIRONMENT = "development"
+# Set to "true" ONLY for development/testing if you need direct R2 URLs
+# Production should ALWAYS use worker endpoints (default: false)
+USE_DIRECT_R2_URLS = "false"
+
+# Secrets (set with: wrangler secret put JWT_SECRET)
+# JWT_SECRET = "your-secret-key-here"
+# ADMIN_PASSWORD_HASH = "your-hashed-password"

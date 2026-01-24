@@ -1,0 +1,115 @@
+---
+/**
+ * JSON-LD Structured Data Component
+ * Adds schema.org markup for SEO and rich snippets
+ */
+interface Props {
+  type: 'WebSite' | 'WebPage' | 'MusicRelease' | 'MusicGroup' | 'Organization' | 'BreadcrumbList'
+  data: Record<string, any>
+}
+
+const { type, data } = Astro.props
+
+// Generate JSON-LD based on type
+const jsonLd = generateJsonLd(type, data)
+
+function generateJsonLd(type: string, data: Record<string, any>) {
+  const base = {
+    '@context': 'https://schema.org',
+  }
+
+  switch (type) {
+    case 'WebSite':
+      return {
+        ...base,
+        '@type': 'WebSite',
+        url: data.url,
+        name: data.name,
+        description: data.description,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${data.url}/search?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      }
+
+    case 'WebPage':
+      return {
+        ...base,
+        '@type': 'WebPage',
+        url: data.url,
+        name: data.title,
+        description: data.description,
+        inLanguage: data.locale || 'es',
+        isPartOf: {
+          '@type': 'WebSite',
+          url: data.siteUrl,
+        },
+      }
+
+    case 'MusicRelease':
+      return {
+        ...base,
+        '@type': 'MusicRelease',
+        name: data.title,
+        catalogNumber: data.catalogNumber,
+        datePublished: data.releaseDate,
+        byArtist: data.artists?.map((artist: any) => ({
+          '@type': 'MusicGroup',
+          name: artist.name,
+        })),
+        image: data.coverUrl,
+        url: data.url,
+        publisher: {
+          '@type': 'Organization',
+          name: data.label,
+        },
+        license: data.license || 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+      }
+
+    case 'MusicGroup':
+      return {
+        ...base,
+        '@type': 'MusicGroup',
+        name: data.name,
+        url: data.url,
+        image: data.imageUrl,
+        description: data.bio,
+        sameAs: data.socialLinks?.filter(Boolean),
+      }
+
+    case 'Organization':
+      return {
+        ...base,
+        '@type': 'Organization',
+        name: data.name,
+        url: data.url,
+        logo: data.logoUrl,
+        description: data.description,
+        sameAs: data.socialLinks?.filter(Boolean),
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'customer service',
+          email: data.contactEmail,
+        },
+      }
+
+    case 'BreadcrumbList':
+      return {
+        ...base,
+        '@type': 'BreadcrumbList',
+        itemListElement: data.items?.map((item: any, index: number) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.name,
+          item: item.url,
+        })),
+      }
+
+    default:
+      return base
+  }
+}
+---
+
+<Fragment set:html={`<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`} />

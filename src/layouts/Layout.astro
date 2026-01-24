@@ -1,0 +1,280 @@
+---
+import "../styles/global.css";
+import Navbar from "@/components/Navbar.astro";
+import Footer from "@/components/Footer.astro";
+import { ViewTransitions } from "astro:transitions";
+import AudioPlayer from "@/components/player/AudioPlayer";
+import { createDB } from "@/db";
+import { siteSettings } from "@/db/schema";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import { getLocale } from "@/i18n/utils";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  schema?: Record<string, any>;
+}
+
+// Get site settings from database
+const db = createDB(Astro.locals.db);
+const siteConfigData = await db.select().from(siteSettings).limit(1);
+
+const siteConfig = siteConfigData[0];
+
+import { getTranslations } from "@/i18n/utils";
+const t = getTranslations(Astro);
+const locale = getLocale(Astro);
+
+// Use settings or defaults
+const siteName = siteConfig?.siteName || "Netlabel";
+const siteUrl = siteConfig?.siteUrl || "https://localhost:8788";
+const logoUrl = siteConfig?.logoUrl;
+const faviconUrl = siteConfig?.faviconUrl;
+const slogan = siteConfig?.slogan;
+
+const canonicalURL = new URL(Astro.url.pathname, siteUrl);
+
+const defaultDescription =
+  siteConfig?.description ||
+  t.layout?.defaultDescription ||
+  "Independent music label featuring cutting-edge electronic music.";
+const metaTitle = siteConfig?.metaTitle;
+const metaDescription = siteConfig?.metaDescription;
+const metaKeywords =
+  siteConfig?.metaKeywords ||
+  t.layout?.metaKeywords ||
+  "netlabel, electronic music, experimental, free download";
+
+// Override with props if provided
+const {
+  title = metaTitle ||
+    `${siteName} - ${t.home?.subtitle || "Independent Music Label"}`,
+  description = metaDescription || defaultDescription,
+  image = logoUrl || "/og-image.jpg",
+  schema,
+} = Astro.props;
+
+// Build hreflang URLs for multilingual SEO
+const currentPath = Astro.url.pathname;
+
+// Get the path without locale prefix
+const pathWithoutLocale = currentPath
+  .replace(/^\/(en)\//, "/")
+  .replace(/^\/(en)$/, "");
+
+// Build alternate URLs
+const esUrl = new URL(pathWithoutLocale || "/", siteUrl).toString();
+const enUrl = new URL(
+  `/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
+  siteUrl,
+).toString();
+
+// Collect social links for structured data
+const socialLinks = [
+  siteConfig?.soundcloudUrl,
+  siteConfig?.bandcampUrl,
+  siteConfig?.instagramUrl,
+  siteConfig?.twitterUrl,
+  siteConfig?.youtubeUrl,
+  siteConfig?.spotifyUrl,
+  siteConfig?.discordUrl,
+  siteConfig?.telegramUrl,
+].filter(Boolean);
+
+// Default WebPage schema
+const defaultSchema = {
+  type: "WebPage" as const,
+  data: {
+    url: canonicalURL.toString(),
+    title,
+    description,
+    locale,
+    siteUrl,
+  },
+};
+
+// Use provided schema or default
+const schemaData = schema || defaultSchema;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href={faviconUrl || "/favicon.svg"} />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Dark Mode - Prevent FOUC on initial load -->
+    <script is:inline>
+      // Apply theme immediately to prevent flash on first load
+      (function () {
+        if (
+          localStorage.theme === "dark" ||
+          (!("theme" in localStorage) &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches)
+        ) {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        } else {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.style.colorScheme = "light";
+        }
+      })();
+    </script>
+
+    <!-- ViewTransitions theme persistence - runs once globally -->
+    <script>
+      // This script persists across ViewTransitions
+      function applyTheme(doc = document) {
+        const isDark =
+          localStorage.theme === "dark" ||
+          (!("theme" in localStorage) &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+        if (isDark) {
+          doc.documentElement.classList.add("dark");
+          doc.documentElement.style.colorScheme = "dark";
+        } else {
+          doc.documentElement.classList.remove("dark");
+          doc.documentElement.style.colorScheme = "light";
+        }
+      }
+
+      // Apply theme to the new document before swap
+      document.addEventListener("astro:before-swap", (event) => {
+        applyTheme(event.newDocument);
+      });
+
+      // Re-apply after page load (for non-transition navigations)
+      document.addEventListener("astro:page-load", () => {
+        applyTheme();
+      });
+    </script>
+
+    <!-- DNS Prefetch for performance -->
+    <link rel="dns-prefetch" href="https://archive.org" />
+    <link rel="preconnect" href={siteUrl} />
+
+    <!-- SEO -->
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Multilingual SEO: hreflang tags -->
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={esUrl} />
+
+    <meta name="description" content={description} />
+    <meta
+      name="keywords"
+      content={metaKeywords ||
+        "netlabel, electronic music, experimental, free download"}
+    />
+    <meta name="author" content={siteName} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, siteUrl)} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content={locale === "es" ? "es_CL" : "en_US"} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(image, siteUrl)} />
+    <meta
+      name="twitter:site"
+      content={siteConfig?.twitterUrl?.replace("https://twitter.com/", "@")}
+    />
+
+    <title>{title}</title>
+
+    <!-- Sitemap reference for search engines -->
+    <link
+      rel="sitemap"
+      href={`${siteUrl.replace(/\/$/, "")}/api/sitemap.xml`}
+    />
+
+    <!-- JSON-LD Structured Data -->
+    <JsonLd type={schemaData.type} data={schemaData.data} />
+
+    <!-- Organization Schema -->
+    <JsonLd
+      type="Organization"
+      data={{
+        name: siteName,
+        url: siteUrl,
+        logoUrl,
+        description: defaultDescription,
+        socialLinks,
+        contactEmail: siteConfig?.contactEmail,
+      }}
+    />
+
+    <ViewTransitions />
+  </head>
+  <body>
+    <!-- SVG Filters for liquid glass effect -->
+    <svg width="0" height="0" style="position: absolute;">
+      <defs>
+        <filter id="glass-distortion" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.008 0.008"
+            numOctaves="2"
+            seed="92"
+            result="noise"
+          />
+          <feGaussianBlur
+            in="noise"
+            stdDeviation="2"
+            result="blurred"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="blurred"
+            scale="150"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+
+    <Navbar {siteName} {logoUrl} {slogan} />
+    <main class="min-h-screen pb-32">
+      <slot />
+    </main>
+    <Footer {siteName} {siteUrl} />
+    <AudioPlayer client:load transition:persist />
+
+    <script is:inline>
+      // Expose globals for audio player
+      window.netlabel = window.netlabel || {};
+      window.netlabel.playlist = JSON.parse(
+        localStorage.getItem("netlabel_playlist") || "[]",
+      );
+    </script>
+
+    <!-- Service Worker Registration -->
+    <script is:inline>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("/sw.js")
+            .then(() => console.log("Service Worker registered"))
+            .catch((err) =>
+              console.log("Service Worker registration failed:", err),
+            );
+        });
+      }
+    </script>
+  </body>
+</html>

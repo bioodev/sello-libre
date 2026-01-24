@@ -1,0 +1,163 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { artists, releases, releaseArtists } from "@/db/schema";
+import { isNull, desc, eq } from "drizzle-orm";
+import { getTranslations, getLocalizedPath } from "@/i18n/utils";
+
+const db = createDB(Astro.locals.db);
+const t = getTranslations(Astro);
+
+// Fetch all artists with release count
+const artistsData = await db
+    .select({
+        id: artists.id,
+        slug: artists.slug,
+        name: artists.name,
+        imageUrl: artists.imageUrl,
+    })
+    .from(artists)
+    .where(isNull(artists.deletedAt))
+    .orderBy(desc(artists.createdAt));
+
+// Get release count for each artist
+const artistsWithCounts = await Promise.all(
+    artistsData.map(async (artist) => {
+        const releaseCount = await db
+            .select({ count: releases.id })
+            .from(releases)
+            .innerJoin(
+                releaseArtists,
+                eq(releases.id, releaseArtists.releaseId),
+            )
+            .where(eq(releaseArtists.artistId, artist.id));
+
+        return {
+            ...artist,
+            releaseCount: releaseCount.length,
+        };
+    }),
+);
+---
+
+<Layout title={`Manage Artists - Admin`}>
+    <section class="section">
+        <div class="container">
+            <div
+                class="flex items-center justify-between mb-8 pb-4 border-b-2 border-current"
+            >
+                <div>
+                    <p class="font-mono text-xs uppercase opacity-50 mb-1">
+                        /// ARTIST MANAGEMENT
+                    </p>
+                    <h1
+                        class="font-display text-4xl md:text-5xl tracking-tight"
+                    >
+                        {t.admin.artists}
+                    </h1>
+                </div>
+                <a
+                    href={getLocalizedPath("/admin/artists/new", Astro)}
+                    class="btn-brutalist btn-accent"
+                >
+                    + {t.admin.newArtist}
+                </a>
+            </div>
+
+            <div class="space-y-3">
+                {
+                    artistsWithCounts.map((artist) => (
+                        <div class="flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-all group corner-accent">
+                            <img
+                                src={
+                                    artist.imageUrl || "/placeholder-artist.jpg"
+                                }
+                                alt={artist.name}
+                                class="w-20 h-20 object-cover border-2 border-current group-hover:scale-105 transition-transform"
+                            />
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg link-accent">
+                                    {artist.name}
+                                </h3>
+                                <p class="text-sm opacity-60">
+                                    {artist.releaseCount} releases
+                                </p>
+                            </div>
+                            <div class="flex gap-2">
+                                <a
+                                    href={getLocalizedPath(
+                                        `/artists/${artist.slug}`,
+                                        Astro,
+                                    )}
+                                    target="_blank"
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                >
+                                    View
+                                </a>
+                                <a
+                                    href={getLocalizedPath(
+                                        `/admin/artists/${artist.id}/edit`,
+                                        Astro,
+                                    )}
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                >
+                                    {t.admin.edit}
+                                </a>
+                                <button
+                                    class="px-4 py-2 text-sm font-bold uppercase border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                                    data-artist-id={artist.id}
+                                    data-artist-name={artist.name}
+                                    onclick="deleteArtist(this)"
+                                >
+                                    {t.admin.delete}
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
+
+            {
+                artistsWithCounts.length === 0 && (
+                    <div class="text-center py-12 border-2 border-dashed border-current opacity-50">
+                        <p class="font-mono text-sm uppercase mb-4">
+                            No artists yet.
+                        </p>
+                        <a
+                            href={getLocalizedPath("/admin/artists/new", Astro)}
+                            class="btn-brutalist inline-block"
+                        >
+                            {t.admin.newArtist}
+                        </a>
+                    </div>
+                )
+            }
+        </div>
+    </section>
+</Layout>
+
+<script is:inline>
+    async function deleteArtist(button) {
+        const artistId = button.dataset.artistId;
+        const artistName = button.dataset.artistName;
+
+        if (
+            !confirm(
+                `Are you sure you want to delete "${artistName}"? This will also delete all their releases.`,
+            )
+        ) {
+            return;
+        }
+
+        const response = await fetch(`/api/admin/artists/${artistId}`, {
+            method: "DELETE",
+        });
+
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            const error = await response.json();
+            alert(error.message || "Error deleting artist");
+        }
+    }
+</script>

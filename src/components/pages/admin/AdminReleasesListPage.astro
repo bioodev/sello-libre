@@ -1,0 +1,263 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { releases, artists, releaseArtists, tracks } from "@/db/schema";
+import { isNull, desc, eq } from "drizzle-orm";
+import { getTranslations, getLocalizedPath, getLocale } from "@/i18n/utils";
+
+const db = createDB(Astro.locals.db);
+const t = getTranslations(Astro);
+const locale = getLocale(Astro);
+
+// Fetch all releases (including draft and hidden for admin)
+const releasesData = await db
+    .select({
+        id: releases.id,
+        slug: releases.slug,
+        catalogNumber: releases.catalogNumber,
+        title: releases.title,
+        coverUrl: releases.coverUrl,
+        releaseDate: releases.releaseDate,
+        type: releases.type,
+        status: releases.status,
+    })
+    .from(releases)
+    .where(isNull(releases.deletedAt))
+    .orderBy(desc(releases.releaseDate));
+
+// Get artists and track count for each release
+const releasesWithDetails = await Promise.all(
+    releasesData.map(async (release) => {
+        const releaseArtistsData = await db
+            .select({ name: artists.name })
+            .from(releaseArtists)
+            .innerJoin(artists, eq(releaseArtists.artistId, artists.id))
+            .where(eq(releaseArtists.releaseId, release.id));
+
+        const trackCount = await db
+            .select({ count: tracks.id })
+            .from(tracks)
+            .where(eq(tracks.releaseId, release.id));
+
+        return {
+            ...release,
+            artists: releaseArtistsData.map((a) => a.name).join(", "),
+            trackCount: trackCount.length,
+        };
+    }),
+);
+
+// Format date
+function formatDate(timestamp: number) {
+    const date = new Date(timestamp * 1000);
+    return date.toLocaleDateString(locale === "es" ? "es-CL" : "en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+    });
+}
+
+// Get status label
+function getStatusLabel(status: string) {
+    switch (status) {
+        case "published":
+            return locale === "es" ? "Publicado" : "Published";
+        case "draft":
+            return locale === "es" ? "Borrador" : "Draft";
+        case "hidden":
+            return locale === "es" ? "Oculto" : "Hidden";
+        default:
+            return status;
+    }
+}
+---
+
+<Layout title={`Manage Releases - Admin`}>
+    <section class="section">
+        <div class="container">
+            <div
+                class="flex items-center justify-between mb-8 pb-4 border-b-2 border-current"
+            >
+                <div>
+                    <p class="font-mono text-xs uppercase opacity-50 mb-1">
+                        /// RELEASE MANAGEMENT
+                    </p>
+                    <h1
+                        class="font-display text-4xl md:text-5xl tracking-tight"
+                    >
+                        {t.admin.releases}
+                    </h1>
+                </div>
+                <a
+                    href={getLocalizedPath("/admin/releases/new", Astro)}
+                    class="btn-brutalist btn-accent"
+                >
+                    + {t.admin.newRelease}
+                </a>
+            </div>
+
+            <!-- Status filter -->
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button
+                    onclick="filterByStatus('all')"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current bg-current text-(--bg-primary)"
+                    data-status="all">All</button
+                >
+                <button
+                    onclick="filterByStatus('published')"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                    data-status="published">Published</button
+                >
+                <button
+                    onclick="filterByStatus('draft')"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                    data-status="draft">Drafts</button
+                >
+                <button
+                    onclick="filterByStatus('hidden')"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                    data-status="hidden">Hidden</button
+                >
+            </div>
+
+            <div class="space-y-3">
+                {
+                    releasesWithDetails.map((release) => (
+                        <div
+                            class="release-item flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-all group corner-accent"
+                            data-status={release.status}
+                        >
+                            <img
+                                src={
+                                    release.coverUrl || "/placeholder-cover.jpg"
+                                }
+                                alt={release.title}
+                                class="w-20 h-20 object-cover border-2 border-current group-hover:scale-105 transition-transform"
+                            />
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="font-bold text-lg link-accent">
+                                        {release.title}
+                                    </h3>
+                                    <span
+                                        class={`badge text-xs ${release.status === "published" ? "" : release.status === "draft" ? "bg-yellow-500" : "bg-gray-500"}`}
+                                    >
+                                        {getStatusLabel(release.status)}
+                                    </span>
+                                </div>
+                                <p class="text-sm opacity-70">
+                                    {release.artists}
+                                </p>
+                                <div class="flex gap-3 mt-1 text-xs font-mono opacity-50">
+                                    <span>{release.catalogNumber}</span>
+                                    <span>{release.trackCount} tracks</span>
+                                    <span>
+                                        {formatDate(release.releaseDate)}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 flex-wrap">
+                                <a
+                                    href={getLocalizedPath(
+                                        `/releases/${release.slug}`,
+                                        Astro,
+                                    )}
+                                    target="_blank"
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                >
+                                    View
+                                </a>
+                                <a
+                                    href={getLocalizedPath(
+                                        `/admin/releases/${release.id}/edit`,
+                                        Astro,
+                                    )}
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                >
+                                    {t.admin.edit}
+                                </a>
+                                <button
+                                    class="px-4 py-2 text-sm font-bold uppercase border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                                    data-release-id={release.id}
+                                    data-release-title={release.title}
+                                    onclick="deleteRelease(this)"
+                                >
+                                    {t.admin.delete}
+                                </button>
+                            </div>
+                        </div>
+                    ))
+                }
+            </div>
+
+            {
+                releasesWithDetails.length === 0 && (
+                    <div class="text-center py-12 border-2 border-dashed border-current opacity-50">
+                        <p class="font-mono text-sm uppercase mb-4">
+                            No releases yet.
+                        </p>
+                        <a
+                            href={getLocalizedPath(
+                                "/admin/releases/new",
+                                Astro,
+                            )}
+                            class="btn-brutalist inline-block"
+                        >
+                            {t.admin.newRelease}
+                        </a>
+                    </div>
+                )
+            }
+        </div>
+    </section>
+</Layout>
+
+<script is:inline>
+    // Filter releases by status
+    function filterByStatus(status) {
+        const items = document.querySelectorAll(".release-item");
+        const buttons = document.querySelectorAll(".status-filter");
+
+        // Update button styles
+        buttons.forEach((btn) => {
+            const btnStatus = btn.getAttribute("data-status");
+            if (btnStatus === status) {
+                btn.className =
+                    "status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current bg-current text-(--bg-primary)";
+            } else {
+                btn.className =
+                    "status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all";
+            }
+        });
+
+        // Filter items
+        items.forEach((item) => {
+            const itemStatus = item.getAttribute("data-status");
+            if (status === "all" || itemStatus === status) {
+                item.style.display = "flex";
+            } else {
+                item.style.display = "none";
+            }
+        });
+    }
+
+    async function deleteRelease(button) {
+        const releaseId = button.dataset.releaseId;
+        const releaseTitle = button.dataset.releaseTitle;
+
+        if (!confirm(`Are you sure you want to delete "${releaseTitle}"?`)) {
+            return;
+        }
+
+        const response = await fetch(`/api/admin/releases/${releaseId}`, {
+            method: "DELETE",
+        });
+
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            const error = await response.json();
+            alert(error.message || "Error deleting release");
+        }
+    }
+</script>

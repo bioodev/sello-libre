@@ -1,0 +1,83 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { artists } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { ArtistForm } from "@/components/admin/ArtistForm";
+import { getTranslations, getLocalizedPath, getLocale } from "@/i18n/utils";
+
+interface Props {
+    id?: string | number;
+}
+
+const { id } = Astro.props;
+const db = createDB(Astro.locals.db);
+const t = getTranslations(Astro) as any;
+const locale = getLocale(Astro);
+
+let artist = null;
+
+if (id && id !== "new") {
+    const artistId = typeof id === "string" ? parseInt(id) : id;
+    if (!isNaN(artistId)) {
+        artist = await db
+            .select()
+            .from(artists)
+            .where(eq(artists.id, artistId))
+            .get();
+    }
+
+    if (!artist) {
+        return Astro.redirect("/404");
+    }
+}
+
+const labels = {
+    name: t.form?.name || "Name",
+    image: t.form?.image || "Image",
+    bioMarkdown: t.form?.bioMarkdown || "Biography (Markdown)",
+    bioPlaceholder: t.form?.bioPlaceholder || "Artist biography...",
+    create: t.form?.createArtist || "Create Artist",
+    update: t.form?.updateArtist || "Update Artist",
+    creating: t.form?.creating || "Creating...",
+    saving: t.form?.saving || "Saving...",
+    required: t.form?.required || "Required",
+    upload: t.upload,
+    markdown: t.markdown,
+};
+
+const initialData = artist
+    ? {
+          ...artist,
+          imageUrl: artist.imageUrl || "",
+          bioMarkdown: artist.bioMarkdown || "",
+      }
+    : undefined;
+
+const title = artist
+    ? `${t.admin?.editArtist || "Edit Artist"}: ${artist.name}`
+    : t.admin?.newArtist || "New Artist";
+---
+
+<Layout title={`${title} - Admin`}>
+    <section class="section">
+        <div class="container max-w-2xl">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-3xl font-black uppercase">{title}</h1>
+                <a
+                    href={getLocalizedPath("/admin/artists", Astro)}
+                    class="text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black rounded"
+                >
+                    {t.admin?.cancel || "Cancel"}
+                </a>
+            </div>
+
+            <ArtistForm
+                initialData={initialData}
+                isEdit={!!artist}
+                labels={labels}
+                client:load
+            />
+        </div>
+    </section>
+</Layout>

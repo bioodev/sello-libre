@@ -1,0 +1,119 @@
+---
+import { createDB } from '@/db'
+import { siteSettings } from '@/db/schema'
+import { getTranslations, getLocale, getLocalizedPath } from '@/i18n/utils'
+
+interface Props {
+  siteName?: string
+  siteUrl?: string
+}
+
+// Get site settings from database
+const db = createDB(Astro.locals.db)
+const settingsData = await db
+  .select()
+  .from(siteSettings)
+  .limit(1)
+
+const settings = settingsData[0]
+
+const { siteName = 'Netlabel', siteUrl = 'https://localhost:8788' } = Astro.props
+
+const currentYear = new Date().getFullYear()
+
+// i18n
+const locale = getLocale(Astro)
+const t = getTranslations(Astro)
+
+// Social links from settings
+const socialLinks = [
+  { name: 'SoundCloud', url: settings?.soundcloudUrl, icon: 'soundcloud' },
+  { name: 'Bandcamp', url: settings?.bandcampUrl, icon: 'bandcamp' },
+  { name: 'Instagram', url: settings?.instagramUrl, icon: 'instagram' },
+  { name: 'X / Twitter', url: settings?.twitterUrl, icon: 'twitter' },
+  { name: 'YouTube', url: settings?.youtubeUrl, icon: 'youtube' },
+  { name: 'Spotify', url: settings?.spotifyUrl, icon: 'spotify' },
+  { name: 'Discord', url: settings?.discordUrl, icon: 'discord' },
+  { name: 'Telegram', url: settings?.telegramUrl, icon: 'telegram' },
+].filter(link => link.url)
+
+const footerText = settings?.footerText || `© ${currentYear} ${siteName}. ${t.footerRights}`
+---
+
+<footer class="bg-black text-white">
+  <div class="container">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-12">
+      <!-- Company -->
+      <div>
+        <h4 class="text-sm font-bold uppercase mb-4">{t.footerNetlabel}</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href={getLocalizedPath('/about', Astro)} class="hover:text-gray-400">{t.navAbout}</a></li>
+          {settings?.contactEmail && (
+            <li><a href={`mailto:${settings.contactEmail}`} class="hover:text-gray-400">Contact</a></li>
+          )}
+          <li><a href={getLocalizedPath('/artists', Astro)} class="hover:text-gray-400">{t.navArtists}</a></li>
+          <li><a href={getLocalizedPath('/releases', Astro)} class="hover:text-gray-400">{t.navReleases}</a></li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div>
+        <h4 class="text-sm font-bold uppercase mb-4">{t.footerCommunity}</h4>
+        <ul class="space-y-2 text-sm">
+          {settings?.discordUrl && (
+            <li><a href={settings.discordUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Discord</a></li>
+          )}
+          {settings?.telegramUrl && (
+            <li><a href={settings.telegramUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Telegram</a></li>
+          )}
+          <li><span class="text-gray-500">{t.footerNewsletter}</span></li>
+        </ul>
+      </div>
+
+      <!-- Music -->
+      <div>
+        <h4 class="text-sm font-bold uppercase mb-4">{t.footerStreaming}</h4>
+        <ul class="space-y-2 text-sm">
+          {settings?.bandcampUrl && (
+            <li><a href={settings.bandcampUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Bandcamp</a></li>
+          )}
+          {settings?.soundcloudUrl && (
+            <li><a href={settings.soundcloudUrl} target="_blank" rel="noopener" class="hover:text-gray-400">SoundCloud</a></li>
+          )}
+          {settings?.spotifyUrl && (
+            <li><a href={settings.spotifyUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Spotify</a></li>
+          )}
+          {settings?.youtubeUrl && (
+            <li><a href={settings.youtubeUrl} target="_blank" rel="noopener" class="hover:text-gray-400">YouTube</a></li>
+          )}
+        </ul>
+      </div>
+
+      <!-- Connect -->
+      <div>
+        <h4 class="text-sm font-bold uppercase mb-4">{t.footerFollowUs}</h4>
+        <ul class="space-y-2 text-sm">
+          {settings?.instagramUrl && (
+            <li><a href={settings.instagramUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Instagram</a></li>
+          )}
+          {settings?.twitterUrl && (
+            <li><a href={settings.twitterUrl} target="_blank" rel="noopener" class="hover:text-gray-400">X / Twitter</a></li>
+          )}
+          {socialLinks.length === 0 && (
+            <li class="text-gray-500 italic">{t.footerMoreLinks}</li>
+          )}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom -->
+    <div class="border-t border-gray-800 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
+      <p class="text-xs text-gray-400">
+        {footerText}
+      </p>
+      <p class="text-xs text-gray-500">
+        {t.footerMadeWith} Astro + Cloudflare
+      </p>
+    </div>
+  </div>
+</footer>

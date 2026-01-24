@@ -1,0 +1,158 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import { createDB } from '@/db'
+import { releases, artists, releaseArtists, tracks } from '@/db/schema'
+import { eq, isNull, desc, count } from 'drizzle-orm'
+
+const db = createDB(Astro.locals.db)
+
+// Get artist ID from session (would need middleware to populate)
+// For now, we'll get it from localStorage cookie/session
+const sessionCookie = Astro.cookies.get('netlabel_session')?.value
+
+// Fetch current user (we'll need to validate session and get user)
+// For now, placeholder logic - in production this would come from secure middleware
+let currentUser = null
+let artistId = null
+
+if (sessionCookie) {
+  // In production, validate session and get user from DB
+  // For now, we'll use client-side JavaScript to show content based on role
+}
+
+// Placeholder - in production, get from validated session
+const artistReleasesData = []
+const stats = { releases: 0, tracks: 0 }
+---
+
+<Layout title="Artist Dashboard - Netlabel">
+  <section class="section">
+    <div class="container">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h1 class="text-3xl font-black uppercase">Artist Dashboard</h1>
+          <p class="text-gray-600">Manage your releases and music</p>
+        </div>
+        <a
+          href="/artist/releases/new"
+          class="bg-black text-white px-4 py-2 text-sm font-bold uppercase hover:bg-gray-800"
+        >
+          + Add Release
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-12">
+        <div class="border border-black p-4 bg-white">
+          <p class="text-2xl font-bold">{stats.releases}</p>
+          <p class="text-sm text-gray-500">Releases</p>
+        </div>
+        <div class="border border-black p-4 bg-white">
+          <p class="text-2xl font-bold">{stats.tracks}</p>
+          <p class="text-sm text-gray-500">Tracks</p>
+        </div>
+      </div>
+
+      <h2 class="text-xl font-bold uppercase mb-6 pb-2">Your Releases</h2>
+
+      <div id="releases-container" class="space-y-3">
+        <p class="text-gray-500">Loading your releases...</p>
+      </div>
+
+      <div id="releases-empty" class="hidden text-center py-12 border-2 border-dashed border-gray-300">
+        <p class="text-gray-500 mb-4">You don't have any releases yet.</p>
+        <a
+          href="/artist/releases/new"
+          class="inline-block bg-black text-white px-4 py-2 text-sm font-bold uppercase"
+        >
+          Add Your First Release
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script is:inline>
+  // Load artist's releases from API
+  async function loadArtistReleases() {
+    try {
+      const response = await fetch('/api/artist/releases')
+      const data = await response.json()
+
+      if (data.releases && data.releases.length > 0) {
+        const container = document.getElementById('releases-container')!
+        const emptyDiv = document.getElementById('releases-empty')!
+
+        container.innerHTML = data.releases.map((release: any) => `
+          <div class="flex items-center gap-4 p-4 border border-black hover:bg-gray-50 transition-colors">
+            <img
+              src="${release.coverUrl || '/placeholder-cover.jpg'}"
+              alt="${release.title}"
+              class="w-16 h-16 object-cover border border-black"
+            />
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold">${release.title}</h3>
+                <span class="px-2 py-0.5 text-xs font-medium border rounded-full ${getStatusBadgeClass(release.status)}">
+                  ${getStatusLabel(release.status)}
+                </span>
+              </div>
+              <p class="text-sm text-gray-500">${release.catalogNumber}</p>
+              <div class="flex gap-3 mt-1 text-xs text-gray-400">
+                <span>${release.type}</span>
+                <span>${release.trackCount} tracks</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <a
+                href="/artist/releases/${release.id}/edit"
+                class="px-3 py-1.5 text-sm border border-black bg-black text-white hover:bg-gray-800 transition-colors"
+              >
+                Edit
+              </a>
+              <a
+                href="/releases/${release.slug}"
+                target="_blank"
+                class="px-3 py-1.5 text-sm border border-black bg-white text-black hover:bg-gray-100 transition-colors"
+              >
+                View
+              </a>
+            </div>
+          </div>
+        `).join('')
+
+        emptyDiv.classList.add('hidden')
+      } else {
+        document.getElementById('releases-container')!.innerHTML = ''
+        document.getElementById('releases-empty')!.classList.remove('hidden')
+      }
+
+      // Update stats
+      if (data.stats) {
+        document.querySelector('.text-2xl').textContent = data.stats.releases
+      }
+    } catch (error) {
+      console.error('Error loading releases:', error)
+    }
+  }
+
+  function getStatusBadgeClass(status: string) {
+    switch (status) {
+      case 'published': return 'bg-green-100 text-green-800 border-green-300'
+      case 'draft': return 'bg-yellow-100 text-yellow-800 border-yellow-300'
+      case 'hidden': return 'bg-gray-100 text-gray-800 border-gray-300'
+      default: return 'bg-gray-100 text-gray-800 border-gray-300'
+    }
+  }
+
+  function getStatusLabel(status: string) {
+    switch (status) {
+      case 'published': return 'Publicado'
+      case 'draft': return 'Borrador'
+      case 'hidden': return 'Oculto'
+      default: return status
+    }
+  }
+
+  // Load on page ready
+  loadArtistReleases()
+</script>

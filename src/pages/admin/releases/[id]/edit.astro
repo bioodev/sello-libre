@@ -1,0 +1,10 @@
+---
+import AdminReleaseEditorPage from "@/components/pages/admin/AdminReleaseEditorPage.astro";
+
+const { id } = Astro.params;
+const releaseId = id ? parseInt(id) : undefined;
+
+export const prerender = false;
+---
+
+<AdminReleaseEditorPage id={releaseId} />

@@ -1,0 +1,85 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { siteSettings } from "@/db/schema";
+import SettingsForm from "@/components/admin/SettingsForm";
+import { getTranslations, getLocalizedPath } from "@/i18n/utils";
+
+// Double check authentication
+const sessionToken = Astro.cookies.get("netlabel_session")?.value;
+if (!Astro.locals.user || !sessionToken) {
+    return Astro.redirect(getLocalizedPath("/login", Astro));
+}
+
+const db = createDB(Astro.locals.db);
+const t = getTranslations(Astro) as any;
+
+// Get current settings (always use id=1)
+const settingsData = await db.select().from(siteSettings).limit(1);
+
+const settings = settingsData[0] || {
+    id: undefined,
+    siteName: "Netlabel",
+    siteUrl: "https://localhost:8788",
+    logoUrl: null,
+    faviconUrl: null,
+    slogan: null,
+    description: null,
+    story: null,
+    metaTitle: null,
+    metaDescription: null,
+    metaKeywords: null,
+    soundcloudUrl: null,
+    bandcampUrl: null,
+    instagramUrl: null,
+    twitterUrl: null,
+    youtubeUrl: null,
+    spotifyUrl: null,
+    contactEmail: null,
+    discordUrl: null,
+    telegramUrl: null,
+    footerText: null,
+};
+
+const labels = {
+    identity: t.settings?.identity || "Identity",
+    siteName: t.settings?.siteName || "Site Name",
+    siteUrl: t.settings?.siteUrl || "Site URL",
+    logo: t.settings?.logo || "Logo",
+    favicon: t.settings?.favicon || "Favicon",
+    slogan: t.settings?.slogan || "Slogan",
+    description: t.settings?.description || "Description",
+    story: t.settings?.story || "Story",
+    seo: t.settings?.seo || "SEO",
+    metaTitle: t.settings?.metaTitle || "Meta Title",
+    metaDescription: t.settings?.metaDescription || "Meta Description",
+    metaKeywords: t.settings?.metaKeywords || "Meta Keywords",
+    socialMedia: t.admin?.socialMedia || "Social Media",
+    contact: t.admin?.contact || "Contact",
+    footerText: t.settings?.footerText || "Footer Text",
+    save: t.admin?.save || "Save",
+    saving: t.form?.saving || "Saving...",
+    success: t.settings?.saveSuccess || "Success!",
+    error: t.settings?.saveError || "Error",
+    upload: t.upload,
+    markdown: t.markdown,
+};
+---
+
+<Layout title={`${t.adminSettings} - Admin`}>
+    <section class="section">
+        <div class="container max-w-4xl">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-3xl font-black uppercase">{t.adminSettings}</h1>
+                <a
+                    href={getLocalizedPath("/admin", Astro)}
+                    class="text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black rounded"
+                >
+                    {t.commonBack || "Back"}
+                </a>
+            </div>
+
+            <SettingsForm initialData={settings} labels={labels} client:load />
+        </div>
+    </section>
+</Layout>

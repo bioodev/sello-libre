@@ -1,0 +1,174 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import { createDB } from '@/db'
+import { releases, artists, releaseArtists, tracks } from '@/db/schema'
+import { desc, eq, and, isNull } from 'drizzle-orm'
+import { getTranslations, getLocale } from '@/i18n/utils'
+
+// i18n
+const t = getTranslations(Astro)
+const locale = getLocale(Astro)
+
+// Data Fetching
+const db = createDB(Astro.locals.db)
+
+// Fetch releases with artists (only published for public view)
+const releasesData = await db
+  .select({
+    id: releases.id,
+    slug: releases.slug,
+    catalogNumber: releases.catalogNumber,
+    title: releases.title,
+    coverUrl: releases.coverUrl,
+    releaseDate: releases.releaseDate,
+    type: releases.type,
+  })
+  .from(releases)
+  .where(and(isNull(releases.deletedAt), eq(releases.status, 'published')))
+  .orderBy(desc(releases.releaseDate))
+  .limit(24)
+
+// Get artists for each release
+const releasesWithArtists = await Promise.all(
+  releasesData.map(async (release) => {
+    const releaseArtistsData = await db
+      .select({
+        id: artists.id,
+        slug: artists.slug,
+        name: artists.name,
+      })
+      .from(releaseArtists)
+      .innerJoin(artists, eq(releaseArtists.artistId, artists.id))
+      .where(eq(releaseArtists.releaseId, release.id))
+
+    // Get tracks for streaming
+    const releaseTracks = await db
+      .select({
+        id: tracks.id,
+        title: tracks.title,
+        fileKeyR2: tracks.fileKeyR2,
+        duration: tracks.duration,
+      })
+      .from(tracks)
+      .where(eq(tracks.releaseId, release.id))
+      .orderBy(tracks.trackNumber)
+
+    return {
+      ...release,
+      artists: releaseArtistsData,
+      tracks: releaseTracks,
+    }
+  })
+)
+
+const releasesList = releasesWithArtists
+---
+
+<Layout title="Netlabel - Latest Releases">
+  <section class="section">
+    <div class="container">
+      <!-- Hero Header with Marquee -->
+      <div class="mb-12 overflow-hidden">
+        <div class="flex items-baseline justify-between mb-4">
+          <h1 class="font-display text-5xl md:text-7xl lg:text-8xl tracking-tight glitch-hover" style="opacity: 0; animation: slideUp 0.6s ease-out forwards;">
+            {t.homeLatestReleases}
+          </h1>
+        </div>
+        <!-- Marquee decoration -->
+        <div class="marquee-container border-y-2 border-current py-2 opacity-60" style="animation: fadeIn 0.8s ease-out 0.2s forwards; opacity: 0;">
+          <div class="marquee-content font-mono text-sm uppercase">
+            /// Independent Music /// Free Downloads /// Creative Commons /// Underground Sounds /// Experimental /// Electronic /// ///
+            /// Independent Music /// Free Downloads /// Creative Commons /// Underground Sounds /// Experimental /// Electronic /// ///
+          </div>
+        </div>
+      </div>
+
+      <!-- Releases Grid with enhanced styling -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 stagger-children">
+        {releasesList.map((release, index) => (
+          <div class="release-card card-hover group" style={`opacity: 0; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: ${index * 50}ms;`}>
+            <a href={locale === 'en' ? `/en/releases/${release.slug}` : `/releases/${release.slug}`} class="block">
+              <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
+                <img
+                  src={release.coverUrl || '/placeholder-cover.jpg'}
+                  alt={release.title}
+                  width="400"
+                  height="400"
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                />
+                {release.tracks.length > 0 && (
+                  <div class="play-overlay">
+                    <button
+                      class="play-button-glass px-6 py-3 text-sm font-bold uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-white rounded-lg"
+                      data-track-id={release.tracks[0].id}
+                      data-track-title={release.tracks[0].title}
+                      data-track-artist={release.artists.map((a: any) => a.name).join(', ')}
+                      data-track-url={`/api/stream/${release.tracks[0].id}`}
+                      onclick="event.stopPropagation(); if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
+                      aria-label={`Play ${release.tracks[0].title} by ${release.artists.map((a: any) => a.name).join(', ')}`}
+                    >
+                      ▶ {t.homeListenNow}
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div class="p-3 border-l-2 border-transparent group-hover:border-current transition-colors">
+                <p class="font-bold text-sm link-accent">{release.title}</p>
+                <p class="text-sm opacity-70 mt-1">
+                  {release.artists.map((artist: any, i: number) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a
+                        href={locale === 'en' ? `/en/artists/${artist.slug}` : `/artists/${artist.slug}`}
+                        class="link-accent hover:text-(--accent)"
+                        onclick="event.stopPropagation()"
+                      >
+                        {artist.name}
+                      </a>
+                    </>
+                  ))}
+                </p>
+                <p class="text-xs font-mono mt-1 opacity-50 flex items-center gap-2">
+                  <span class="badge text-xs">
+                    {release.type === 'album' ? 'LP' : release.type === 'ep' ? 'EP' : 'SGL'}
+                  </span>
+                  <span>{release.catalogNumber}</span>
+                </p>
+              </div>
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <!-- CTA Section -->
+      {releasesList.length > 0 && (
+        <div class="mt-16 text-center" style="opacity: 0; animation: slideUp 0.6s ease-out 0.6s forwards;">
+          <a
+            href={locale === 'en' ? '/en/releases' : '/releases'}
+            class="btn-brutalist btn-accent inline-block"
+          >
+            View Full Catalogue
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <style>
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 0.6; }
+    }
+  </style>
+</Layout>

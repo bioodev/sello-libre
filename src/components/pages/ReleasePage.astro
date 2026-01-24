@@ -1,0 +1,318 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { releases, artists, releaseArtists, tracks } from "@/db/schema";
+import { eq, isNull, desc } from "drizzle-orm";
+import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
+import Markdown from "@/components/ui/Markdown.astro";
+
+const db = createDB(Astro.locals.db);
+const { slug } = Astro.params;
+
+// i18n
+const t = getTranslations(Astro);
+const locale = getLocale(Astro);
+
+// Fetch release with artists and tracks
+const releaseData = await db
+    .select()
+    .from(releases)
+    .where(eq(releases.slug, slug))
+    .limit(1);
+
+if (releaseData.length === 0) {
+    return Astro.redirect(getLocalizedPath("/404", Astro));
+}
+
+const release = releaseData[0];
+
+// Fetch artists for this release
+const releaseArtistsData = await db
+    .select({
+        id: artists.id,
+        slug: artists.slug,
+        name: artists.name,
+        imageUrl: artists.imageUrl,
+    })
+    .from(releaseArtists)
+    .innerJoin(artists, eq(releaseArtists.artistId, artists.id))
+    .where(eq(releaseArtists.releaseId, release.id));
+
+// Fetch tracks for this release
+const releaseTracks = await db
+    .select({
+        id: tracks.id,
+        trackNumber: tracks.trackNumber,
+        title: tracks.title,
+        duration: tracks.duration,
+        fileKeyR2: tracks.fileKeyR2,
+        fallbackUrl: tracks.fallbackUrl,
+    })
+    .from(tracks)
+    .where(eq(tracks.releaseId, release.id))
+    .orderBy(tracks.trackNumber);
+
+// Get more releases by the same artists
+const moreReleases = await db
+    .select({
+        id: releases.id,
+        slug: releases.slug,
+        catalogNumber: releases.catalogNumber,
+        title: releases.title,
+        coverUrl: releases.coverUrl,
+        releaseDate: releases.releaseDate,
+        type: releases.type,
+    })
+    .from(releaseArtists)
+    .innerJoin(releases, eq(releaseArtists.releaseId, releases.id))
+    .where(eq(releaseArtists.artistId, releaseArtistsData[0]?.id || 0))
+    .orderBy(desc(releases.releaseDate))
+    .limit(6);
+
+// Filter out current release
+const relatedReleases = moreReleases.filter((r) => r.id !== release.id);
+
+// Format duration
+function formatDuration(seconds: number | null) {
+    if (!seconds) return "--:--";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+// Format date
+function formatDate(timestamp: number) {
+    const date = new Date(timestamp * 1000);
+    return date.toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
+}
+
+// Get type label
+function getTypeLabel(type: string) {
+    switch (type) {
+        case "album":
+            return "Album"; // Usually same in both, or add translation if needed
+        case "ep":
+            return "EP";
+        case "single":
+            return "Single";
+        default:
+            return "Release";
+    }
+}
+---
+
+<Layout title={`Netlabel - ${release.title}`}>
+    <section class="section">
+        <div class="container">
+            <a
+                href={getLocalizedPath("/releases", Astro)}
+                class="inline-flex items-center gap-2 text-sm font-bold uppercase hover:text-gray-600 mb-8"
+            >
+                ← {t.commonBack || "Back"}
+            </a>
+
+            <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
+                <!-- Sidebar / Cover -->
+                <aside class="md:col-span-5 lg:col-span-4">
+                    <div class="sticky top-24">
+                        <div
+                            class="relative overflow-hidden border border-black aspect-square mb-6"
+                        >
+                            <img
+                                src={release.coverUrl ||
+                                    "/placeholder-cover.jpg"}
+                                alt={release.title}
+                                width="600"
+                                height="600"
+                                class="w-full h-full object-cover"
+                            />
+                        </div>
+
+                        <div class="border-t border-black pt-6">
+                            <h3 class="text-sm font-bold uppercase mb-3">
+                                Release Info
+                            </h3>
+                            <dl class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <dt class="text-gray-500">
+                                        {t.releasesCatalogNumber}
+                                    </dt>
+                                    <dd class="font-mono">
+                                        {release.catalogNumber}
+                                    </dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-gray-500">
+                                        {t.releasesReleaseDate}
+                                    </dt>
+                                    <dd>{formatDate(release.releaseDate)}</dd>
+                                </div>
+                                <div class="flex justify-between">
+                                    <dt class="text-gray-500">
+                                        {t.releasesType}
+                                    </dt>
+                                    <dd>{getTypeLabel(release.type)}</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        {
+                            releaseTracks.length > 0 && (
+                                <button
+                                    class="w-full mt-6 bg-black text-white border border-black px-6 py-3 font-bold uppercase hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 transition-colors"
+                                    data-track-id={releaseTracks[0].id}
+                                    data-track-title={releaseTracks[0].title}
+                                    data-track-artist={releaseArtistsData
+                                        .map((a) => a.name)
+                                        .join(", ")}
+                                    data-track-url={`/api/stream/${releaseTracks[0].id}`}
+                                    onclick="if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
+                                    aria-label={`Play ${release.title} by ${releaseArtistsData.map((a) => a.name).join(", ")}`}
+                                >
+                                    {t.releasesPlay}
+                                </button>
+                            )
+                        }
+                    </div>
+                </aside>
+
+                <!-- Main Content -->
+                <div class="md:col-span-7 lg:col-span-8">
+                    <h1
+                        class="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-none mb-6"
+                    >
+                        {release.title}
+                    </h1>
+
+                    <div class="mb-8">
+                        <p class="text-lg">
+                            by{" "}
+                            {
+                                releaseArtistsData.map((artist, i) => (
+                                    <>
+                                        {i > 0 && ", "}
+                                        <a
+                                            href={getLocalizedPath(
+                                                `/artists/${artist.slug}`,
+                                                Astro,
+                                            )}
+                                            class="font-bold hover:underline"
+                                        >
+                                            {artist.name}
+                                        </a>
+                                    </>
+                                ))
+                            }
+                        </p>
+                    </div>
+
+                    {/* Description */}
+                    {
+                        release.descriptionMarkdown && (
+                            <div class="mb-12">
+                                <Markdown content={release.descriptionMarkdown} />
+                            </div>
+                        )
+                    }
+
+                    {/* Tracklist */}
+                    {
+                        releaseTracks.length > 0 && (
+                            <div class="mb-12">
+                                <h2 class="text-xl font-bold uppercase mb-6 pb-2 border-b border-black">
+                                    {t.releasesTracks}
+                                </h2>
+                                <div class="space-y-1">
+                                    {releaseTracks.map((track) => (
+                                        <div class="group flex items-center gap-4 p-3 rounded hover:bg-gray-100 transition-colors">
+                                            <span class="text-sm text-gray-500 w-8 text-center">
+                                                {track.trackNumber}
+                                            </span>
+                                            <span class="flex-1 font-medium">
+                                                {track.title}
+                                            </span>
+                                            <span class="text-sm text-gray-500 font-mono">
+                                                {formatDuration(track.duration)}
+                                            </span>
+                                            <button
+                                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black transition-opacity"
+                                                data-track-id={track.id}
+                                                data-track-title={track.title}
+                                                data-track-artist={releaseArtistsData
+                                                    .map((a) => a.name)
+                                                    .join(", ")}
+                                                data-track-url={`/api/stream/${track.id}`}
+                                                onclick="if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
+                                                aria-label={`Play ${track.title}`}
+                                            >
+                                                {t.releasesPlay}
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )
+                    }
+
+                    {
+                        releaseTracks.length === 0 && (
+                            <div class="mb-12 p-8 border border-black bg-gray-50">
+                                <p class="text-gray-500 italic">
+                                    No tracks available for this release.
+                                </p>
+                            </div>
+                        )
+                    }
+
+                    {/* More from this artist */}
+                    {
+                        relatedReleases.length > 0 && (
+                            <div>
+                                <h2 class="text-xl font-bold uppercase mb-6 pb-2 border-b border-black">
+                                    More from {releaseArtistsData[0]?.name}
+                                </h2>
+                                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                    {relatedReleases.slice(0, 4).map((rel) => (
+                                        <a
+                                            href={getLocalizedPath(
+                                                `/releases/${rel.slug}`,
+                                                Astro,
+                                            )}
+                                            class="group"
+                                        >
+                                            <div class="relative overflow-hidden border border-black aspect-square">
+                                                <img
+                                                    src={
+                                                        rel.coverUrl ||
+                                                        "/placeholder-cover.jpg"
+                                                    }
+                                                    alt={rel.title}
+                                                    width="400"
+                                                    height="400"
+                                                    class="w-full h-full object-cover"
+                                                    loading="lazy"
+                                                />
+                                            </div>
+                                            <div class="p-3">
+                                                <p class="font-bold text-sm leading-tight">
+                                                    {rel.title}
+                                                </p>
+                                                <p class="text-xs text-gray-500 mt-1 font-mono">
+                                                    {rel.catalogNumber}
+                                                </p>
+                                            </div>
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        )
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</Layout>

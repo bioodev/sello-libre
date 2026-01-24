@@ -1,0 +1,874 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { releases, artists, releaseArtists, tracks } from "@/db/schema";
+import { eq, isNull, desc } from "drizzle-orm";
+import { getTranslations, getLocalizedPath } from "@/i18n/utils";
+import ReleaseDescriptionForm from "@/components/admin/ReleaseDescriptionForm";
+
+interface Props {
+    id?: number;
+}
+
+const { id } = Astro.props;
+const db = createDB(Astro.locals.db);
+const t = getTranslations(Astro);
+
+// Fetch all artists for the dropdown
+const artistsData = await db
+    .select({
+        id: artists.id,
+        name: artists.name,
+    })
+    .from(artists)
+    .where(isNull(artists.deletedAt))
+    .orderBy(desc(artists.createdAt));
+
+// Initial state
+let release = {
+    id: undefined,
+    title: "",
+    slug: "",
+    catalogNumber: "",
+    type: "album",
+    status: "draft",
+    releaseDate: new Date().toISOString().split("T")[0],
+    coverUrl: "",
+    descriptionMarkdown: "",
+};
+
+let primaryArtistId;
+let releaseTracks = [];
+
+let title = t.admin?.newRelease || "New Release";
+
+if (id) {
+    // Fetch release data
+    const releaseResult = await db
+        .select()
+        .from(releases)
+        .where(eq(releases.id, id));
+
+    if (releaseResult.length > 0) {
+        const r = releaseResult[0];
+        release = {
+            ...r,
+            releaseDate: new Date(r.releaseDate * 1000)
+                .toISOString()
+                .split("T")[0],
+            coverUrl: r.coverUrl || "",
+        };
+        title = `${t.admin?.editRelease || "Edit Release"}: ${release.title}`;
+
+        // Fetch primary artist
+        const relArtists = await db
+            .select()
+            .from(releaseArtists)
+            .where(eq(releaseArtists.releaseId, id));
+        if (relArtists.length > 0) {
+            primaryArtistId = relArtists[0].artistId;
+        }
+
+        // Fetch tracks
+        releaseTracks = await db
+            .select()
+            .from(tracks)
+            .where(eq(tracks.releaseId, id))
+            .orderBy(tracks.trackNumber);
+    } else {
+        return Astro.redirect(getLocalizedPath("/admin/releases", Astro));
+    }
+}
+
+const labels = {
+    title: t.form?.title || "Title",
+    catalogNumber: t.form?.catalogNumber || "Catalog Number",
+    slug: t.form?.slug || "Slug",
+    slugHelp: t.form?.slugHelp || "URL-friendly version",
+    type: t.form?.type || "Type",
+    status: t.form?.status || "Status",
+    statusHelp: t.form?.statusHelp || "Draft: admin only",
+    releaseDate: t.form?.releaseDate || "Release Date",
+    primaryArtist: t.form?.primaryArtist || "Primary Artist",
+    coverUrl: t.form?.coverUrl || "Cover URL",
+    tracks: t.form?.tracks || "Tracks",
+    addTrack: t.form?.addTrack || "Add Track",
+    save: id
+        ? t.form?.updateRelease || "Update Release"
+        : t.form?.createRelease || "Create Release",
+    cancel: t.admin?.cancel || "Cancel",
+    selectArtist: t.form?.selectArtist || "Select Artist...",
+    noArtists: t.form?.noArtists || "No artists found.",
+    createOne: t.form?.createOne || "Create one first",
+    trackTitle: t.form?.trackTitle || "Track Title",
+    fileKey: t.form?.fileKey || "File Path",
+    duration: t.form?.duration || "Duration (s)",
+    loading: t.form?.loading || "Saving...",
+    // Status options
+    draft: t.form?.draft || "Draft",
+    published: t.form?.published || "Published",
+    hidden: t.form?.hidden || "Hidden",
+};
+---
+
+<Layout title={`${title} - Admin`}>
+    <section class="section">
+        <div class="container max-w-3xl">
+            <div class="flex items-center justify-between mb-8">
+                <h1 class="text-3xl font-black uppercase">{title}</h1>
+                <a
+                    href={getLocalizedPath("/admin/releases", Astro)}
+                    class="text-sm font-bold uppercase hover:text-gray-600"
+                >
+                    {labels.cancel}
+                </a>
+            </div>
+
+            <form id="release-form" class="space-y-6">
+                {id && <input type="hidden" name="id" value={release.id} />}
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold mb-1 uppercase"
+                            >{labels.title} *</label
+                        >
+                        <input
+                            type="text"
+                            name="title"
+                            value={release.title}
+                            required
+                            class="w-full border border-black p-2"
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold mb-1 uppercase"
+                            >{labels.catalogNumber} *</label
+                        >
+                        <input
+                            type="text"
+                            name="catalogNumber"
+                            value={release.catalogNumber}
+                            required
+                            class="w-full border border-black p-2 font-mono"
+                            placeholder="NT001"
+                        />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold mb-1 uppercase"
+                            >{labels.slug} *</label
+                        >
+                        <input
+                            type="text"
+                            name="slug"
+                            value={release.slug}
+                            required
+                            class="w-full border border-black p-2 font-mono"
+                            placeholder="release-title"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">
+                            {labels.slugHelp}
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold mb-1 uppercase"
+                            >{labels.type} *</label
+                        >
+                        <select
+                            name="type"
+                            required
+                            class="w-full border border-black p-2"
+                        >
+                            <option
+                                value="album"
+                                selected={release.type === "album"}
+                                >Album</option
+                            >
+                            <option value="ep" selected={release.type === "ep"}
+                                >EP</option
+                            >
+                            <option
+                                value="single"
+                                selected={release.type === "single"}
+                                >Single</option
+                            >
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1 uppercase"
+                        >{labels.status} *</label
+                    >
+                    <select
+                        name="status"
+                        required
+                        class="w-full border border-black p-2"
+                    >
+                        <option
+                            value="draft"
+                            selected={release.status === "draft"}
+                            >{labels.draft}</option
+                        >
+                        <option
+                            value="published"
+                            selected={release.status === "published"}
+                            >{labels.published}</option
+                        >
+                        <option
+                            value="hidden"
+                            selected={release.status === "hidden"}
+                            >{labels.hidden}</option
+                        >
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">
+                        {labels.statusHelp}
+                    </p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1 uppercase"
+                        >{labels.releaseDate} *</label
+                    >
+                    <input
+                        type="date"
+                        name="releaseDate"
+                        value={release.releaseDate}
+                        required
+                        class="w-full border border-black p-2"
+                    />
+                </div>
+
+                <ReleaseDescriptionForm
+                    initialData={release.descriptionMarkdown || ''}
+                    labels={{
+                        description: 'Description (Markdown)',
+                        placeholder: '## About this release\n\nTracklist, credits, recording info...'
+                    }}
+                    client:load
+                />
+
+                <div>
+                    <label class="block text-sm font-bold mb-1 uppercase"
+                        >{labels.primaryArtist} *</label
+                    >
+                    <select
+                        name="artistId"
+                        required
+                        class="w-full border border-black p-2 bg-white text-black"
+                    >
+                        <option value="">{labels.selectArtist}</option>
+                        {
+                            artistsData.map((artist) => (
+                                <option
+                                    value={artist.id}
+                                    selected={artist.id === primaryArtistId}
+                                >
+                                    {artist.name}
+                                </option>
+                            ))
+                        }
+                    </select>
+                    {
+                        artistsData.length === 0 && (
+                            <p class="text-xs text-red-600 mt-1">
+                                {labels.noArtists}{" "}
+                                <a
+                                    href={getLocalizedPath(
+                                        "/admin/artists/new",
+                                        Astro,
+                                    )}
+                                    class="underline"
+                                >
+                                    {labels.createOne}
+                                </a>
+                                .
+                            </p>
+                        )
+                    }
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1 uppercase"
+                        >{labels.coverUrl}</label
+                    >
+                    <!-- File Upload Component -->
+                    <div id="cover-upload" class="border-2 border-dashed border-black p-6 text-center bg-white">
+                        {
+                            release.coverUrl ? (
+                                <div id="cover-preview" class="space-y-3">
+                                    <img
+                                        id="cover-image"
+                                        src={release.coverUrl}
+                                        alt="Current cover"
+                                        width="128"
+                                        height="128"
+                                        class="w-32 h-32 object-cover mx-auto border border-black"
+                                    />
+                                    <p id="cover-filename" class="text-xs font-mono truncate">
+                                        {release.coverUrl.split('/').pop()}
+                                    </p>
+                                    <div class="flex items-center justify-center gap-3">
+                                        <label class="cursor-pointer">
+                                            <input
+                                                type="file"
+                                                id="cover-file-input"
+                                                accept="image/*"
+                                                class="hidden"
+                                            />
+                                            <span class="text-black text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                                Change
+                                            </span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            id="cover-remove-btn"
+                                            class="text-red-600 text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                            Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <label class="cursor-pointer block focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 rounded">
+                                    <input
+                                        type="file"
+                                        id="cover-file-input"
+                                        accept="image/*"
+                                        class="hidden"
+                                    />
+                                    <div id="upload-placeholder" class="flex flex-col items-center justify-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="mb-3" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        <p class="font-bold">Click to upload</p>
+                                        <p class="text-xs text-gray-500 mt-1">Images (JPG, PNG, WebP)</p>
+                                    </div>
+                                </label>
+                            )
+                        }
+                        <!-- Progress bar (hidden by default) -->
+                        <div id="upload-progress" class="hidden flex flex-col items-center justify-center">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-black mb-2"></div>
+                            <p class="font-bold">Uploading <span id="progress-percent">0</span>%</p>
+                            <div class="w-full bg-gray-200 h-2 mt-3 max-w-xs mx-auto">
+                                <div id="progress-bar" class="bg-black h-2 transition-all" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Hidden input to store the URL -->
+                    <input type="hidden" name="coverUrl" id="cover-url-input" value={release.coverUrl} />
+                </div>
+
+                <div class="border-t border-black pt-6">
+                    <h3 class="text-lg font-bold uppercase mb-4">
+                        {labels.tracks}
+                    </h3>
+                    <div id="tracks-container" class="space-y-3">
+                        {
+                            id &&
+                                releaseTracks.map((track) => (
+                                    <div class="grid grid-cols-12 gap-2 items-start track-row" data-track-id={track.id}>
+                                        <input
+                                            type="hidden"
+                                            name="trackIds"
+                                            value={track.id}
+                                        />
+                                        <div class="col-span-1">
+                                            <input
+                                                type="number"
+                                                name="trackNumber"
+                                                min="1"
+                                                value={track.trackNumber}
+                                                class="w-full border border-black p-2 text-center"
+                                            />
+                                        </div>
+                                        <div class="col-span-4">
+                                            <input
+                                                type="text"
+                                                name="trackTitle"
+                                                value={track.title}
+                                                class="w-full border border-black p-2"
+                                                placeholder={labels.trackTitle}
+                                            />
+                                        </div>
+                                        <div class="col-span-5">
+                                            <!-- Track Upload Component -->
+                                            <div class="track-upload-container" data-current-file={track.fileKeyR2 || ""}>
+                                                {
+                                                    track.fileKeyR2 ? (
+                                                        <div class="track-file-info flex items-center gap-2 p-2 bg-gray-50 border border-black">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                                            <span class="text-xs font-mono truncate flex-1">{track.fileKeyR2.split('/').pop()}</span>
+                                                            <button type="button" class="track-change-btn text-xs font-bold hover:underline">Change</button>
+                                                            <button type="button" class="track-remove-btn text-xs font-bold text-red-600 hover:underline">Remove</button>
+                                                            <input type="hidden" name="fileKey" value={track.fileKeyR2} />
+                                                        </div>
+                                                    ) : (
+                                                        <label class="track-upload-label block border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
+                                                            <input type="file" accept="audio/*" class="track-file-input hidden" />
+                                                            <span class="text-xs font-bold">Upload Audio</span>
+                                                        </label>
+                                                    )
+                                                }
+                                                <div class="track-upload-progress hidden">
+                                                    <div class="flex items-center gap-2">
+                                                        <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
+                                                        <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-span-1">
+                                            <input
+                                                type="number"
+                                                name="duration"
+                                                min="0"
+                                                step="1"
+                                                value={track.duration}
+                                                class="w-full border border-black p-2 text-center"
+                                                placeholder={labels.duration}
+                                            />
+                                        </div>
+                                        <div class="col-span-1">
+                                            <button
+                                                type="button"
+                                                class="track-delete-btn w-full px-2 border border-red-600 text-red-600 hover:bg-red-50"
+                                            >
+                                                ×
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                        }
+                    </div>
+                    <button
+                        type="button"
+                        id="add-track-btn"
+                        class="mt-3 text-sm font-bold uppercase hover:text-gray-600"
+                    >
+                        + {labels.addTrack}
+                    </button>
+                </div>
+
+                <div
+                    id="error"
+                    class="hidden bg-red-50 border border-red-600 text-red-600 p-3 text-sm"
+                >
+                    Error
+                </div>
+
+                <button
+                    type="submit"
+                    id="submit-btn"
+                    class="w-full bg-black text-white font-bold py-3 px-6 uppercase"
+                >
+                    {labels.save}
+                </button>
+            </form>
+        </div>
+    </section>
+</Layout>
+
+<script define:vars={{ id, labels }}>
+    // Cover upload functionality
+    const coverFileInput = document.getElementById("cover-file-input");
+    const coverUrlInput = document.getElementById("cover-url-input");
+    const coverUpload = document.getElementById("cover-upload");
+    const coverPreview = document.getElementById("cover-preview");
+    const coverImage = document.getElementById("cover-image");
+    const coverFilename = document.getElementById("cover-filename");
+    const coverRemoveBtn = document.getElementById("cover-remove-btn");
+    const uploadPlaceholder = document.getElementById("upload-placeholder");
+    const uploadProgress = document.getElementById("upload-progress");
+    const progressBar = document.getElementById("progress-bar");
+    const progressPercent = document.getElementById("progress-percent");
+
+    let currentCoverUrl = coverUrlInput?.value || "";
+
+    function updateCoverUI(url) {
+        currentCoverUrl = url;
+        coverUrlInput.value = url;
+
+        if (url) {
+            coverPreview?.classList.remove("hidden");
+            uploadPlaceholder?.classList.add("hidden");
+            if (coverImage) coverImage.src = url;
+            if (coverFilename) coverFilename.textContent = url.split("/").pop() || "";
+        } else {
+            coverPreview?.classList.add("hidden");
+            uploadPlaceholder?.classList.remove("hidden");
+        }
+    }
+
+    function showProgress() {
+        uploadPlaceholder?.classList.add("hidden");
+        coverPreview?.classList.add("hidden");
+        uploadProgress?.classList.remove("hidden");
+    }
+
+    function hideProgress() {
+        uploadProgress?.classList.add("hidden");
+        if (currentCoverUrl) {
+            coverPreview?.classList.remove("hidden");
+        } else {
+            uploadPlaceholder?.classList.remove("hidden");
+        }
+    }
+
+    function uploadFile(file) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("type", "cover");
+
+        const xhr = new XMLHttpRequest();
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                if (progressBar) progressBar.style.width = percent + "%";
+                if (progressPercent) progressPercent.textContent = percent;
+            }
+        };
+
+        xhr.onload = () => {
+            hideProgress();
+            if (xhr.status === 200) {
+                const result = JSON.parse(xhr.responseText);
+                updateCoverUI(result.url);
+            } else {
+                const error = JSON.parse(xhr.responseText);
+                alert(`Upload failed: ${error.message || "Unknown error"}`);
+            }
+        };
+
+        xhr.onerror = () => {
+            hideProgress();
+            alert("Upload failed. Please try again.");
+        };
+
+        xhr.open("POST", "/api/admin/upload");
+        xhr.send(formData);
+    }
+
+    coverFileInput?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            // Validate image type
+            if (!file.type.startsWith("image/")) {
+                alert("Please select an image file");
+                return;
+            }
+            // Validate file size (max 10MB)
+            const maxSize = 10 * 1024 * 1024;
+            if (file.size > maxSize) {
+                alert(`File too large. Max: ${maxSize / (1024 * 1024)}MB`);
+                return;
+            }
+            showProgress();
+            uploadFile(file);
+        }
+    });
+
+    coverRemoveBtn?.addEventListener("click", () => {
+        updateCoverUI("");
+        // Reset file input
+        if (coverFileInput) coverFileInput.value = "";
+    });
+
+    // Track upload functionality
+    function setupTrackUpload(row) {
+        const container = row.querySelector('.track-upload-container');
+        const fileInput = row.querySelector('.track-file-input');
+        const changeBtn = row.querySelector('.track-change-btn');
+        const removeBtn = row.querySelector('.track-remove-btn');
+        const progress = row.querySelector('.track-upload-progress');
+        const progressPercent = row.querySelector('.progress-percent');
+
+        function showProgress() {
+            container?.querySelector('.track-file-info')?.classList.add('hidden');
+            container?.querySelector('.track-upload-label')?.classList.add('hidden');
+            progress?.classList.remove('hidden');
+        }
+
+        function hideProgress() {
+            progress?.classList.add('hidden');
+        }
+
+        function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', 'track');
+
+            const xhr = new XMLHttpRequest();
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    if (progressPercent) progressPercent.textContent = percent;
+                }
+            };
+
+            xhr.onload = () => {
+                hideProgress();
+                if (xhr.status === 200) {
+                    const result = JSON.parse(xhr.responseText);
+                    updateTrackFileUI(container, result.url, result.key);
+                } else {
+                    const error = JSON.parse(xhr.responseText);
+                    alert(`Upload failed: ${error.message || 'Unknown error'}`);
+                }
+            };
+
+            xhr.onerror = () => {
+                hideProgress();
+                alert('Upload failed. Please try again.');
+            };
+
+            xhr.open('POST', '/api/admin/upload');
+            xhr.send(formData);
+        }
+
+        function updateTrackFileUI(container, url, key) {
+            container.innerHTML = `
+                <div class="track-file-info flex items-center gap-2 p-2 bg-gray-50 border border-black">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <span class="text-xs font-mono truncate flex-1">${key.split('/').pop()}</span>
+                    <button type="button" class="track-change-btn text-xs font-bold hover:underline">Change</button>
+                    <button type="button" class="track-remove-btn text-xs font-bold text-red-600 hover:underline">Remove</button>
+                    <input type="hidden" name="fileKey" value="${key}" />
+                </div>
+                <div class="track-upload-progress hidden">
+                    <div class="flex items-center gap-2">
+                        <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
+                        <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+                    </div>
+                </div>
+            `;
+            // Re-setup event listeners for the new UI
+            setupTrackUpload(row);
+        }
+
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('audio/')) {
+                alert('Please select an audio file');
+                return;
+            }
+            const maxSize = 50 * 1024 * 1024; // 50MB
+            if (file.size > maxSize) {
+                alert(`File too large. Max: ${maxSize / (1024 * 1024)}MB`);
+                return;
+            }
+            showProgress();
+            uploadFile(file);
+        }
+
+        fileInput?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file) handleFileSelect(file);
+        });
+
+        changeBtn?.addEventListener('click', () => {
+            fileInput?.click();
+        });
+
+        removeBtn?.addEventListener('click', () => {
+            container.innerHTML = `
+                <label class="track-upload-label block border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
+                    <input type="file" accept="audio/*" class="track-file-input hidden" />
+                    <span class="text-xs font-bold">Upload Audio</span>
+                </label>
+                <div class="track-upload-progress hidden">
+                    <div class="flex items-center gap-2">
+                        <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
+                        <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+                    </div>
+                </div>
+            `;
+            setupTrackUpload(row);
+        });
+    }
+
+    // Initialize track count
+    let trackCount = 0;
+    const tracksContainer = document.getElementById("tracks-container");
+
+    if (tracksContainer) {
+        const existingInputs = tracksContainer.querySelectorAll(
+            'input[name="trackNumber"]',
+        );
+        if (existingInputs.length > 0) {
+            const numbers = Array.from(existingInputs).map(
+                (i) => parseInt(i.value) || 0,
+            );
+            trackCount = Math.max(...numbers);
+        }
+    }
+
+    // Define addTrackRow FIRST before using it
+    window.addTrackRow = function () {
+        trackCount++;
+        const container = document.getElementById("tracks-container");
+        const newRow = document.createElement("div");
+        newRow.className = "grid grid-cols-12 gap-2 items-start track-row";
+        newRow.innerHTML = `
+      <input type="hidden" name="trackIds" value="" />
+      <div class="col-span-1">
+        <input
+          type="number"
+          name="trackNumber"
+          min="1"
+          value="${trackCount}"
+          class="w-full border border-black p-2 text-center"
+        />
+      </div>
+      <div class="col-span-4">
+        <input
+          type="text"
+          name="trackTitle"
+          class="w-full border border-black p-2"
+          placeholder="${labels.trackTitle}"
+        />
+      </div>
+      <div class="col-span-5">
+        <div class="track-upload-container">
+          <label class="track-upload-label block border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
+            <input type="file" accept="audio/*" class="track-file-input hidden" />
+            <span class="text-xs font-bold">Upload Audio</span>
+          </label>
+          <div class="track-upload-progress hidden">
+            <div class="flex items-center gap-2">
+              <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
+              <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-span-1">
+        <input
+          type="number"
+          name="duration"
+          min="0"
+          step="1"
+          class="w-full border border-black p-2 text-center"
+          placeholder="${labels.duration}"
+        />
+      </div>
+      <div class="col-span-1">
+        <button
+          type="button"
+          class="track-delete-btn w-full px-2 border border-red-600 text-red-600 hover:bg-red-50"
+        >
+          ×
+        </button>
+      </div>
+    `;
+        container.appendChild(newRow);
+        setupTrackUpload(newRow);
+    };
+
+    // Setup upload for existing tracks
+    document.querySelectorAll('.track-row').forEach(setupTrackUpload);
+
+    // If new, start with 1 empty row
+    if (!id && tracksContainer && tracksContainer.children.length === 0) {
+        window.addTrackRow();
+    }
+
+    // Add track button listener
+    document.getElementById('add-track-btn')?.addEventListener('click', () => {
+        window.addTrackRow();
+    });
+
+    // Track delete buttons
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('track-delete-btn')) {
+            e.target.closest('.track-row').remove();
+        }
+    });
+
+    const form = document.getElementById("release-form");
+    const errorDiv = document.getElementById("error");
+    const submitBtn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = labels.loading;
+
+        try {
+            const formData = new FormData(form);
+
+            // Collect tracks
+            const trackRows = document.querySelectorAll(".track-row");
+            const tracks = [];
+
+            trackRows.forEach((row, i) => {
+                const trackId = row.querySelector('[name="trackIds"]')?.value;
+                const trackNumber = row.querySelector(
+                    '[name="trackNumber"]',
+                )?.value;
+                const title = row.querySelector('[name="trackTitle"]')?.value;
+                const fileKey = row.querySelector('[name="fileKey"]')?.value;
+                const duration = row.querySelector('[name="duration"]')?.value;
+
+                if (title) {
+                    // Allow title only, fileKey optional during draft
+                    const track = {
+                        trackNumber: Number(trackNumber) || i + 1,
+                        title,
+                        fileKeyR2: fileKey || "",
+                        duration: Number(duration) || 0,
+                    };
+                    if (trackId) track.id = Number(trackId);
+                    tracks.push(track);
+                }
+            });
+
+            const data = {
+                title: formData.get("title"),
+                slug: formData.get("slug"),
+                catalogNumber: formData.get("catalogNumber"),
+                type: formData.get("type"),
+                status: formData.get("status"),
+                releaseDate: formData.get("releaseDate"),
+                descriptionMarkdown: formData.get("descriptionMarkdown") || null,
+                artistId: formData.get("artistId"),
+                coverUrl: formData.get("coverUrl") || null,
+                tracks,
+            };
+
+            if (id) data.id = id;
+
+            const method = id ? "PUT" : "POST";
+            const url = id
+                ? `/api/admin/releases/${id}`
+                : "/api/admin/releases";
+
+            const response = await fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data),
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                window.location.href = `/releases/${result.slug}`;
+            } else {
+                const error = await response.json();
+                errorDiv.textContent = error.message || "Error saving release";
+                errorDiv.classList.remove("hidden");
+            }
+        } catch (err) {
+            errorDiv.textContent = "Network error";
+            errorDiv.classList.remove("hidden");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = labels.save;
+        }
+    });
+</script>

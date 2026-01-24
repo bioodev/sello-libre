@@ -1,0 +1,110 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { artists } from "@/db/schema";
+import { eq, desc, isNull } from "drizzle-orm";
+import { getTranslations, getLocalizedPath } from "@/i18n/utils";
+
+const db = createDB(Astro.locals.db);
+
+// i18n
+const t = getTranslations(Astro);
+
+const artistsData = await db
+    .select({
+        id: artists.id,
+        slug: artists.slug,
+        name: artists.name,
+        imageUrl: artists.imageUrl,
+    })
+    .from(artists)
+    .where(isNull(artists.deletedAt))
+    .orderBy(desc(artists.createdAt));
+---
+
+<Layout title={`Netlabel - ${t.artistsAll}`}>
+    <section class="section">
+        <div class="container">
+            <!-- Header -->
+            <div class="mb-12">
+                <p class="font-mono text-xs uppercase opacity-50 mb-2">
+                    /// ARTIST ROSTER
+                </p>
+                <h1
+                    class="font-display text-5xl md:text-7xl tracking-tight glitch-hover"
+                >
+                    {t.artistsAll}
+                </h1>
+                <p class="font-mono text-sm opacity-60 mt-2">
+                    {artistsData.length} artists
+                </p>
+            </div>
+
+            <!-- Artists Grid -->
+            <div
+                class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 stagger-children"
+            >
+                {
+                    artistsData.map((artist, index) => (
+                        <a
+                            href={getLocalizedPath(
+                                `/artists/${artist.slug}`,
+                                Astro,
+                            )}
+                            class="group block"
+                            style={`opacity: 0; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: ${index * 40}ms;`}
+                        >
+                            <div class="release-card card-hover">
+                                <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent bg-(--bg-secondary)">
+                                    <img
+                                        src={
+                                            artist.imageUrl ||
+                                            "/placeholder-artist.jpg"
+                                        }
+                                        alt={artist.name}
+                                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        loading="lazy"
+                                    />
+                                    <div class="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                    <div class="absolute bottom-0 left-0 right-0 p-3 text-white translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                                        <p class="font-bold text-sm">
+                                            {t.artistsReleases}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="p-3 text-center border-l-2 border-transparent group-hover:border-(--accent) transition-colors">
+                                    <p class="font-bold link-accent">
+                                        {artist.name}
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    ))
+                }
+            </div>
+
+            {
+                artistsData.length === 0 && (
+                    <div class="py-12 text-center border-2 border-dashed border-current opacity-50">
+                        <p class="font-mono text-sm uppercase">
+                            No artists yet.
+                        </p>
+                    </div>
+                )
+            }
+        </div>
+    </section>
+
+    <style>
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</Layout>

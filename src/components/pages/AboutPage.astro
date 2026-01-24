@@ -1,0 +1,150 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { createDB } from "@/db";
+import { siteSettings } from "@/db/schema";
+import Markdown from "@/components/ui/Markdown.astro";
+import { markdownToHtml } from "@/lib/markdown";
+import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
+
+// Data Fetching
+const db = createDB(Astro.locals.db);
+
+// Get site settings
+const settingsData = await db.select().from(siteSettings).limit(1);
+
+const settings = settingsData[0];
+
+const siteName = settings?.siteName || "Netlabel";
+const slogan = settings?.slogan;
+const description = settings?.description;
+const story = settings?.story;
+
+// Convert markdown to HTML
+const descriptionHtml = description ? await markdownToHtml(description) : "";
+const storyHtml = story ? await markdownToHtml(story) : "";
+
+// i18n
+const t = getTranslations(Astro);
+const locale = getLocale(Astro);
+
+// SEO
+const title = `${t.aboutTitle} - ${siteName}`;
+const metaDescription =
+    description ||
+    `Learn about ${siteName}, an independent netlabel dedicated to free electronic music.`;
+---
+
+<Layout title={title} description={metaDescription}>
+    <section class="section">
+        <div class="container max-w-4xl space-y-2">
+            <!-- Hero with dramatic styling -->
+            <div class="text-center mb-16 relative">
+                <div
+                    class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-1 bg-(--accent)"
+                >
+                </div>
+                <h1
+                    class="font-display text-6xl md:text-8xl lg:text-9xl tracking-tight leading-none mb-6 pt-8 glitch-hover"
+                >
+                    {t.aboutTitle}
+                </h1>
+                {
+                    slogan && (
+                        <div class="font-mono text-lg md:text-xl opacity-70 mx-auto border-l-2 border-r-2 border-current px-6 py-3 dark:text-white">
+                            {slogan}
+                        </div>
+                    )
+                }
+            </div>
+
+            <!-- Description -->
+            {
+                descriptionHtml && (
+                    <div class="mb-16 p-8 border-l-4 border-(--accent) bg-(--bg-secondary)">
+                        <div class="prose prose-lg max-w-none">
+                            <Markdown content={descriptionHtml} />
+                        </div>
+                    </div>
+                )
+            }
+
+            <!-- Story/History -->
+            {
+                storyHtml && (
+                    <div class="mb-16">
+                        <div class="section-header">
+                            <h2 class="font-display text-4xl tracking-tight">
+                                {t.aboutOurStory}
+                            </h2>
+                        </div>
+                        <div class="prose prose-lg max-w-none p-8 border-2 border-current corner-accent">
+                            <Markdown content={storyHtml} />
+                        </div>
+                    </div>
+                )
+            }
+
+            <!-- Stats with brutalist styling -->
+            <div
+                class="grid grid-cols-2 md:grid-cols-4 gap-4 py-12 border-t-2 border-b-2 border-current"
+            >
+                <div
+                    class="stat-card p-6 text-center hover:-translate-y-1 transition-transform"
+                >
+                    <p class="stat-card-number">50+</p>
+                    <p class="text-sm uppercase opacity-60 mt-2">
+                        {t.statsReleases}
+                    </p>
+                </div>
+                <div
+                    class="stat-card p-6 text-center hover:-translate-y-1 transition-transform"
+                >
+                    <p class="stat-card-number">44</p>
+                    <p class="text-sm uppercase opacity-60 mt-2">
+                        {t.statsArtists}
+                    </p>
+                </div>
+                <div
+                    class="stat-card p-6 text-center hover:-translate-y-1 transition-transform"
+                >
+                    <p class="stat-card-number">393</p>
+                    <p class="text-sm uppercase opacity-60 mt-2">
+                        {t.statsTracks}
+                    </p>
+                </div>
+                <div
+                    class="stat-card p-6 text-center hover:-translate-y-1 transition-transform"
+                    style="--accent: var(--accent-secondary)"
+                >
+                    <p class="stat-card-number">FREE</p>
+                    <p class="text-sm uppercase opacity-60 mt-2">
+                        {t.statsCcLicense}
+                    </p>
+                </div>
+            </div>
+
+            <!-- CTA with enhanced buttons -->
+            <div class="text-center py-16">
+                <h2
+                    class="font-display text-3xl md:text-4xl tracking-tight mb-8"
+                >
+                    {t.aboutExploreMusic}
+                </h2>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a
+                        href={getLocalizedPath("/releases", Astro)}
+                        class="btn-brutalist btn-accent"
+                    >
+                        {t.aboutBrowseReleases}
+                    </a>
+                    <a
+                        href={getLocalizedPath("/artists", Astro)}
+                        class="btn-brutalist btn-brutalist-outline"
+                    >
+                        {t.aboutMeetArtists}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</Layout>

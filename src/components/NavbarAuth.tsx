@@ -1,0 +1,59 @@
+import { User, LogOut } from 'lucide-react'
+import { useStore } from '@nanostores/react'
+import { isLoggedIn, initializeAuthStore } from '@/stores/auth'
+import { useEffect } from 'react'
+
+interface NavbarAuthProps {
+  loginUrl: string
+  adminUrl: string
+}
+
+/**
+ * Persistent auth section for navbar using Nano Stores
+ */
+export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
+  // Initialize auth store on mount (client-side only)
+  useEffect(() => {
+    initializeAuthStore()
+  }, [])
+
+  // Subscribe to auth store - component will re-render when store changes
+  const authenticated = useStore(isLoggedIn)
+
+  // Show login button when logged out
+  if (!authenticated) {
+    return (
+      <a
+        href={loginUrl}
+        className="text-sm font-semibold uppercase text-black dark:text-white hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+      >
+        Login
+      </a>
+    )
+  }
+
+  // Show admin and logout buttons when logged in
+  return (
+    <div className="flex items-center gap-1">
+      <a
+        href={adminUrl}
+        style={{ padding: '0.5rem' }}
+        className="min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
+        aria-label="Admin"
+      >
+        <User style={{ width: '20px', height: '20px', display: 'block' }} />
+      </a>
+
+      <form action="/api/auth/sign-out" method="post">
+        <button
+          type="submit"
+          style={{ padding: '0.5rem' }}
+          className="min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
+          aria-label="Logout"
+        >
+          <LogOut style={{ width: '20px', height: '20px', display: 'block' }} />
+        </button>
+      </form>
+    </div>
+  )
+}

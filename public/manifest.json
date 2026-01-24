@@ -1,0 +1,41 @@
+{
+  "name": "Netlabel",
+  "short_name": "Netlabel",
+  "description": "Independent music label featuring cutting-edge electronic music",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["music", "entertainment"],
+  "shortcuts": [
+    {
+      "name": "Latest Releases",
+      "short_name": "Releases",
+      "description": "Browse latest releases",
+      "url": "/releases",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Artists",
+      "short_name": "Artists",
+      "description": "Browse artist roster",
+      "url": "/artists",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

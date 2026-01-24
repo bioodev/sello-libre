@@ -1,0 +1,133 @@
+---
+import { Icon } from 'astro-icon/components'
+import { getTranslations, getAltLocaleUrl, getLocale } from '@/i18n/utils'
+import NavbarAuth from './NavbarAuth'
+import DarkModeToggle from './DarkModeToggle'
+import MobileMenu from './MobileMenu'
+
+interface Props {
+  siteName?: string
+  logoUrl?: string | null
+  slogan?: string | null
+}
+
+const { siteName = 'NETLABEL', logoUrl, slogan } = Astro.props
+
+// i18n
+const t = getTranslations(Astro)
+const locale = getLocale(Astro)
+const altLocaleUrl = getAltLocaleUrl(Astro)
+
+// Build URLs for auth component
+const loginUrl = locale === 'en' ? '/en/login' : '/login'
+const adminUrl = locale === 'en' ? '/en/admin' : '/admin'
+---
+
+<header class="sticky top-0 z-40 border-b navbar">
+  <div class="container">
+    <div class="flex items-center justify-between h-16">
+      <!-- Mobile menu button -->
+      <button
+        id="mobile-menu-button"
+        class="md:hidden p-2 min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded transition-colors"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-3">
+        {logoUrl ? (
+          <img src={logoUrl} alt={siteName} width="40" height="40" class="h-10 w-10 object-contain" />
+        ) : null}
+        <div class="flex flex-col">
+          <span class="text-xl font-black tracking-tighter leading-none">
+            {siteName}
+          </span>
+          {slogan && (
+            <span class="text-xs text-gray-500 dark:text-gray-400 hidden sm:block">{slogan}</span>
+          )}
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8">
+        <a
+          href={locale === 'en' ? '/en/releases' : '/releases'}
+          class="text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+        >
+          {t.navReleases}
+        </a>
+        <a
+          href={locale === 'en' ? '/en/artists' : '/artists'}
+          class="text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+        >
+          {t.navArtists}
+        </a>
+        <a
+          href={locale === 'en' ? '/en/about' : '/about'}
+          class="text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+        >
+          {t.navAbout}
+        </a>
+      </nav>
+
+      <!-- Icons -->
+      <div class="flex items-center gap-4">
+        <!-- Search button - hidden until search feature is implemented -->
+        <!-- <button class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current" aria-label="Search">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button> -->
+
+        <!-- Dark Mode Toggle -->
+        <DarkModeToggle client:load transition:persist />
+
+        <!-- Language Switcher -->
+        <a
+          href={altLocaleUrl}
+          class="p-2 min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current flex items-center gap-1 transition-colors"
+          aria-label="Switch language"
+          title={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+        >
+          <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+          </svg>
+          <span class="text-xs font-bold uppercase hidden sm:inline">{locale === 'es' ? 'EN' : 'ES'}</span>
+        </a>
+
+        <!-- Auth section - React component with transition:persist -->
+        <NavbarAuth {loginUrl} {adminUrl} client:load transition:persist />
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Menu Component -->
+<MobileMenu client:load locale={locale} />
+
+<script>
+  // Mobile menu toggle functionality
+  // Uses custom event to communicate with React component
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('mobile-menu-button')
+    if (!button) return
+
+    button.addEventListener('click', () => {
+      const event = new CustomEvent('toggle-mobile-menu')
+      window.dispatchEvent(event)
+    })
+  })
+</script>
+
+<style>
+  /* Fix icon styling */
+  :where(svg) {
+    display: block;
+  }
+</style>
