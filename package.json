@@ -29,7 +29,6 @@
     "@nanostores/react": "^1.0.0",
     "@tailwindcss/vite": "^4.1.18",
     "autoprefixer": "^10.4.23",
-    "better-auth": "^1.4.14",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.1",
     "hono": "^4.11.4",

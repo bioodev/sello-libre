@@ -10,7 +10,10 @@ export default defineConfig({
   site: 'https://localhost:8788',
   output: 'server',
   adapter: cloudflare({
-    mode: 'directory'
+    mode: 'directory',
+    image: {
+      service: 'compile'
+    }
   }),
   integrations: [react()],
   vite: {
