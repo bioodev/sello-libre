@@ -9,6 +9,7 @@
     "dev:build": "NODE_OPTIONS='--max-old-space-size=4096' astro build && wrangler pages dev dist",
     "dev:server": "wrangler pages dev dist",
     "build": "NODE_OPTIONS='--max-old-space-size=4096' astro build",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=netlabel-web",
     "preview": "astro preview",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply netlabel-db --local",

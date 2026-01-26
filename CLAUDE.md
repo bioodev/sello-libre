@@ -33,6 +33,14 @@ A netlabel website inspired by Ninja Tune's design and functionality. The site f
 ### Known Issues:
 - Wrangler shows warnings about JSX runtime in markdown chunks (harmless)
 
+### Deployment Configuration (CRITICAL):
+- **Build command**: Use `npm run build` ONLY (not `npm run build && npx wrangler versions upload`)
+- **Output directory**: `dist` (configured in wrangler.toml as `pages_build_output_dir`)
+- **Deploy method**: Cloudflare Pages auto-deploy from Git OR manual `npm run deploy`
+- **DO NOT use** `wrangler versions upload` - that's for Workers, not Pages
+- **Bindings**: Automatically read from wrangler.toml in Cloudflare Pages
+- See `DEPLOY.md` for complete deployment guide
+
 ## R2 Configuration & Best Practices
 
 ### Bucket Setup
