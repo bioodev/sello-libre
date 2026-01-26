@@ -13,9 +13,15 @@
     "preview": "astro preview",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply netlabel-db --local",
-    "db:migrate:prod": "wrangler d1 migrations apply netlabel-db",
+    "db:migrate:prod": "wrangler d1 migrations apply netlabel-db --remote",
+    "db:migrations:list": "wrangler d1 migrations list netlabel-db --remote",
+    "db:check:prod": "wrangler d1 execute netlabel-db --remote --command=\"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
+    "db:check:columns": "wrangler d1 execute netlabel-db --remote --command=\"PRAGMA table_info(releases)\"",
     "db:studio": "drizzle-kit studio",
     "db:seed": "wrangler d1 execute netlabel-db --local --file=migrations/seed.sql",
+    "db:seed:prod": "wrangler d1 execute netlabel-db --remote --file=migrations/seed.sql",
+    "import:pueblo-nuevo": "curl -X POST http://localhost:8788/api/admin/import/pueblo-nuevo",
+    "import:netlabel": "echo 'Usage: curl -X POST <site-url>/api/admin/import/netlabel -d @<json-file>'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

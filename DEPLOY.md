@@ -103,8 +103,26 @@ Después del primer despliegue, ejecuta las migraciones:
 npm run db:migrate:prod
 
 # Verificar que se aplicaron
-wrangler d1 execute netlabel-db --command="SELECT name FROM sqlite_master WHERE type='table';"
+npm run db:check:prod
 ```
+
+## Agregar Datos de Prueba
+
+Después de aplicar migraciones, agrega datos de prueba:
+
+```bash
+# 1. Crear admin user (OBLIGATORIO)
+curl -X POST https://tu-sitio.pages.dev/api/admin/init
+
+# 2. Agregar datos (OPCIONAL - elige una)
+# Opción A: Seed básico (3 artistas, 3 releases)
+npm run db:seed:prod
+
+# Opción B: Datos completos de Pueblo Nuevo (recomendado)
+# Ver SEED_PRODUCTION.md para instrucciones detalladas
+```
+
+Ver `SEED_PRODUCTION.md` para guía completa de cómo poblar la base de datos.
 
 ## Troubleshooting
 

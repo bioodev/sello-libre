@@ -113,8 +113,44 @@ const currentDate = new Date()
             </div>
             <div
                 id="quick-actions"
-                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
+                <a
+                    id="action-import"
+                    href={getLocalizedPath("/admin/import", Astro)}
+                    class="group block border-2 border-current p-6 hover:bg-(--accent-secondary) hover:text-black hover:border-(--accent-secondary) transition-all duration-200 corner-accent"
+                >
+                    <div
+                        class="text-4xl mb-3 group-hover:scale-110 transition-transform"
+                    >
+                        📦
+                    </div>
+                    <h2 class="text-xl font-bold uppercase mb-2">
+                        Import Data
+                    </h2>
+                    <p class="text-sm opacity-60">
+                        Bulk import from JSON
+                    </p>
+                </a>
+
+                <a
+                    id="action-migrate"
+                    href={getLocalizedPath("/admin/migrate", Astro)}
+                    class="group block border-2 border-current p-6 hover:bg-(--accent-secondary) hover:text-black hover:border-(--accent-secondary) transition-all duration-200 corner-accent"
+                >
+                    <div
+                        class="text-4xl mb-3 group-hover:scale-110 transition-transform"
+                    >
+                        ☁️
+                    </div>
+                    <h2 class="text-xl font-bold uppercase mb-2">
+                        Migrate to R2
+                    </h2>
+                    <p class="text-sm opacity-60">
+                        Copy files to R2 storage
+                    </p>
+                </a>
+
                 <a
                     id="action-new-artist"
                     href={getLocalizedPath("/admin/artists/new", Astro)}
@@ -188,7 +224,7 @@ const currentDate = new Date()
                 <a
                     id="action-settings"
                     href={getLocalizedPath("/admin/settings", Astro)}
-                    class="group block border-2 border-current p-6 hover:bg-(--accent-secondary) hover:text-black hover:border-(--accent-secondary) transition-all duration-200 corner-accent"
+                    class="group block border-2 border-current p-6 hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all duration-200 corner-accent"
                 >
                     <div
                         class="text-4xl mb-3 group-hover:scale-110 transition-transform"

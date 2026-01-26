@@ -357,16 +357,61 @@ if (sessionToken && env?.netlabel_db) {
 
 Use `/api/admin/reset-password` to reset if needed.
 
-## Import/Migration Endpoints
+## Import/Migration System
+
+### Admin UI (Recommended)
+
+**Import Page (`/admin/import`):**
+- Upload JSON files for bulk import
+- Preview data before importing (releases, tracks, artists)
+- One-click Pueblo Nuevo import
+- Visual validation and error reporting
+- Progress tracking and results display
+
+**R2 Migration Page (`/admin/migrate`):**
+- Migrate audio files from archive.org to R2
+- View migration status (total, migrated, pending, progress)
+- Batch migration (1, 5, or 10 tracks at a time)
+- Bulk migration (migrate all pending tracks)
+- Detailed results with file sizes and errors
+- **IMPORTANT:** Maintains BOTH sources (R2 + archive.org backup)
+
+### API Endpoints
 
 ```bash
-# Import Pueblo Nuevo data from docs/pueblo_nuevo_full.json
+# Generic netlabel import (POST JSON body)
+POST /api/admin/import/netlabel
+
+# Import bundled Pueblo Nuevo data
 POST /api/admin/import/pueblo-nuevo
+GET  /api/admin/import/pueblo-nuevo  # Preview
 
 # Migrate tracks from archive.org to R2
 GET  /api/admin/migrate-to-r2       # Check status
 POST /api/admin/migrate-to-r2       # Migrate (body: {limit, releaseId, trackId})
 ```
+
+### CLI Scripts
+
+```bash
+# Generic import (any netlabel)
+./scripts/import-netlabel.sh <site-url> <json-file>
+
+# Generate JSON from archive.org
+python scripts/scrape-netlabel.py <collection-id>
+```
+
+### Dual Audio Sources (R2 + archive.org)
+
+Tracks maintain **TWO URLs for redundancy:**
+- **`fileKeyR2`**: Cloudflare R2 storage (fast, primary)
+- **`fallbackUrl`**: archive.org URL (backup, always kept)
+
+**Streaming priority:**
+1. Try R2 first (if `fileKeyR2` exists)
+2. Fallback to archive.org (if R2 fails or missing)
+
+See `IMPORT_NETLABELS.md` and `R2_MIGRATION.md` for complete guides.
 
 ## Site Settings
 
