@@ -25,7 +25,8 @@ export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
     return (
       <a
         href={loginUrl}
-        className="text-sm font-semibold uppercase text-black dark:text-white hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+        className="text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+        style={{ color: 'var(--text-primary)' }}
       >
         Login
       </a>
