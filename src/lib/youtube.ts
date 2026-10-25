@@ -11,6 +11,8 @@ export interface YouTubeVideo {
   publishedAt: string
 }
 
+const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com']
+
 /**
  * Extract channel ID from a YouTube URL
  * Supports direct channel URLs (e.g., youtube.com/channel/UCxxx)
@@ -23,8 +25,8 @@ export function extractChannelIdFromUrl(url: string | null): string | null {
     const parsedUrl = new URL(url)
     const hostname = parsedUrl.hostname.toLowerCase()
 
-    // Handle various YouTube domains
-    if (!hostname.includes('youtube.com') && !hostname.includes('youtu.be')) {
+    // Only exact YouTube hosts (includes() would accept youtube.com.evil.com)
+    if (!['http:', 'https:'].includes(parsedUrl.protocol) || !YOUTUBE_HOSTS.includes(hostname)) {
       return null
     }
 
@@ -144,9 +146,14 @@ export async function validateChannelId(channelId: string): Promise<boolean> {
  * Convert handle (@username) or custom URL to channel ID
  * This requires fetching the channel page and extracting meta tags
  */
-export async function resolveChannelId(url: string): Promise<string | null> {
+export async function resolveChannelId(handle: string): Promise<string | null> {
+  // Accepts the output of extractChannelIdFromUrl (@name, /c/name, /user/name) and
+  // always fetches from youtube.com, never a user-supplied URL (SSRF)
+  if (!/^(@|\/c\/|\/user\/)[\w.-]+$/.test(handle)) return null
+  const path = handle.startsWith('@') ? `/${handle}` : handle
+
   try {
-    const response = await fetch(url)
+    const response = await fetch(`https://www.youtube.com${path}`)
     if (!response.ok) return null
 
     const html = await response.text()

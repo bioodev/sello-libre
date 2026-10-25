@@ -63,8 +63,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   // Protect admin routes
-  if (new URL(request.url).pathname.startsWith('/admin') && !context.locals.user) {
+  const pathname = new URL(request.url).pathname
+  if (pathname.startsWith('/admin') && !context.locals.user) {
     return Response.redirect(new URL('/login', request.url), 302)
+  }
+
+  // Protect admin API (init stays public: it only works while there are no users)
+  const isAdminApi = pathname === '/api/admin' || pathname.startsWith('/api/admin/')
+  if (isAdminApi && pathname !== '/api/admin/init' && !context.locals.user) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
 
   return next()

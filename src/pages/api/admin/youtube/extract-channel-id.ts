@@ -25,7 +25,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     // If we got a handle (@username) or custom URL, resolve it to channel ID
     if (channelId.startsWith('@') || channelId.startsWith('/c/') || channelId.startsWith('/user/')) {
-      const resolvedId = await resolveChannelId(url)
+      const resolvedId = await resolveChannelId(channelId)
       if (!resolvedId) {
         return new Response(JSON.stringify({ error: 'Channel not found or inaccessible' }), {
           status: 404,
