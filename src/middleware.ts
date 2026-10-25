@@ -62,17 +62,25 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.user = null
   }
 
-  // Protect admin routes
-  const pathname = new URL(request.url).pathname
-  if (pathname.startsWith('/admin') && !context.locals.user) {
-    return Response.redirect(new URL('/login', request.url), 302)
+  // Admin area requires role admin (artists can self-register).
+  // Check both the raw path and the matched route so encoded paths can't slip past.
+  const pathname = new URL(request.url).pathname.toLowerCase()
+  const route = (context.routePattern ?? '').toLowerCase()
+  const under = (prefix: string) =>
+    [pathname, route].some((p) => p === prefix || p.startsWith(`${prefix}/`))
+  const user = context.locals.user
+  const isAdmin = user?.role === 'admin'
+
+  if (under('/admin') && !isAdmin) {
+    const target = user ? '/artist/dashboard' : '/login'
+    return Response.redirect(new URL(target, request.url), 302)
   }
 
-  // Protect admin API (init stays public: it only works while there are no users)
-  const isAdminApi = pathname === '/api/admin' || pathname.startsWith('/api/admin/')
-  if (isAdminApi && pathname !== '/api/admin/init' && !context.locals.user) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
+  // init stays public: it only works while there are no users
+  const isInit = pathname === '/api/admin/init' && route === '/api/admin/init'
+  if (under('/api/admin') && !isInit && !isAdmin) {
+    return new Response(JSON.stringify({ error: user ? 'Forbidden' : 'Unauthorized' }), {
+      status: user ? 403 : 401,
       headers: { 'Content-Type': 'application/json' },
     })
   }
