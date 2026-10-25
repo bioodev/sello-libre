@@ -39,6 +39,7 @@ const settings = settingsData[0] || {
     discordUrl: null,
     telegramUrl: null,
     footerText: null,
+    marqueeText: null,
 };
 
 const labels = {
@@ -47,6 +48,11 @@ const labels = {
     siteUrl: t.settings?.siteUrl || "Site URL",
     logo: t.settings?.logo || "Logo",
     favicon: t.settings?.favicon || "Favicon",
+    logoSettings: t.settings?.logoSettings || "Logo Display Settings",
+    hideSiteTitle: t.settings?.hideSiteTitle || "Hide site title (use logo only)",
+    hideSiteTitleHelp: t.settings?.hideSiteTitleHelp || "Enable when using a logo that includes the site name",
+    hideSiteDescription: t.settings?.hideSiteDescription || "Hide site description/slogan",
+    hideSiteDescriptionHelp: t.settings?.hideSiteDescriptionHelp || "Enable when using a logo that includes the tagline",
     slogan: t.settings?.slogan || "Slogan",
     description: t.settings?.description || "Description",
     story: t.settings?.story || "Story",
@@ -57,6 +63,7 @@ const labels = {
     socialMedia: t.admin?.socialMedia || "Social Media",
     contact: t.admin?.contact || "Contact",
     footerText: t.settings?.footerText || "Footer Text",
+    marqueeText: t.settings?.marqueeText || "Marquee Text (Scrolling)",
     save: t.admin?.save || "Save",
     saving: t.form?.saving || "Saving...",
     success: t.settings?.saveSuccess || "Success!",

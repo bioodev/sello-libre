@@ -5,6 +5,7 @@ import { artists, releases, releaseArtists, tracks } from "@/db/schema";
 import { eq, and, desc, isNull } from "drizzle-orm";
 import Markdown from "@/components/ui/Markdown.astro";
 import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
+import YouTubeVideos from "@/components/YouTubeVideos";
 
 const db = createDB(Astro.locals.db);
 const { slug } = Astro.params;
@@ -83,18 +84,28 @@ const epsSingles = releasesWithTracks.filter(
         <div class="container">
             <a
                 href={getLocalizedPath("/artists", Astro)}
-                class="inline-flex items-center gap-2 text-sm font-bold uppercase hover:text-(--accent) mb-8 link-accent transition-colors"
+                class="inline-flex items-center gap-2 text-sm font-bold uppercase hover:text-(--accent) mb-6 md:mb-8 link-accent transition-colors"
             >
                 ← {t.commonBack || "Back"}
             </a>
 
-            <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
-                <!-- Sidebar -->
-                <aside class="md:col-span-4 lg:col-span-3">
-                    <div class="sticky top-24">
+            <!-- Mobile: Stack vertically, Desktop: 2-column layout -->
+            <div class="flex flex-col md:grid md:grid-cols-12 gap-6 lg:gap-12">
+                <!-- Mobile: Image first, Desktop: Sidebar -->
+                <div class="md:col-span-4 lg:col-span-3 order-1 md:order-1">
+                    <!-- Mobile Bio (shown first on small screens) -->
+                    {
+                        bioHtml && (
+                            <div class="mb-6 md:hidden p-4 border-l-2 border-(--accent) bg-(--bg-secondary)">
+                                <Markdown content={bioHtml} />
+                            </div>
+                        )
+                    }
+
+                    <div class="md:sticky md:top-24">
                         {
                             artist.imageUrl && (
-                                <div class="relative mb-6 corner-accent">
+                                <div class="relative mb-4 md:mb-6 corner-accent max-w-[300px] mx-auto md:mx-0">
                                     <img
                                         src={artist.imageUrl}
                                         alt={artist.name}
@@ -107,15 +118,16 @@ const epsSingles = releasesWithTracks.filter(
                             )
                         }
 
+                        <!-- Desktop Bio -->
                         {
                             bioHtml && (
-                                <div class="prose prose-sm mb-8 p-4 border-l-2 border-(--accent) bg-(--bg-secondary)">
+                                <div class="hidden md:block prose prose-sm mb-8 p-4 border-l-2 border-(--accent) bg-(--bg-secondary)">
                                     <Markdown content={bioHtml} />
                                 </div>
                             )
                         }
 
-                        <div class="border-t-2 border-current pt-6">
+                        <div class="border-t-2 border-current pt-4 md:pt-6">
                             <h3
                                 class="text-sm font-bold uppercase mb-3 flex items-center gap-2"
                             >
@@ -127,19 +139,19 @@ const epsSingles = releasesWithTracks.filter(
                             </p>
                         </div>
                     </div>
-                </aside>
+                </div>
 
                 <!-- Main Content -->
-                <div class="md:col-span-8 lg:col-span-9">
+                <div class="md:col-span-8 lg:col-span-9 order-2 md:order-2">
                     <!-- Hero Name with decorative element -->
-                    <div class="mb-8 relative">
+                    <div class="mb-6 md:mb-8 relative">
                         <h1
-                            class="font-display text-5xl md:text-7xl lg:text-8xl tracking-tight leading-none mb-4 glitch-hover"
+                            class="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight leading-none mb-3 md:mb-4 glitch-hover"
                         >
                             {artist.name}
                         </h1>
                         <div
-                            class="flex items-center gap-4 text-sm font-mono opacity-60"
+                            class="flex flex-wrap items-center gap-2 md:gap-4 text-xs sm:text-sm font-mono opacity-60"
                         >
                             <span>/// NETLABEL ARTIST</span>
                             <span
@@ -152,28 +164,28 @@ const epsSingles = releasesWithTracks.filter(
                         </div>
                     </div>
 
-                    <!-- Stats Row -->
+                    <!-- Stats Row - responsive layout -->
                     <div
-                        class="flex flex-wrap gap-6 mb-12 py-6 border-y border-current"
+                        class="grid grid-cols-3 gap-3 md:gap-6 mb-8 md:mb-12 py-4 md:py-6 border-y border-current"
                     >
-                        <div>
-                            <span class="stat-card-number">{albums.length}</span
+                        <div class="text-center md:text-left">
+                            <span class="stat-card-number text-2xl md:text-auto">{albums.length}</span
                             >
-                            <p class="text-sm uppercase opacity-60">Albums</p>
+                            <p class="text-xs md:text-sm uppercase opacity-60">Albums</p>
                         </div>
-                        <div>
-                            <span class="stat-card-number"
+                        <div class="text-center md:text-left">
+                            <span class="stat-card-number text-2xl md:text-auto"
                                 >{epsSingles.length}</span
                             >
-                            <p class="text-sm uppercase opacity-60">
+                            <p class="text-xs md:text-sm uppercase opacity-60">
                                 EPs & Singles
                             </p>
                         </div>
-                        <div>
-                            <span class="stat-card-number"
+                        <div class="text-center md:text-left">
+                            <span class="stat-card-number text-2xl md:text-auto"
                                 >{albums.length + epsSingles.length}</span
                             >
-                            <p class="text-sm uppercase opacity-60">
+                            <p class="text-xs md:text-sm uppercase opacity-60">
                                 Total Releases
                             </p>
                         </div>
@@ -181,13 +193,13 @@ const epsSingles = releasesWithTracks.filter(
 
                     {
                         albums.length > 0 && (
-                            <div class="mb-12">
+                            <div class="mb-8 md:mb-12">
                                 <div class="section-header">
-                                    <h2 class="font-display text-3xl tracking-tight">
+                                    <h2 class="font-display text-2xl md:text-3xl tracking-tight">
                                         Albums
                                     </h2>
                                 </div>
-                                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
                                     {albums.map((album) => (
                                         <div class="release-card card-hover group">
                                             <a
@@ -256,11 +268,11 @@ const epsSingles = releasesWithTracks.filter(
                         epsSingles.length > 0 && (
                             <div>
                                 <div class="section-header">
-                                    <h2 class="font-display text-3xl tracking-tight">
+                                    <h2 class="font-display text-2xl md:text-3xl tracking-tight">
                                         Singles & EPs
                                     </h2>
                                 </div>
-                                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
                                     {epsSingles.map((release) => (
                                         <div class="release-card card-hover group">
                                             <a
@@ -340,6 +352,18 @@ const epsSingles = releasesWithTracks.filter(
                                     No releases yet.
                                 </p>
                             </div>
+                        )
+                    }
+
+                    <!-- YouTube Videos Section (if channel configured) -->
+                    {
+                        artist.youtubeChannelId && (
+                            <YouTubeVideos
+                                channelId={artist.youtubeChannelId}
+                                title={t.youtube.videosByArtist.replace("{artistName}", artist.name)}
+                                limit={5}
+                                client:load
+                            />
                         )
                     }
                 </div>

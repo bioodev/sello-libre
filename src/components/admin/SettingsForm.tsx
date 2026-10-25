@@ -10,6 +10,8 @@ interface SiteSettings {
   siteUrl: string
   logoUrl: string | null
   faviconUrl: string | null
+  hideSiteTitle?: number
+  hideSiteDescription?: number
   slogan: string | null
   description: string | null
   story: string | null
@@ -26,6 +28,7 @@ interface SiteSettings {
   discordUrl: string | null
   telegramUrl: string | null
   footerText: string | null
+  marqueeText: string | null
 }
 
 interface SettingsFormProps {
@@ -37,6 +40,11 @@ interface SettingsFormProps {
     siteUrl: string
     logo: string
     favicon: string
+    logoSettings?: string
+    hideSiteTitle?: string
+    hideSiteTitleHelp?: string
+    hideSiteDescription?: string
+    hideSiteDescriptionHelp?: string
     slogan: string
     description: string
     story: string
@@ -47,12 +55,16 @@ interface SettingsFormProps {
     socialMedia: string
     contact: string
     footerText: string
+    marqueeText: string
     save: string
     saving: string
     success: string
     error: string
     upload?: any
     markdown?: any
+    validating?: string
+    validChannel?: string
+    invalidChannel?: string
   }
 }
 
@@ -61,6 +73,8 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [logoUrl, setLogoUrl] = useState(initialData.logoUrl || '')
   const [faviconUrl, setFaviconUrl] = useState(initialData.faviconUrl || '')
+  const [youtubeValid, setYoutubeValid] = useState<boolean | null>(null)
+  const [validatingYoutube, setValidatingYoutube] = useState(false)
 
   const methods = useForm<SiteSettings>({
     defaultValues: initialData
@@ -112,6 +126,34 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
       setSaveStatus('error')
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  const validateYoutubeUrl = async (url: string) => {
+    if (!url || url.trim() === '') {
+      setYoutubeValid(null)
+      return
+    }
+
+    setValidatingYoutube(true)
+    setYoutubeValid(null)
+
+    try {
+      const response = await fetch('/api/admin/youtube/extract-channel-id', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      })
+
+      if (response.ok) {
+        setYoutubeValid(true)
+      } else {
+        setYoutubeValid(false)
+      }
+    } catch {
+      setYoutubeValid(false)
+    } finally {
+      setValidatingYoutube(false)
     }
   }
 
@@ -169,6 +211,42 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
                 labels={labels.upload}
               />
             </div>
+
+            {/* Logo Display Settings */}
+            {(labels.logoSettings || labels.hideSiteTitle) && (
+              <div className="md:col-span-2 space-y-3 p-4 border border-gray-300 rounded bg-gray-50">
+                <h3 className="text-sm font-bold uppercase">{labels.logoSettings || 'Logo Settings'}</h3>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="hideSiteTitle"
+                    {...methods.register('hideSiteTitle')}
+                    className="w-4 h-4"
+                  />
+                  <label htmlFor="hideSiteTitle" className="text-sm">
+                    {labels.hideSiteTitle || 'Hide site title (use logo only)'}
+                  </label>
+                </div>
+                {labels.hideSiteTitleHelp && (
+                  <p className="text-xs text-gray-600 ml-6">{labels.hideSiteTitleHelp}</p>
+                )}
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="hideSiteDescription"
+                    {...methods.register('hideSiteDescription')}
+                    className="w-4 h-4"
+                  />
+                  <label htmlFor="hideSiteDescription" className="text-sm">
+                    {labels.hideSiteDescription || 'Hide site description'}
+                  </label>
+                </div>
+                {labels.hideSiteDescriptionHelp && (
+                  <p className="text-xs text-gray-600 ml-6">{labels.hideSiteDescriptionHelp}</p>
+                )}
+              </div>
+            )}
+
             <FormInput
               name="slogan"
               label={labels.slogan}
@@ -259,12 +337,24 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               type="url"
               placeholder="https://twitter.com/yourlabel"
             />
-            <FormInput
-              name="youtubeUrl"
-              label="YouTube"
-              type="url"
-              placeholder="https://youtube.com/@yourlabel"
-            />
+            <div className="space-y-2">
+              <FormInput
+                name="youtubeUrl"
+                label="YouTube"
+                type="url"
+                placeholder="https://youtube.com/@yourlabel"
+                onBlur={(e) => validateYoutubeUrl(e.target.value)}
+              />
+              {validatingYoutube && (
+                <p className="text-sm text-gray-600">{labels.validating || 'Validating...'}</p>
+              )}
+              {youtubeValid === true && (
+                <p className="text-sm text-green-600">✓ {labels.validChannel || 'Valid channel'}</p>
+              )}
+              {youtubeValid === false && (
+                <p className="text-sm text-red-600">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
+              )}
+            </div>
             <FormInput
               name="spotifyUrl"
               label="Spotify"
@@ -302,6 +392,12 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               name="footerText"
               label={labels.footerText}
               placeholder="Additional text for footer..."
+              rows={2}
+            />
+            <FormTextarea
+              name="marqueeText"
+              label={labels.marqueeText}
+              placeholder="/// Independent Music /// Free Downloads /// ..."
               rows={2}
             />
           </div>

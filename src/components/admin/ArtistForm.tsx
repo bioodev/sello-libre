@@ -10,12 +10,14 @@ const artistSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   bioMarkdown: z.string().optional(),
   imageUrl: z.string().optional(),
+  youtubeChannelId: z.string().optional(),
 })
 
 type ArtistFormData = {
   name: string
   bioMarkdown?: string
   imageUrl?: string
+  youtubeChannelId?: string
   id?: number
 }
 
@@ -40,6 +42,8 @@ interface ArtistFormProps {
 export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [youtubeValid, setYoutubeValid] = useState<boolean | null>(null)
+  const [validatingYoutube, setValidatingYoutube] = useState(false)
 
   const methods = useForm<ArtistFormData>({
     resolver: zodResolver(artistSchema),
@@ -47,7 +51,7 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
   })
 
   // Destructure what we need directly from methods
-  const { handleSubmit } = methods
+  const { handleSubmit, setValue } = methods
 
   const [imageUrl, setImageUrl] = useState(initialData?.imageUrl || '')
 
@@ -79,6 +83,39 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
     }
   }
 
+  const validateYoutubeUrl = async (url: string) => {
+    if (!url || url.trim() === '') {
+      setYoutubeValid(null)
+      setValue('youtubeChannelId', '')
+      return
+    }
+
+    setValidatingYoutube(true)
+    setYoutubeValid(null)
+
+    try {
+      const response = await fetch('/api/admin/youtube/extract-channel-id', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      })
+
+      if (response.ok) {
+        const { channelId } = await response.json()
+        setValue('youtubeChannelId', channelId)
+        setYoutubeValid(true)
+      } else {
+        setYoutubeValid(false)
+        setValue('youtubeChannelId', '')
+      }
+    } catch {
+      setYoutubeValid(false)
+      setValue('youtubeChannelId', '')
+    } finally {
+      setValidatingYoutube(false)
+    }
+  }
+
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -96,6 +133,25 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
             currentUrl={imageUrl}
             labels={labels.upload}
           />
+        </div>
+
+        <div className="space-y-2">
+          <FormInput
+            name="youtubeUrl"
+            label={labels.artistChannel || 'Artist YouTube Channel'}
+            type="url"
+            placeholder="https://youtube.com/@artistname"
+            onBlur={(e) => validateYoutubeUrl(e.target.value)}
+          />
+          {validatingYoutube && (
+            <p className="text-sm text-gray-600">{labels.validating || 'Validating...'}</p>
+          )}
+          {youtubeValid === true && (
+            <p className="text-sm text-green-600">✓ {labels.validChannel || 'Valid channel'}</p>
+          )}
+          {youtubeValid === false && (
+            <p className="text-sm text-red-600">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
+          )}
         </div>
 
         <MDXEditorField

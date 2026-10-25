@@ -30,11 +30,14 @@ export function getTranslations(Astro: any) {
     langEnglish: t.language.english,
 
     // Home
+    homeTitle: t.home.title,
+    homeSubtitle: t.home.subtitle,
     homeLatestReleases: t.home.latestReleases,
     homeBrowseAll: t.home.browseAll,
     homeListenNow: t.home.listenNow,
     homeTracklist: t.home.tracklist,
     homeDownload: t.home.download,
+    homeViewFullCatalogue: t.home.viewFullCatalogue,
 
     // Releases
     releasesTitle: t.releases.title,
@@ -78,6 +81,23 @@ export function getTranslations(Astro: any) {
     footerMadeWith: t.footer.madeWith,
     footerMoreLinks: t.footer.moreLinks,
     footerRights: t.footer.rights,
+    footerAbout: t.footer.about,
+    footerArtists: t.footer.artists,
+    footerReleases: t.footer.releases,
+    footerContact: t.footer.contact,
+    footerDiscord: t.footer.discord,
+    footerTelegram: t.footer.telegram,
+    footerBandcamp: t.footer.bandcamp,
+    footerSoundcloud: t.footer.soundcloud,
+    footerSpotify: t.footer.spotify,
+    footerYoutube: t.footer.youtube,
+    footerInstagram: t.footer.instagram,
+    footerTwitter: t.footer.twitter,
+    footerDevelopedBy: t.footer.developedBy,
+
+    // Layout
+    layoutDefaultDescription: t.layout.defaultDescription,
+    layoutMetaKeywords: t.layout.metaKeywords,
   }
 }
 

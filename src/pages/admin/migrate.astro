@@ -1,27 +1,37 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import R2Migrator from '@/components/admin/R2Migrator'
+import { getTranslations, getLocalizedPath } from '@/i18n/utils'
 
 // Check if user is logged in and is admin
 if (!Astro.locals.user || Astro.locals.user.role !== 'admin') {
   return Astro.redirect('/login')
 }
+
+const t = getTranslations(Astro)
+const labels = {
+  ...t.migrate,
+  common: {
+    admin: t.nav.admin,
+    back: t.common.back
+  }
+}
 ---
 
-<Layout title="Migrar a R2 | Admin">
-  <main class="min-h-screen bg-white dark:bg-neutral-950 pt-24 pb-12">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+<Layout title={`${t.migrate.title} | Admin`}>
+  <section class="section">
+    <div class="container max-w-4xl">
       <!-- Breadcrumb -->
       <nav class="mb-8">
         <ol class="flex items-center gap-2 text-sm">
-          <li><a href="/admin" class="link-accent">Admin</a></li>
+          <li><a href={getLocalizedPath('/admin', Astro)} class="link-accent">{labels.common.admin}</a></li>
           <li class="text-neutral-400">/</li>
-          <li class="text-neutral-600 dark:text-neutral-400">Migrate to R2</li>
+          <li class="text-neutral-600 dark:text-neutral-400">{t.migrate.title}</li>
         </ol>
       </nav>
 
       <!-- Migrator Component -->
-      <R2Migrator client:load />
+      <R2Migrator labels={labels} client:load />
     </div>
-  </main>
+  </section>
 </Layout>

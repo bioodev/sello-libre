@@ -13,7 +13,49 @@ interface ImportResult {
   error?: string
 }
 
-export default function NetlabelImporter() {
+interface ImportLabels {
+  title: string
+  description: string
+  quickImport: string
+  quickImportDesc: string
+  importPuebloNuevo: string
+  customImport: string
+  selectJsonFile: string
+  jsonFormat: string
+  preview: string
+  releases: string
+  tracks: string
+  artists: string
+  firstReleases: string
+  more: string
+  confirmImport: string
+  cancel: string
+  importing: string
+  importCompleted: string
+  importError: string
+  created: string
+  skipped: string
+  errors: string
+  viewReleases: string
+  importAnother: string
+  documentation: string
+  jsonFormatNote: string
+  seeDocs: string
+  generateFromArchive: string
+  scriptNote: string
+  errorNotJson: string
+  errorNoItems: string
+  errorNoItemsArray: string
+  errorMissingFields: string
+  errorReadingFile: string
+  errorImporting: string
+}
+
+interface NetlabelImporterProps {
+  labels: ImportLabels
+}
+
+export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<NetlabelData | null>(null)
   const [importing, setImporting] = useState(false)
@@ -29,7 +71,7 @@ export default function NetlabelImporter() {
     setPreview(null)
 
     if (!selectedFile.name.endsWith('.json')) {
-      setError('El archivo debe ser un JSON (.json)')
+      setError(labels.errorNotJson)
       return
     }
 
@@ -39,12 +81,12 @@ export default function NetlabelImporter() {
 
       // Validate structure
       if (!data.items || !Array.isArray(data.items)) {
-        setError('El JSON debe tener un array "items"')
+        setError(labels.errorNoItemsArray)
         return
       }
 
       if (data.items.length === 0) {
-        setError('El JSON no contiene items para importar')
+        setError(labels.errorNoItems)
         return
       }
 
@@ -54,14 +96,14 @@ export default function NetlabelImporter() {
       const missingFields = requiredFields.filter(field => !(field in firstItem))
 
       if (missingFields.length > 0) {
-        setError(`Faltan campos requeridos: ${missingFields.join(', ')}`)
+        setError(labels.errorMissingFields.replace('{fields}', missingFields.join(', ')))
         return
       }
 
       setFile(selectedFile)
       setPreview(data)
     } catch (err) {
-      setError(`Error al leer el archivo: ${err instanceof Error ? err.message : 'Error desconocido'}`)
+      setError(labels.errorReadingFile.replace('{error}', err instanceof Error ? err.message : 'Unknown error'))
     }
   }
 
@@ -85,10 +127,10 @@ export default function NetlabelImporter() {
       setResult(data)
 
       if (!data.success) {
-        setError(data.message || data.error || 'Error desconocido')
+        setError(data.message || data.error || 'Unknown error')
       }
     } catch (err) {
-      setError(`Error al importar: ${err instanceof Error ? err.message : 'Error desconocido'}`)
+      setError(labels.errorImporting.replace('{error}', err instanceof Error ? err.message : 'Unknown error'))
     } finally {
       setImporting(false)
     }
@@ -115,67 +157,67 @@ export default function NetlabelImporter() {
       setResult(data)
 
       if (!data.success) {
-        setError(data.message || data.error || 'Error desconocido')
+        setError(data.message || data.error || 'Unknown error')
       }
     } catch (err) {
-      setError(`Error al importar: ${err instanceof Error ? err.message : 'Error desconocido'}`)
+      setError(labels.errorImporting.replace('{error}', err instanceof Error ? err.message : 'Unknown error'))
     } finally {
       setImporting(false)
     }
   }
 
   return (
-    <div className="space-y-6">
+    <div class="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-display text-2xl mb-2">Importar Netlabel</h2>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Importa datos de netlabels desde archive.org en formato JSON
+        <h2 class="font-display text-2xl mb-2">{labels.title}</h2>
+        <p class="text-sm text-neutral-600 dark:text-neutral-400">
+          {labels.description}
         </p>
       </div>
 
       {/* Quick Import: Pueblo Nuevo */}
-      <div className="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
-        <h3 className="font-display text-lg mb-2">Importación Rápida</h3>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-          Importar datos de Pueblo Nuevo (incluidos en el código)
+      <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
+        <h3 class="font-display text-lg mb-2">{labels.quickImport}</h3>
+        <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
+          {labels.quickImportDesc}
         </p>
         <button
           onClick={handleImportPuebloNuevo}
           disabled={importing}
-          className="btn-brutalist"
+          class="btn-brutalist"
         >
-          {importing ? 'Importando...' : 'Importar Pueblo Nuevo'}
+          {importing ? labels.importing : labels.importPuebloNuevo}
         </button>
       </div>
 
       {/* File Upload */}
       {!preview && !result && (
-        <div className="border-2 border-neutral-200 dark:border-neutral-800 p-6">
-          <h3 className="font-display text-lg mb-4">Importación Personalizada</h3>
+        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6">
+          <h3 class="font-display text-lg mb-4">{labels.customImport}</h3>
 
-          <div className="space-y-4">
+          <div class="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Seleccionar archivo JSON
+              <label class="block text-sm font-medium mb-2">
+                {labels.selectJsonFile}
               </label>
               <input
                 type="file"
                 accept=".json"
                 onChange={handleFileChange}
-                className="w-full px-4 py-2 border-2 border-neutral-300 dark:border-neutral-700
+                class="w-full px-4 py-2 border-2 border-neutral-300 dark:border-neutral-700
                          bg-white dark:bg-neutral-950
                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               />
-              <p className="text-xs text-neutral-500 mt-2">
-                Formato: JSON generado desde archive.org (ver documentación)
+              <p class="text-xs text-neutral-500 mt-2">
+                {labels.jsonFormat}
               </p>
             </div>
 
             {error && (
-              <div className="p-4 bg-red-50 dark:bg-red-950/30 border-2 border-red-500 text-red-700 dark:text-red-400">
-                <p className="text-sm font-medium">❌ Error</p>
-                <p className="text-sm mt-1">{error}</p>
+              <div class="p-4 bg-red-50 dark:bg-red-950/30 border-2 border-red-500 text-red-700 dark:text-red-400">
+                <p class="text-sm font-medium">❌ Error</p>
+                <p class="text-sm mt-1">{error}</p>
               </div>
             )}
           </div>
@@ -184,63 +226,63 @@ export default function NetlabelImporter() {
 
       {/* Preview */}
       {preview && !result && (
-        <div className="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <h3 className="font-display text-lg">Vista Previa</h3>
+        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+          <h3 class="font-display text-lg">{labels.preview}</h3>
 
-          <div className="grid grid-cols-3 gap-4">
-            <div className="stat-card">
-              <div className="text-3xl font-display">{preview.totalItems}</div>
-              <div className="text-sm text-neutral-600 dark:text-neutral-400">Releases</div>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="stat-card">
+              <div class="text-3xl font-display">{preview.totalItems}</div>
+              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.releases}</div>
             </div>
-            <div className="stat-card">
-              <div className="text-3xl font-display">{preview.totalAudioFiles}</div>
-              <div className="text-sm text-neutral-600 dark:text-neutral-400">Tracks</div>
+            <div class="stat-card">
+              <div class="text-3xl font-display">{preview.totalAudioFiles}</div>
+              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.tracks}</div>
             </div>
-            <div className="stat-card">
-              <div className="text-3xl font-display">
+            <div class="stat-card">
+              <div class="text-3xl font-display">
                 {new Set(preview.items.map(i => i.creator)).size}
               </div>
-              <div className="text-sm text-neutral-600 dark:text-neutral-400">Artistas</div>
+              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.artists}</div>
             </div>
           </div>
 
           <div>
-            <h4 className="text-sm font-medium mb-2">Primeros Releases:</h4>
-            <div className="space-y-2">
+            <h4 class="text-sm font-medium mb-2">{labels.firstReleases}</h4>
+            <div class="space-y-2">
               {preview.items.slice(0, 5).map((item) => (
                 <div
                   key={item.identifier}
-                  className="p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+                  class="p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
                 >
-                  <div className="font-medium text-sm">{item.title}</div>
-                  <div className="text-xs text-neutral-600 dark:text-neutral-400">
+                  <div class="font-medium text-sm">{item.title}</div>
+                  <div class="text-xs text-neutral-600 dark:text-neutral-400">
                     {item.creator} • {new Date(item.date).getFullYear()}
                   </div>
                 </div>
               ))}
               {preview.items.length > 5 && (
-                <p className="text-xs text-neutral-500">
-                  ... y {preview.items.length - 5} más
+                <p class="text-xs text-neutral-500">
+                  {labels.more.replace('{count}', String(preview.items.length - 5))}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex gap-4">
+          <div class="flex gap-4">
             <button
               onClick={handleImport}
               disabled={importing}
-              className="btn-brutalist flex-1"
+              class="btn-brutalist flex-1"
             >
-              {importing ? 'Importando...' : 'Confirmar Importación'}
+              {importing ? labels.importing : labels.confirmImport}
             </button>
             <button
               onClick={handleReset}
               disabled={importing}
-              className="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
+              class="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
                        hover:bg-neutral-100 dark:hover:bg-neutral-900"
             >
-              Cancelar
+              {labels.cancel}
             </button>
           </div>
         </div>
@@ -248,47 +290,47 @@ export default function NetlabelImporter() {
 
       {/* Result */}
       {result && (
-        <div className="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <div className={`p-4 border-2 ${
+        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+          <div class={`p-4 border-2 ${
             result.success
               ? 'bg-green-50 dark:bg-green-950/30 border-green-500 text-green-700 dark:text-green-400'
               : 'bg-red-50 dark:bg-red-950/30 border-red-500 text-red-700 dark:text-red-400'
           }`}>
-            <p className="font-medium">
-              {result.success ? '✅ Importación Completada' : '❌ Error en la Importación'}
+            <p class="font-medium">
+              {result.success ? `✅ ${labels.importCompleted}` : `❌ ${labels.importError}`}
             </p>
-            {result.message && <p className="text-sm mt-1">{result.message}</p>}
+            {result.message && <p class="text-sm mt-1">{result.message}</p>}
           </div>
 
           {result.results && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <h4 className="text-sm font-medium mb-2">Creados</h4>
-                  <ul className="space-y-1 text-sm">
-                    <li>Artistas: {result.results.artists.created}</li>
-                    <li>Releases: {result.results.releases.created}</li>
-                    <li>Tracks: {result.results.tracks.created}</li>
+                  <h4 class="text-sm font-medium mb-2">{labels.created}</h4>
+                  <ul class="space-y-1 text-sm">
+                    <li>{labels.artists}: {result.results.artists.created}</li>
+                    <li>{labels.releases}: {result.results.releases.created}</li>
+                    <li>{labels.tracks}: {result.results.tracks.created}</li>
                   </ul>
                 </div>
                 <div>
-                  <h4 className="text-sm font-medium mb-2">Omitidos</h4>
-                  <ul className="space-y-1 text-sm">
-                    <li>Artistas: {result.results.artists.skipped}</li>
-                    <li>Releases: {result.results.releases.skipped}</li>
-                    <li>Tracks: {result.results.tracks.skipped}</li>
+                  <h4 class="text-sm font-medium mb-2">{labels.skipped}</h4>
+                  <ul class="space-y-1 text-sm">
+                    <li>{labels.artists}: {result.results.artists.skipped}</li>
+                    <li>{labels.releases}: {result.results.releases.skipped}</li>
+                    <li>{labels.tracks}: {result.results.tracks.skipped}</li>
                   </ul>
                 </div>
               </div>
 
               {result.results.errors.length > 0 && (
                 <div>
-                  <h4 className="text-sm font-medium mb-2 text-red-700 dark:text-red-400">
-                    Errores ({result.results.errors.length}):
+                  <h4 class="text-sm font-medium mb-2 text-red-700 dark:text-red-400">
+                    {labels.errors.replace('{count}', String(result.results.errors.length))}
                   </h4>
-                  <div className="max-h-48 overflow-y-auto space-y-1">
+                  <div class="max-h-48 overflow-y-auto space-y-1">
                     {result.results.errors.map((err, i) => (
-                      <p key={i} className="text-xs text-red-600 dark:text-red-500">
+                      <p key={i} class="text-xs text-red-600 dark:text-red-500">
                         {err}
                       </p>
                     ))}
@@ -298,36 +340,36 @@ export default function NetlabelImporter() {
             </div>
           )}
 
-          <div className="flex gap-4">
-            <a href="/releases" className="btn-brutalist flex-1 text-center">
-              Ver Releases
+          <div class="flex gap-4">
+            <a href="/releases" class="btn-brutalist flex-1 text-center">
+              {labels.viewReleases}
             </a>
             <button
               onClick={handleReset}
-              className="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
+              class="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
                        hover:bg-neutral-100 dark:hover:bg-neutral-900"
             >
-              Importar Otro
+              {labels.importAnother}
             </button>
           </div>
         </div>
       )}
 
       {/* Documentation */}
-      <div className="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
-        <h3 className="font-display text-lg mb-2">📚 Documentación</h3>
-        <div className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+      <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
+        <h3 class="font-display text-lg mb-2">📚 {labels.documentation}</h3>
+        <div class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
           <p>
-            <strong>Formato del JSON:</strong> Ver <code className="text-xs">IMPORT_NETLABELS.md</code>
+            <strong>{labels.jsonFormatNote}</strong> {labels.seeDocs.replace('{file}', '<code class="text-xs">IMPORT_NETLABELS.md</code>')}
           </p>
           <p>
-            <strong>Generar desde archive.org:</strong>
+            <strong>{labels.generateFromArchive}</strong>
           </p>
-          <pre className="text-xs bg-white dark:bg-neutral-950 p-2 border border-neutral-200 dark:border-neutral-800 overflow-x-auto">
+          <pre class="text-xs bg-white dark:bg-neutral-950 p-2 border border-neutral-200 dark:border-neutral-800 overflow-x-auto">
 python scripts/scrape-netlabel.py mi-netlabel-collection
           </pre>
-          <p className="text-xs">
-            El script generará un archivo JSON listo para importar
+          <p class="text-xs">
+            {labels.scriptNote}
           </p>
         </div>
       </div>

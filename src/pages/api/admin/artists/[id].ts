@@ -15,13 +15,14 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   try {
     const { id } = params
     const data = await request.json()
-    const { name, slug, bioMarkdown, imageUrl } = data
+    const { name, slug, bioMarkdown, imageUrl, youtubeChannelId } = data
 
     const updateData: Record<string, any> = {}
     if (name) updateData.name = name
     if (slug) updateData.slug = slug
     if (bioMarkdown !== undefined) updateData.bioMarkdown = bioMarkdown
     if (imageUrl !== undefined) updateData.imageUrl = imageUrl
+    if (youtubeChannelId !== undefined) updateData.youtubeChannelId = youtubeChannelId
     updateData.updatedAt = Math.floor(Date.now() / 1000)
 
     const result = await db

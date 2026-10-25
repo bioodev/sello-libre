@@ -32,24 +32,26 @@ const siteUrl = siteConfig?.siteUrl || "https://localhost:8788";
 const logoUrl = siteConfig?.logoUrl;
 const faviconUrl = siteConfig?.faviconUrl;
 const slogan = siteConfig?.slogan;
+const hideSiteTitle = siteConfig?.hideSiteTitle || 0;
+const hideSiteDescription = siteConfig?.hideSiteDescription || 0;
 
 const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 
 const defaultDescription =
   siteConfig?.description ||
-  t.layout?.defaultDescription ||
+  t.layoutDefaultDescription ||
   "Independent music label featuring cutting-edge electronic music.";
 const metaTitle = siteConfig?.metaTitle;
 const metaDescription = siteConfig?.metaDescription;
 const metaKeywords =
   siteConfig?.metaKeywords ||
-  t.layout?.metaKeywords ||
+  t.layoutMetaKeywords ||
   "netlabel, electronic music, experimental, free download";
 
 // Override with props if provided
 const {
   title = metaTitle ||
-    `${siteName} - ${t.home?.subtitle || "Independent Music Label"}`,
+    `${siteName} - ${t.homeSubtitle || "Independent Music Label"}`,
   description = metaDescription || defaultDescription,
   image = logoUrl || "/og-image.jpg",
   schema,
@@ -248,11 +250,11 @@ const schemaData = schema || defaultSchema;
       </defs>
     </svg>
 
-    <Navbar {siteName} {logoUrl} {slogan} />
+    <Navbar {siteName} {logoUrl} {slogan} {hideSiteTitle} {hideSiteDescription} />
     <main class="min-h-screen pb-32">
       <slot />
     </main>
-    <Footer {siteName} {siteUrl} />
+    <Footer {siteName} {siteUrl} {logoUrl} {slogan} {description} />
     <AudioPlayer client:load transition:persist />
 
     <script is:inline>

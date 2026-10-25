@@ -7,6 +7,7 @@ export const artists = sqliteTable('artists', {
   name: text('name').notNull(),
   bioMarkdown: text('bio_markdown'),
   imageUrl: text('image_url'),
+  youtubeChannelId: text('youtube_channel_id'),
   createdAt: integer('created_at').default(sql`strftime('%s', 'now')`),
   updatedAt: integer('updated_at').default(sql`strftime('%s', 'now')`),
   deletedAt: integer('deleted_at'),
@@ -75,6 +76,10 @@ export const siteSettings = sqliteTable('site_settings', {
   logoUrl: text('logo_url'),
   faviconUrl: text('favicon_url'),
 
+  // Logo Display Settings
+  hideSiteTitle: integer('hide_site_title').default(0),
+  hideSiteDescription: integer('hide_site_description').default(0),
+
   // Branding
   slogan: text('slogan'),
   description: text('description'),
@@ -100,6 +105,7 @@ export const siteSettings = sqliteTable('site_settings', {
 
   // Additional
   footerText: text('footer_text'),
+  marqueeText: text('marquee_text'),
 
   updatedAt: integer('updated_at').default(sql`strftime('%s', 'now')`),
 })

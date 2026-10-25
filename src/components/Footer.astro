@@ -6,6 +6,9 @@ import { getTranslations, getLocale, getLocalizedPath } from '@/i18n/utils'
 interface Props {
   siteName?: string
   siteUrl?: string
+  logoUrl?: string | null
+  slogan?: string | null
+  description?: string | null
 }
 
 // Get site settings from database
@@ -17,103 +20,138 @@ const settingsData = await db
 
 const settings = settingsData[0]
 
-const { siteName = 'Netlabel', siteUrl = 'https://localhost:8788' } = Astro.props
+const {
+  siteName = 'Netlabel',
+  siteUrl = 'https://localhost:8788',
+  logoUrl,
+  slogan,
+  description
+} = Astro.props
 
 const currentYear = new Date().getFullYear()
 
 // i18n
-const locale = getLocale(Astro)
 const t = getTranslations(Astro)
 
-// Social links from settings
+const footerText = settings?.footerText || `© ${currentYear} ${siteName}. ${t.footerRights}`
+
+// Social links data
 const socialLinks = [
-  { name: 'SoundCloud', url: settings?.soundcloudUrl, icon: 'soundcloud' },
-  { name: 'Bandcamp', url: settings?.bandcampUrl, icon: 'bandcamp' },
+  { name: 'Discord', url: settings?.discordUrl, icon: 'discord' },
+  { name: 'Telegram', url: settings?.telegramUrl, icon: 'telegram' },
   { name: 'Instagram', url: settings?.instagramUrl, icon: 'instagram' },
   { name: 'X / Twitter', url: settings?.twitterUrl, icon: 'twitter' },
   { name: 'YouTube', url: settings?.youtubeUrl, icon: 'youtube' },
   { name: 'Spotify', url: settings?.spotifyUrl, icon: 'spotify' },
-  { name: 'Discord', url: settings?.discordUrl, icon: 'discord' },
-  { name: 'Telegram', url: settings?.telegramUrl, icon: 'telegram' },
+  { name: 'SoundCloud', url: settings?.soundcloudUrl, icon: 'soundcloud' },
+  { name: 'Bandcamp', url: settings?.bandcampUrl, icon: 'bandcamp' },
 ].filter(link => link.url)
 
-const footerText = settings?.footerText || `© ${currentYear} ${siteName}. ${t.footerRights}`
+// Social icons SVG
+const icons = {
+  discord: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`,
+  telegram: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+  instagram: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>`,
+  twitter: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.733 16h4.267l-11.733-16z"/><path d="M4 20l6.768-6.768m2.46-2.46l6.772-6.772"/></svg>`,
+  youtube: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-2-2-6.5 6.5"/><path d="M22 7 9 18"/></svg>`,
+  spotify: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="18" r="6"/><circle cx="15" cy="6" r="2"/></svg>`,
+  soundcloud: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+  bandcamp: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="m9 16 2-8 2 8z"/></svg>`,
+}
 ---
 
-<footer class="bg-black text-white">
+<footer class="footer">
   <div class="container">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-12">
-      <!-- Company -->
-      <div>
-        <h4 class="text-sm font-bold uppercase mb-4">{t.footerNetlabel}</h4>
-        <ul class="space-y-2 text-sm">
-          <li><a href={getLocalizedPath('/about', Astro)} class="hover:text-gray-400">{t.navAbout}</a></li>
-          {settings?.contactEmail && (
-            <li><a href={`mailto:${settings.contactEmail}`} class="hover:text-gray-400">Contact</a></li>
-          )}
-          <li><a href={getLocalizedPath('/artists', Astro)} class="hover:text-gray-400">{t.navArtists}</a></li>
-          <li><a href={getLocalizedPath('/releases', Astro)} class="hover:text-gray-400">{t.navReleases}</a></li>
-        </ul>
+    <!-- Top row: Brand + Links + Social -->
+    <div class="footer-row">
+      <!-- Zone 1: Brand (logo + nombre) -->
+      <div class="footer-brand">
+        {logoUrl && (
+          <div class="footer-logo">
+            <img src={logoUrl} alt={`${siteName} logo`} />
+          </div>
+        )}
+        <span class="footer-brand-name">{siteName}</span>
       </div>
 
-      <!-- Support -->
-      <div>
-        <h4 class="text-sm font-bold uppercase mb-4">{t.footerCommunity}</h4>
-        <ul class="space-y-2 text-sm">
-          {settings?.discordUrl && (
-            <li><a href={settings.discordUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Discord</a></li>
-          )}
-          {settings?.telegramUrl && (
-            <li><a href={settings.telegramUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Telegram</a></li>
-          )}
-          <li><span class="text-gray-500">{t.footerNewsletter}</span></li>
-        </ul>
-      </div>
+      <!-- Zone 2: Navigation Links (inline) -->
+      <nav class="footer-nav">
+        <a href={getLocalizedPath('/about', Astro)}>{t.footerAbout}</a>
+        {settings?.contactEmail && (
+          <a href={`mailto:${settings.contactEmail}`}>{t.footerContact}</a>
+        )}
+        <a href={getLocalizedPath('/artists', Astro)}>{t.footerArtists}</a>
+        <a href={getLocalizedPath('/releases', Astro)}>{t.footerReleases}</a>
+        {settings?.discordUrl && (
+          <a href={settings.discordUrl} target="_blank" rel="noopener">{t.footerDiscord}</a>
+        )}
+        {settings?.telegramUrl && (
+          <a href={settings.telegramUrl} target="_blank" rel="noopener">{t.footerTelegram}</a>
+        )}
+        {settings?.bandcampUrl && (
+          <a href={settings.bandcampUrl} target="_blank" rel="noopener">{t.footerBandcamp}</a>
+        )}
+        {settings?.soundcloudUrl && (
+          <a href={settings.soundcloudUrl} target="_blank" rel="noopener">{t.footerSoundcloud}</a>
+        )}
+        {settings?.spotifyUrl && (
+          <a href={settings.spotifyUrl} target="_blank" rel="noopener">{t.footerSpotify}</a>
+        )}
+        {settings?.youtubeUrl && (
+          <a href={settings.youtubeUrl} target="_blank" rel="noopener">{t.footerYoutube}</a>
+        )}
+        {settings?.instagramUrl && (
+          <a href={settings.instagramUrl} target="_blank" rel="noopener">{t.footerInstagram}</a>
+        )}
+        {settings?.twitterUrl && (
+          <a href={settings.twitterUrl} target="_blank" rel="noopener">{t.footerTwitter}</a>
+        )}
+      </nav>
 
-      <!-- Music -->
-      <div>
-        <h4 class="text-sm font-bold uppercase mb-4">{t.footerStreaming}</h4>
-        <ul class="space-y-2 text-sm">
-          {settings?.bandcampUrl && (
-            <li><a href={settings.bandcampUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Bandcamp</a></li>
-          )}
-          {settings?.soundcloudUrl && (
-            <li><a href={settings.soundcloudUrl} target="_blank" rel="noopener" class="hover:text-gray-400">SoundCloud</a></li>
-          )}
-          {settings?.spotifyUrl && (
-            <li><a href={settings.spotifyUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Spotify</a></li>
-          )}
-          {settings?.youtubeUrl && (
-            <li><a href={settings.youtubeUrl} target="_blank" rel="noopener" class="hover:text-gray-400">YouTube</a></li>
-          )}
-        </ul>
-      </div>
-
-      <!-- Connect -->
-      <div>
-        <h4 class="text-sm font-bold uppercase mb-4">{t.footerFollowUs}</h4>
-        <ul class="space-y-2 text-sm">
-          {settings?.instagramUrl && (
-            <li><a href={settings.instagramUrl} target="_blank" rel="noopener" class="hover:text-gray-400">Instagram</a></li>
-          )}
-          {settings?.twitterUrl && (
-            <li><a href={settings.twitterUrl} target="_blank" rel="noopener" class="hover:text-gray-400">X / Twitter</a></li>
-          )}
-          {socialLinks.length === 0 && (
-            <li class="text-gray-500 italic">{t.footerMoreLinks}</li>
-          )}
-        </ul>
+      <!-- Zone 3: Social Icons -->
+      <div class="footer-social">
+        {socialLinks.length > 0 ? (
+          <>
+            {socialLinks.map(link => (
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-social-link"
+                aria-label={link.name}
+                set:html={icons[link.icon]}
+              />
+            ))}
+          </>
+        ) : (
+          <>
+            <span
+              class="footer-social-link footer-social-link--disabled"
+              aria-label="Social networks not configured"
+              set:html={icons.discord}
+            />
+            <span
+              class="footer-social-link footer-social-link--disabled"
+              aria-label="Social networks not configured"
+              set:html={icons.instagram}
+            />
+            <span
+              class="footer-social-link footer-social-link--disabled"
+              aria-label="Social networks not configured"
+              set:html={icons.youtube}
+            />
+          </>
+        )}
       </div>
     </div>
 
-    <!-- Bottom -->
-    <div class="border-t border-gray-800 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
-      <p class="text-xs text-gray-400">
-        {footerText}
-      </p>
-      <p class="text-xs text-gray-500">
-        {t.footerMadeWith} Astro + Cloudflare
-      </p>
+    <!-- Bottom row: Legal/Copyright (full width) -->
+    <div class="footer-legal-row">
+      <div class="footer-legal">
+        <span>{footerText}</span>
+        <span class="footer-separator">•</span>
+        <span>{t.footerDevelopedBy} <a href="https://github.com/bioodev/" target="_blank" rel="noopener" class="link-accent">Bioodev</a></span>
+      </div>
     </div>
   </div>
 </footer>

@@ -110,17 +110,18 @@ function getTypeLabel(type: string) {
         <div class="container">
             <a
                 href={getLocalizedPath("/releases", Astro)}
-                class="inline-flex items-center gap-2 text-sm font-bold uppercase hover:text-gray-600 mb-8"
+                class="inline-flex items-center gap-2 text-sm font-bold uppercase hover:text-gray-600 mb-6 md:mb-8"
             >
                 ← {t.commonBack || "Back"}
             </a>
 
-            <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
-                <!-- Sidebar / Cover -->
-                <aside class="md:col-span-5 lg:col-span-4">
-                    <div class="sticky top-24">
+            <!-- Mobile: Stack vertically, Desktop: 2-column layout -->
+            <div class="flex flex-col md:grid md:grid-cols-12 gap-6 lg:gap-8">
+                <!-- Mobile: Cover first, Desktop: Sidebar -->
+                <aside class="md:col-span-5 lg:col-span-4 order-1 md:order-1">
+                    <div class="md:sticky md:top-24">
                         <div
-                            class="relative overflow-hidden border border-black aspect-square mb-6"
+                            class="relative overflow-hidden border border-black aspect-square mb-4 md:mb-6 max-w-[400px] mx-auto md:mx-0"
                         >
                             <img
                                 src={release.coverUrl ||
@@ -132,12 +133,12 @@ function getTypeLabel(type: string) {
                             />
                         </div>
 
-                        <div class="border-t border-black pt-6">
+                        <div class="border-t border-black pt-4 md:pt-6">
                             <h3 class="text-sm font-bold uppercase mb-3">
                                 Release Info
                             </h3>
-                            <dl class="space-y-2 text-sm">
-                                <div class="flex justify-between">
+                            <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                                <div class="flex flex-col sm:flex-row sm:justify-between">
                                     <dt class="text-gray-500">
                                         {t.releasesCatalogNumber}
                                     </dt>
@@ -145,13 +146,13 @@ function getTypeLabel(type: string) {
                                         {release.catalogNumber}
                                     </dd>
                                 </div>
-                                <div class="flex justify-between">
+                                <div class="flex flex-col sm:flex-row sm:justify-between">
                                     <dt class="text-gray-500">
                                         {t.releasesReleaseDate}
                                     </dt>
                                     <dd>{formatDate(release.releaseDate)}</dd>
                                 </div>
-                                <div class="flex justify-between">
+                                <div class="col-span-2 flex flex-col sm:flex-row sm:justify-between">
                                     <dt class="text-gray-500">
                                         {t.releasesType}
                                     </dt>
@@ -163,7 +164,7 @@ function getTypeLabel(type: string) {
                         {
                             releaseTracks.length > 0 && (
                                 <button
-                                    class="w-full mt-6 bg-black text-white border border-black px-6 py-3 font-bold uppercase hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 transition-colors"
+                                    class="w-full mt-4 md:mt-6 bg-black text-white border border-black px-4 md:px-6 py-3 text-sm md:text-base font-bold uppercase hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 transition-colors"
                                     data-track-id={releaseTracks[0].id}
                                     data-track-title={releaseTracks[0].title}
                                     data-track-artist={releaseArtistsData
@@ -173,7 +174,7 @@ function getTypeLabel(type: string) {
                                     onclick="if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
                                     aria-label={`Play ${release.title} by ${releaseArtistsData.map((a) => a.name).join(", ")}`}
                                 >
-                                    {t.releasesPlay}
+                                    ▶ {t.releasesPlay}
                                 </button>
                             )
                         }
@@ -181,9 +182,9 @@ function getTypeLabel(type: string) {
                 </aside>
 
                 <!-- Main Content -->
-                <div class="md:col-span-7 lg:col-span-8">
+                <div class="md:col-span-7 lg:col-span-8 order-2 md:order-2">
                     <h1
-                        class="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-none mb-6"
+                        class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-none mb-4 md:mb-6"
                     >
                         {release.title}
                     </h1>
@@ -222,24 +223,24 @@ function getTypeLabel(type: string) {
                     {/* Tracklist */}
                     {
                         releaseTracks.length > 0 && (
-                            <div class="mb-12">
-                                <h2 class="text-xl font-bold uppercase mb-6 pb-2 border-b border-black">
+                            <div class="mb-8 md:mb-12">
+                                <h2 class="text-lg md:text-xl font-bold uppercase mb-4 md:mb-6 pb-2 border-b border-black">
                                     {t.releasesTracks}
                                 </h2>
-                                <div class="space-y-1">
+                                <div class="space-y-1 md:space-y-2">
                                     {releaseTracks.map((track) => (
-                                        <div class="group flex items-center gap-4 p-3 rounded hover:bg-gray-100 transition-colors">
-                                            <span class="text-sm text-gray-500 w-8 text-center">
+                                        <div class="group flex items-center gap-2 md:gap-4 p-2 md:p-3 rounded hover:bg-gray-100 transition-colors">
+                                            <span class="text-sm text-gray-500 w-6 md:w-8 text-center flex-shrink-0">
                                                 {track.trackNumber}
                                             </span>
-                                            <span class="flex-1 font-medium">
+                                            <span class="flex-1 font-medium text-sm md:text-base truncate">
                                                 {track.title}
                                             </span>
-                                            <span class="text-sm text-gray-500 font-mono">
+                                            <span class="text-xs md:text-sm text-gray-500 font-mono flex-shrink-0">
                                                 {formatDuration(track.duration)}
                                             </span>
                                             <button
-                                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black transition-opacity"
+                                                class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-xs md:text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black transition-opacity flex-shrink-0 px-2 py-1"
                                                 data-track-id={track.id}
                                                 data-track-title={track.title}
                                                 data-track-artist={releaseArtistsData
@@ -249,7 +250,7 @@ function getTypeLabel(type: string) {
                                                 onclick="if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
                                                 aria-label={`Play ${track.title}`}
                                             >
-                                                {t.releasesPlay}
+                                                ▶
                                             </button>
                                         </div>
                                     ))}
@@ -272,10 +273,10 @@ function getTypeLabel(type: string) {
                     {
                         relatedReleases.length > 0 && (
                             <div>
-                                <h2 class="text-xl font-bold uppercase mb-6 pb-2 border-b border-black">
+                                <h2 class="text-lg md:text-xl font-bold uppercase mb-4 md:mb-6 pb-2 border-b border-black">
                                     More from {releaseArtistsData[0]?.name}
                                 </h2>
-                                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 md:gap-4">
                                     {relatedReleases.slice(0, 4).map((rel) => (
                                         <a
                                             href={getLocalizedPath(
@@ -297,8 +298,8 @@ function getTypeLabel(type: string) {
                                                     loading="lazy"
                                                 />
                                             </div>
-                                            <div class="p-3">
-                                                <p class="font-bold text-sm leading-tight">
+                                            <div class="p-2 md:p-3">
+                                                <p class="font-bold text-xs md:text-sm leading-tight">
                                                     {rel.title}
                                                 </p>
                                                 <p class="text-xs text-gray-500 mt-1 font-mono">

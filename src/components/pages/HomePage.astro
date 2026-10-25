@@ -1,9 +1,11 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import { createDB } from '@/db'
-import { releases, artists, releaseArtists, tracks } from '@/db/schema'
+import { releases, artists, releaseArtists, tracks, siteSettings } from '@/db/schema'
 import { desc, eq, and, isNull } from 'drizzle-orm'
 import { getTranslations, getLocale } from '@/i18n/utils'
+import YouTubeVideos from '@/components/YouTubeVideos'
+import { isDirectChannelUrl, extractChannelIdFromUrl } from '@/lib/youtube'
 
 // i18n
 const t = getTranslations(Astro)
@@ -11,6 +13,23 @@ const locale = getLocale(Astro)
 
 // Data Fetching
 const db = createDB(Astro.locals.db)
+
+// Get stats for dynamic marquee
+const totalReleases = await db.select().from(releases).where(and(isNull(releases.deletedAt), eq(releases.status, 'published'))).then(r => r.length)
+const totalArtists = await db.select().from(artists).where(isNull(artists.deletedAt)).then(r => r.length)
+
+// Get site settings for marquee text (optional override)
+const settingsData = await db.select().from(siteSettings).limit(1)
+const settings = settingsData[0]
+
+// Use custom marquee text if set, otherwise generate dynamic stats
+const marqueeText = settings?.marqueeText || `/// ${t.releases.completeCatalogue} /// ${t.artists.roster} /// ${totalReleases} ${t.stats.releases} /// ${totalArtists} ${t.stats.artists} /// ///`
+
+// Extract YouTube channel ID from settings (only if it's a direct channel URL)
+// For @username URLs, we'd need client-side resolution, so skip those
+const youtubeChannelId = settings?.youtubeUrl && isDirectChannelUrl(settings.youtubeUrl)
+  ? extractChannelIdFromUrl(settings.youtubeUrl)
+  : null
 
 // Fetch releases with artists (only published for public view)
 const releasesData = await db
@@ -68,23 +87,23 @@ const releasesList = releasesWithArtists
   <section class="section">
     <div class="container">
       <!-- Hero Header with Marquee -->
-      <div class="mb-12 overflow-hidden">
-        <div class="flex items-baseline justify-between mb-4">
-          <h1 class="font-display text-5xl md:text-7xl lg:text-8xl tracking-tight glitch-hover" style="opacity: 0; animation: slideUp 0.6s ease-out forwards;">
+      <div class="mb-8 md:mb-12 overflow-hidden">
+        <div class="flex items-baseline justify-between mb-3 md:mb-4">
+          <h1 class="font-display text-4xl md:text-6xl lg:text-7xl xl:text-8xl tracking-tight glitch-hover" style="opacity: 0; animation: slideUp 0.6s ease-out forwards;">
             {t.homeLatestReleases}
           </h1>
         </div>
         <!-- Marquee decoration -->
-        <div class="marquee-container border-y-2 border-current py-2 opacity-60" style="animation: fadeIn 0.8s ease-out 0.2s forwards; opacity: 0;">
-          <div class="marquee-content font-mono text-sm uppercase">
-            /// Independent Music /// Free Downloads /// Creative Commons /// Underground Sounds /// Experimental /// Electronic /// ///
-            /// Independent Music /// Free Downloads /// Creative Commons /// Underground Sounds /// Experimental /// Electronic /// ///
+        <div class="marquee-container border-y-2 border-current py-1 md:py-2 opacity-60" style="animation: fadeIn 0.8s ease-out 0.2s forwards; opacity: 0;">
+          <div class="marquee-content font-mono text-xs md:text-sm uppercase">
+            {marqueeText}
+            {marqueeText}
           </div>
         </div>
       </div>
 
       <!-- Releases Grid with enhanced styling -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 stagger-children">
+      <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 md:gap-4 stagger-children">
         {releasesList.map((release, index) => (
           <div class="release-card card-hover group" style={`opacity: 0; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: ${index * 50}ms;`}>
             <a href={locale === 'en' ? `/en/releases/${release.slug}` : `/releases/${release.slug}`} class="block">
@@ -141,6 +160,16 @@ const releasesList = releasesWithArtists
         ))}
       </div>
 
+      <!-- YouTube Section (if channel configured) -->
+      {youtubeChannelId && (
+        <YouTubeVideos
+          channelId={youtubeChannelId}
+          title={t.youtube.latestFromChannel}
+          limit={5}
+          client:load
+        />
+      )}
+
       <!-- CTA Section -->
       {releasesList.length > 0 && (
         <div class="mt-16 text-center" style="opacity: 0; animation: slideUp 0.6s ease-out 0.6s forwards;">
@@ -148,7 +177,7 @@ const releasesList = releasesWithArtists
             href={locale === 'en' ? '/en/releases' : '/releases'}
             class="btn-brutalist btn-accent inline-block"
           >
-            View Full Catalogue
+            {t.home.viewFullCatalogue}
           </a>
         </div>
       )}

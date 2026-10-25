@@ -26,23 +26,23 @@ const artistsData = await db
     <section class="section">
         <div class="container">
             <!-- Header -->
-            <div class="mb-12">
+            <div class="mb-8 md:mb-12">
                 <p class="font-mono text-xs uppercase opacity-50 mb-2">
-                    /// ARTIST ROSTER
+                    /// {t.artists.roster}
                 </p>
                 <h1
-                    class="font-display text-5xl md:text-7xl tracking-tight glitch-hover"
+                    class="font-display text-4xl md:text-6xl lg:text-7xl tracking-tight glitch-hover"
                 >
                     {t.artistsAll}
                 </h1>
                 <p class="font-mono text-sm opacity-60 mt-2">
-                    {artistsData.length} artists
+                    {artistsData.length} {t.stats.artists}
                 </p>
             </div>
 
             <!-- Artists Grid -->
             <div
-                class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 stagger-children"
+                class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 stagger-children"
             >
                 {
                     artistsData.map((artist, index) => (

@@ -40,7 +40,7 @@ const currentDate = new Date()
             >
                 <div>
                     <p class="font-mono text-xs uppercase opacity-50 mb-1">
-                        /// CONTROL PANEL
+                        /// {t.admin.controlPanel}
                     </p>
                     <h1
                         class="font-display text-4xl md:text-6xl tracking-tight glitch-hover"
@@ -113,7 +113,7 @@ const currentDate = new Date()
             </div>
             <div
                 id="quick-actions"
-                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
             >
                 <a
                     id="action-import"
@@ -126,10 +126,10 @@ const currentDate = new Date()
                         📦
                     </div>
                     <h2 class="text-xl font-bold uppercase mb-2">
-                        Import Data
+                        {t.admin.importData}
                     </h2>
                     <p class="text-sm opacity-60">
-                        Bulk import from JSON
+                        {t.admin.importDataDesc}
                     </p>
                 </a>
 
@@ -144,10 +144,10 @@ const currentDate = new Date()
                         ☁️
                     </div>
                     <h2 class="text-xl font-bold uppercase mb-2">
-                        Migrate to R2
+                        {t.admin.migrateR2}
                     </h2>
                     <p class="text-sm opacity-60">
-                        Copy files to R2 storage
+                        {t.admin.migrateR2Desc}
                     </p>
                 </a>
 
@@ -165,7 +165,7 @@ const currentDate = new Date()
                         {t.admin.newArtist}
                     </h2>
                     <p class="text-sm opacity-60">
-                        Create a new artist profile
+                        {t.admin.createArtistDesc}
                     </p>
                 </a>
 
@@ -183,7 +183,7 @@ const currentDate = new Date()
                         {t.admin.newRelease}
                     </h2>
                     <p class="text-sm opacity-60">
-                        Upload a new album, EP, or single
+                        {t.admin.createReleaseDesc}
                     </p>
                 </a>
 
@@ -201,7 +201,7 @@ const currentDate = new Date()
                         {t.admin.artists}
                     </h2>
                     <p class="text-sm opacity-60">
-                        Edit or delete artist profiles
+                        {t.admin.manageArtistsDesc}
                     </p>
                 </a>
 
@@ -218,7 +218,7 @@ const currentDate = new Date()
                     <h2 class="text-xl font-bold uppercase mb-2">
                         {t.admin.releases}
                     </h2>
-                    <p class="text-sm opacity-60">Edit or delete releases</p>
+                    <p class="text-sm opacity-60">{t.admin.manageReleasesDesc}</p>
                 </a>
 
                 <a
@@ -235,7 +235,7 @@ const currentDate = new Date()
                         {t.admin.settings}
                     </h2>
                     <p class="text-sm opacity-60">
-                        Configure site identity, SEO, and social links
+                        {t.admin.settingsDesc}
                     </p>
                 </a>
             </div>
@@ -253,19 +253,19 @@ const currentDate = new Date()
                         <p class="font-mono text-xs uppercase opacity-50">
                             Database
                         </p>
-                        <p class="font-bold">● Connected</p>
+                        <p class="font-bold">● {t.admin.dbConnected}</p>
                     </div>
                     <div id="status-storage" class="p-4 border border-current opacity-70">
                         <p class="font-mono text-xs uppercase opacity-50">
                             Storage
                         </p>
-                        <p class="font-bold">● R2 Active</p>
+                        <p class="font-bold">● {t.admin.r2Active}</p>
                     </div>
                     <div id="status-api" class="p-4 border border-current opacity-70">
                         <p class="font-mono text-xs uppercase opacity-50">
                             API
                         </p>
-                        <p class="font-bold">● Operational</p>
+                        <p class="font-bold">● {t.admin.apiOperational}</p>
                     </div>
                 </div>
             </div>

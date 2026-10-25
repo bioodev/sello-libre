@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   try {
     const data = await request.json()
-    const { name, bioMarkdown, imageUrl } = data
+    const { name, bioMarkdown, imageUrl, youtubeChannelId } = data
 
     if (!name || typeof name !== 'string') {
       return new Response('Name is required', { status: 400 })
@@ -54,6 +54,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       name,
       bioMarkdown: bioMarkdown || null,
       imageUrl: imageUrl || null,
+      youtubeChannelId: youtubeChannelId || null,
     }).returning()
 
     return Response.json(result[0])

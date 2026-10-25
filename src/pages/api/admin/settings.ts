@@ -18,6 +18,8 @@ export const GET: APIRoute = async ({ locals }) => {
       siteUrl: 'https://localhost:8788',
       logoUrl: null,
       faviconUrl: null,
+      hideSiteTitle: 0,
+      hideSiteDescription: 0,
       slogan: null,
       description: null,
       story: null,
@@ -34,6 +36,7 @@ export const GET: APIRoute = async ({ locals }) => {
       discordUrl: null,
       telegramUrl: null,
       footerText: null,
+      marqueeText: null,
     }
 
     return new Response(JSON.stringify(settings), {
@@ -73,6 +76,8 @@ export const PUT: APIRoute = async ({ locals, request }) => {
         siteUrl: data.siteUrl || 'https://localhost:8788',
         logoUrl: data.logoUrl || null,
         faviconUrl: data.faviconUrl || null,
+        hideSiteTitle: data.hideSiteTitle || 0,
+        hideSiteDescription: data.hideSiteDescription || 0,
         slogan: data.slogan || null,
         description: data.description || null,
         story: data.story || null,
@@ -89,6 +94,7 @@ export const PUT: APIRoute = async ({ locals, request }) => {
         discordUrl: data.discordUrl || null,
         telegramUrl: data.telegramUrl || null,
         footerText: data.footerText || null,
+        marqueeText: data.marqueeText || null,
       }).returning()
 
       return new Response(JSON.stringify(newSettings), {
@@ -104,6 +110,8 @@ export const PUT: APIRoute = async ({ locals, request }) => {
           siteUrl: data.siteUrl,
           logoUrl: data.logoUrl,
           faviconUrl: data.faviconUrl,
+          hideSiteTitle: data.hideSiteTitle || 0,
+          hideSiteDescription: data.hideSiteDescription || 0,
           slogan: data.slogan,
           description: data.description,
           story: data.story,
@@ -120,6 +128,7 @@ export const PUT: APIRoute = async ({ locals, request }) => {
           discordUrl: data.discordUrl,
           telegramUrl: data.telegramUrl,
           footerText: data.footerText,
+          marqueeText: data.marqueeText,
           updatedAt: Math.floor(Date.now() / 1000),
         })
         .where(eq(siteSettings.id, existing[0].id))
