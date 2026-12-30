@@ -7,8 +7,7 @@ export interface UploadResult {
 
 export interface R2Config {
   /**
-   * DEPRECATED: Use baseUrl instead
-   * @deprecated
+   * Public R2 domain, required only when useDirectR2Urls is true (R2_PUBLIC_URL)
    */
   publicDomain?: string
   /**
@@ -25,8 +24,25 @@ export interface R2Config {
   useDirectR2Urls?: boolean
 }
 
-// Fallback R2 domain (only used if useDirectR2Urls is true)
-const R2_PUBLIC_DOMAIN = 'https://pub-0818dcb2b27943e387718f25a4696779.r2.dev'
+/**
+ * Public R2 URLs of the bucket, from the R2_PUBLIC_URL variable.
+ * Accepts several comma-separated URLs (e.g. an old and a new r2.dev domain).
+ * Returned without trailing slash. Empty array if not configured.
+ */
+export function getR2PublicUrls(env: Record<string, unknown> | undefined): string[] {
+  const raw = typeof env?.R2_PUBLIC_URL === 'string' ? env.R2_PUBLIC_URL : ''
+  return raw
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+}
+
+function requirePublicDomain(config: R2Config): string {
+  if (!config.publicDomain) {
+    throw new Error('R2_PUBLIC_URL is not configured')
+  }
+  return config.publicDomain.replace(/\/+$/, '')
+}
 
 export async function uploadToR2(
   bucket: R2Bucket,
@@ -49,8 +65,7 @@ export async function uploadToR2(
 
   if (config.useDirectR2Urls) {
     // Direct R2 URLs (not recommended for production)
-    const domain = config.publicDomain || R2_PUBLIC_DOMAIN
-    url = `${domain}/${key}`
+    url = `${requirePublicDomain(config)}/${key}`
   } else {
     // Serve through worker endpoint (recommended)
     const baseUrl = config.baseUrl || '/api/files'
@@ -75,7 +90,7 @@ export async function getSignedUrl(
     throw new Error(`Object not found: ${key}`)
   }
 
-  return `${config.publicDomain || R2_PUBLIC_DOMAIN}/${key}`
+  return `${requirePublicDomain(config)}/${key}`
 }
 
 export function generateTrackKey(filename: string, releaseId: number): string {

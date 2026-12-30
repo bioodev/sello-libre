@@ -67,14 +67,29 @@ npm run db:seed           # datos ficticios de ejemplo (scripts/seed.sql)
 npm run dev               # http://localhost:8788
 ```
 
-Crear el primer administrador (solo funciona mientras no hay usuarios):
+### Primer administrador
+
+`POST /api/admin/init` crea el primer admin. Está desactivado (responde 404) hasta que se define el
+secreto `ADMIN_INIT_TOKEN`, exige ese mismo valor en la cabecera `X-Admin-Init-Token` (comparado en
+tiempo constante; si no coincide, 403) y solo funciona mientras la tabla `users` está vacía.
+
+En local, pon el secreto en `.dev.vars` (ignorado por git):
 
 ```bash
-curl -X POST http://localhost:8788/api/admin/init
+echo "ADMIN_INIT_TOKEN=$(openssl rand -hex 32)" >> .dev.vars   # reinicia el servidor después
 ```
 
-Crea `admin@netlabel.com` con la contraseña `admin123`. Cámbiala de inmediato con
-`POST /api/admin/reset-password` (requiere sesión de admin).
+Luego crea el admin con tu correo y una clave de al menos 12 caracteres:
+
+```bash
+curl -X POST http://localhost:8788/api/admin/init \
+  -H "X-Admin-Init-Token: <valor de ADMIN_INIT_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"tu-correo@ejemplo.org","password":"una-clave-larga-y-unica"}'
+```
+
+Si el cuerpo va vacío, el endpoint usa `ADMIN_EMAIL` y `ADMIN_PASSWORD`. En producción, define el
+secreto con `wrangler pages secret put ADMIN_INIT_TOKEN` y bórralo cuando el admin ya exista.
 
 Otros comandos:
 
@@ -96,7 +111,8 @@ bindings está en `wrangler.toml`.
 2. Aplicar las migraciones en remoto: `npm run db:migrate:prod`.
 3. Desplegar: `npm run deploy` (compila y ejecuta `wrangler pages deploy dist`). También sirve
    conectar el repositorio en el panel de Pages con comando `npm run build` y carpeta `dist`.
-4. Crear el admin con `POST /api/admin/init` y cambiar la contraseña.
+4. Definir el secreto `ADMIN_INIT_TOKEN`, crear el admin con `POST /api/admin/init` (ver
+   [Primer administrador](#primer-administrador)) y borrar el secreto después.
 5. En producción, definir `ENVIRONMENT=production` en el panel de Pages.
 
 Bindings que espera el código:
@@ -118,6 +134,9 @@ del panel de Pages, no de `.env`.
 |---|---|---|
 | `ENVIRONMENT` | `development` | En `production` activa la protección contra hotlinking de `/api/files` |
 | `USE_DIRECT_R2_URLS` | `false` | Con `true`, las subidas devuelven URLs públicas de R2 |
+| `R2_PUBLIC_URL` | vacío | Dominio público del bucket (`https://pub-<id>.r2.dev`); admite varios separados por comas. Lo usan `USE_DIRECT_R2_URLS` y la migración o reversión de URLs |
+| `ADMIN_INIT_TOKEN` | vacío (endpoint desactivado) | Secreto para `POST /api/admin/init` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | vacío | Datos del primer admin si no van en el cuerpo de la petición |
 | `BASE_URL` | `http://localhost:8788` | Solo para `scripts/migrate-urls-to-worker.ts` |
 | `SESSION_COOKIE` | vacío | Cookie de sesión de admin para el mismo script |
 
@@ -158,16 +177,17 @@ No hay pruebas automatizadas. Las comprobaciones disponibles son:
 - Sin pruebas automatizadas, y `tsc` no pasa limpio.
 - `npm run dev` usa el bucket R2 remoto (`remote = true` en `wrangler.toml`), así que necesita
   `wrangler login`. Sin cuenta, cambiar a `remote = false` localmente para usar un R2 simulado.
-- El primer admin se crea con una contraseña conocida (`admin123`) y `/api/admin/init` es público
-  mientras no haya usuarios: hay que crearlo y cambiar la clave justo después de desplegar.
-- El panel del artista está a medio hacer: `/api/artist/releases` lee la cookie desde `locals`, que no
-  la tiene, y falla.
+- El panel del artista es básico y de solo lectura. El registro de artistas es abierto: cualquiera
+  puede reclamar un perfil de artista que aún no tenga cuenta, sin verificación, y ver sus
+  lanzamientos (incluidos borradores).
+- La cookie de sesión (`netlabel_session`) se crea sin `httpOnly` porque `src/stores/auth.ts` la lee
+  desde JavaScript; un XSS podría robarla.
+- `/api/image/<url>` hace de proxy de imágenes externas para cualquier URL (solo devuelve
+  contenido `image/*`).
 - Algunos nombres internos conservan el nombre antiguo del proyecto (binding `netlabel_db`, cookie
   `netlabel_session`, recursos de Cloudflare `netlabel-*`).
 - `npm audit --omit=dev` reporta vulnerabilidades en dependencias (vite, ws, zod, hono, entre otras);
   varias requieren actualizar el adaptador de Cloudflare a una versión mayor.
-- `src/lib/r2.ts` y los endpoints de migración de URLs contienen las URLs públicas `r2.dev` del bucket
-  original.
 
 ## Autoría
 

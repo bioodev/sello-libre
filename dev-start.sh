@@ -69,15 +69,25 @@ for i in {1..30}; do
   sleep 1
 done
 
-# Inicializar usuario admin si no existe
+# Inicializar usuario admin si no existe.
+# Requiere ADMIN_INIT_TOKEN en .dev.vars (lo lee el servidor) y en el entorno de este script,
+# más ADMIN_EMAIL y ADMIN_PASSWORD (mínimo 12 caracteres).
 echo "👤 Verificando usuario admin..."
-INIT_RESPONSE=$(curl -s -X POST http://localhost:8788/api/admin/init -H "Content-Type: application/json" 2>&1)
-if echo "$INIT_RESPONSE" | grep -q "created successfully"; then
-  echo "✅ Usuario admin creado (admin@netlabel.com / admin123)"
-elif echo "$INIT_RESPONSE" | grep -q "already exists"; then
-  echo "✅ Usuario admin ya existe"
+if [ -n "$ADMIN_INIT_TOKEN" ] && [ -n "$ADMIN_EMAIL" ] && [ -n "$ADMIN_PASSWORD" ]; then
+  INIT_BODY=$(ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASSWORD="$ADMIN_PASSWORD" node -e 'process.stdout.write(JSON.stringify({email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD}))')
+  INIT_RESPONSE=$(curl -s -X POST http://localhost:8788/api/admin/init \
+    -H "Content-Type: application/json" \
+    -H "X-Admin-Init-Token: $ADMIN_INIT_TOKEN" \
+    -d "$INIT_BODY" 2>&1)
+  if echo "$INIT_RESPONSE" | grep -q "Admin user created"; then
+    echo "✅ Usuario admin creado ($ADMIN_EMAIL)"
+  elif echo "$INIT_RESPONSE" | grep -q "Already initialized"; then
+    echo "✅ Ya existen usuarios"
+  else
+    echo "⚠️  No se pudo crear el admin: $INIT_RESPONSE"
+  fi
 else
-  echo "⚠️  No se pudo verificar usuario admin"
+  echo "ℹ️  Sin ADMIN_INIT_TOKEN, ADMIN_EMAIL y ADMIN_PASSWORD: no se crea el admin (ver README)"
 fi
 
 # Importar datos de Pueblo Nuevo si la base de datos está vacía
@@ -92,9 +102,8 @@ else
 fi
 
 echo ""
-echo "🎵 Netlabel corriendo en http://localhost:8788"
+echo "🎵 Sello Libre corriendo en http://localhost:8788"
 echo "   Admin: http://localhost:8788/admin"
-echo "   Login: admin@netlabel.com / admin123"
 echo ""
 echo "💡 Si ves contenido desactualizado en el navegador:"
 echo "   1. Haz un hard reload: Ctrl+Shift+R (Linux/Windows) o Cmd+Shift+R (Mac)"

@@ -2,6 +2,7 @@ import { createDB } from '@/db'
 import { artists, releases, siteSettings } from '@/db/schema'
 import { like, sql } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
+import { getR2PublicUrls } from '@/lib/r2'
 
 /**
  * API Endpoint: Rollback worker endpoints to R2 public URLs
@@ -18,23 +19,26 @@ import type { APIRoute } from 'astro'
 
 const WORKER_ENDPOINT = '/api/files/'
 
-const R2_FALLBACK_MAP: Record<string, string> = {
-  // Maps keys back to their original R2 domains
-  // This is best-effort - you may need to adjust based on your bucket
-  'default': 'https://pub-0818dcb2b27943e387718f25a4696779.r2.dev/',
+// Rolls back to the first domain in R2_PUBLIC_URL (comma-separated), with trailing slash
+function getR2Domain(locals: App.Locals): string | null {
+  const [first] = getR2PublicUrls((locals as any).runtime?.env)
+  return first ? `${first}/` : null
 }
 
-function getR2DomainForKey(key: string): string {
-  // Try to determine the original R2 domain based on the key pattern
-  // This is a simplified approach - you may need to enhance this
-  return R2_FALLBACK_MAP['default']
-}
+const missingConfig = () =>
+  new Response(JSON.stringify({ error: 'R2_PUBLIC_URL is not configured' }), {
+    status: 400,
+    headers: { 'Content-Type': 'application/json' },
+  })
 
 export const POST: APIRoute = async ({ locals, request }) => {
   // Check authentication
   if (!locals.user || locals.user.role !== 'admin') {
     return new Response('Unauthorized', { status: 401 })
   }
+
+  const r2Domain = getR2Domain(locals)
+  if (!r2Domain) return missingConfig()
 
   try {
     const db = createDB(locals.db as any)
@@ -45,14 +49,13 @@ export const POST: APIRoute = async ({ locals, request }) => {
       errors: [],
     }
 
-    const r2Domain = getR2DomainForKey('')
 
     // 1. Rollback artist images
     try {
       const updated = await db
         .update(artists)
         .set({
-          imageUrl: sql`REPLACE(${artists.imageUrl}, '${WORKER_ENDPOINT}', '${r2Domain}')`
+          imageUrl: sql`REPLACE(${artists.imageUrl}, ${WORKER_ENDPOINT}, ${r2Domain})`
         })
         .where(like(artists.imageUrl, `${WORKER_ENDPOINT}%`))
 
@@ -66,7 +69,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
       const updated = await db
         .update(releases)
         .set({
-          coverUrl: sql`REPLACE(${releases.coverUrl}, '${WORKER_ENDPOINT}', '${r2Domain}')`
+          coverUrl: sql`REPLACE(${releases.coverUrl}, ${WORKER_ENDPOINT}, ${r2Domain})`
         })
         .where(like(releases.coverUrl, `${WORKER_ENDPOINT}%`))
 
@@ -81,7 +84,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
       await db
         .update(siteSettings)
         .set({
-          logoUrl: sql`REPLACE(${siteSettings.logoUrl}, '${WORKER_ENDPOINT}', '${r2Domain}')`
+          logoUrl: sql`REPLACE(${siteSettings.logoUrl}, ${WORKER_ENDPOINT}, ${r2Domain})`
         })
         .where(like(siteSettings.logoUrl, `${WORKER_ENDPOINT}%`))
 
@@ -89,7 +92,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
       const updated = await db
         .update(siteSettings)
         .set({
-          faviconUrl: sql`REPLACE(${siteSettings.faviconUrl}, '${WORKER_ENDPOINT}', '${r2Domain}')`
+          faviconUrl: sql`REPLACE(${siteSettings.faviconUrl}, ${WORKER_ENDPOINT}, ${r2Domain})`
         })
         .where(like(siteSettings.faviconUrl, `${WORKER_ENDPOINT}%`))
 
@@ -131,6 +134,9 @@ export const GET: APIRoute = async ({ locals }) => {
     return new Response('Unauthorized', { status: 401 })
   }
 
+  const r2Domain = getR2Domain(locals)
+  if (!r2Domain) return missingConfig()
+
   try {
     const db = createDB(locals.db as any)
     const preview = {
@@ -139,7 +145,6 @@ export const GET: APIRoute = async ({ locals }) => {
       siteSettings: [] as any[],
     }
 
-    const r2Domain = getR2DomainForKey('')
 
     // Find artists with worker endpoint URLs
     const foundArtists = await db

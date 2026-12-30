@@ -2,6 +2,7 @@ import { createDB } from '@/db'
 import { artists, releases, siteSettings } from '@/db/schema'
 import { like, sql } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
+import { getR2PublicUrls } from '@/lib/r2'
 
 /**
  * API Endpoint: Migrate R2 public URLs to worker endpoints
@@ -14,16 +15,25 @@ import type { APIRoute } from 'astro'
  * Requires admin authentication
  */
 
-const R2_PATTERNS = [
-  'https://pub-0818dcb2b27943e387718f25a4696779.r2.dev/',
-  'https://pub-ed4782f12afe4fe6833268b3f0a323a0.r2.dev/',
-]
+// Public R2 domains to replace, from R2_PUBLIC_URL (comma-separated), with trailing slash
+function getR2Patterns(locals: App.Locals): string[] {
+  return getR2PublicUrls((locals as any).runtime?.env).map((u) => `${u}/`)
+}
+
+const missingConfig = () =>
+  new Response(JSON.stringify({ error: 'R2_PUBLIC_URL is not configured' }), {
+    status: 400,
+    headers: { 'Content-Type': 'application/json' },
+  })
 
 export const POST: APIRoute = async ({ locals, request }) => {
   // Check authentication
   if (!locals.user || locals.user.role !== 'admin') {
     return new Response('Unauthorized', { status: 401 })
   }
+
+  const R2_PATTERNS = getR2Patterns(locals)
+  if (R2_PATTERNS.length === 0) return missingConfig()
 
   try {
     const db = createDB(locals.db as any)
@@ -122,6 +132,9 @@ export const GET: APIRoute = async ({ locals }) => {
   if (!locals.user || locals.user.role !== 'admin') {
     return new Response('Unauthorized', { status: 401 })
   }
+
+  const R2_PATTERNS = getR2Patterns(locals)
+  if (R2_PATTERNS.length === 0) return missingConfig()
 
   try {
     const db = createDB(locals.db as any)

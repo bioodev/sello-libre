@@ -447,34 +447,42 @@ Tienes dos opciones:
 
 #### Opción A: Usando el endpoint API
 
-Una vez desplegado, visita:
-```
-https://tu-app.pages.dev/api/admin/init
+El endpoint está desactivado (404) hasta que se define el secreto `ADMIN_INIT_TOKEN`:
+
+```bash
+npx wrangler pages secret put ADMIN_INIT_TOKEN --project-name=<tu-proyecto>
 ```
 
-Esto creará el usuario admin con:
-- Email: `admin@netlabel.com`
-- Password: `admin123`
+Luego, con la misma cadena:
 
-**IMPORTANTE**: Cambia la contraseña inmediatamente después.
+```bash
+curl -X POST https://tu-app.pages.dev/api/admin/init \
+  -H "X-Admin-Init-Token: $ADMIN_INIT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"tu-correo@ejemplo.org","password":"una-clave-larga-y-unica"}'
+```
+
+- La clave debe tener al menos 12 caracteres. Email y clave también pueden venir de los secretos
+  `ADMIN_EMAIL` y `ADMIN_PASSWORD` si el cuerpo va vacío.
+- Solo funciona mientras la tabla `users` está vacía; después responde 409.
+- Al terminar, borra el secreto: `npx wrangler pages secret delete ADMIN_INIT_TOKEN --project-name=<tu-proyecto>`.
 
 #### Opción B: Insertar manualmente
 
 ```bash
-# Generar hash de contraseña (local)
+# Generar el hash con el mismo formato que usa el login (sal:hash)
 node -e "
 const crypto = require('crypto');
-const password = 'TU_CONTRASEÑA_SEGURA';
-const salt = crypto.randomBytes(16);
-const hash = crypto.scryptSync(password, salt, 64);
-const combined = Buffer.concat([salt, hash]).toString('base64');
-console.log(combined);
-"
+const password = process.argv[1];
+const salt = crypto.randomBytes(16).toString('base64url');
+const hash = crypto.scryptSync(password, salt, 64).toString('base64');
+console.log(salt + ':' + hash);
+" 'TU_CONTRASEÑA_SEGURA'
 
 # Copiar el hash generado y ejecutar:
-npx wrangler d1 execute netlabel-db --command "
-INSERT INTO users (email, passwordHash, role, createdAt)
-VALUES ('admin@tudominio.com', 'HASH_AQUI', 'admin', $(date +%s));
+npx wrangler d1 execute netlabel-db --remote --command "
+INSERT INTO users (email, password_hash, role)
+VALUES ('admin@tudominio.com', 'HASH_AQUI', 'admin');
 "
 ```
 

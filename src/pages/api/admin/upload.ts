@@ -1,5 +1,5 @@
 import { createDB } from '@/db'
-import { uploadToR2, generateArtistImageKey, generateCoverKey } from '@/lib/r2'
+import { uploadToR2, generateArtistImageKey, generateCoverKey, getR2PublicUrls } from '@/lib/r2'
 import { slugify } from '@/lib/utils'
 import type { APIRoute } from 'astro'
 
@@ -48,6 +48,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const runtime = (locals as any).runtime
   const env = runtime?.env
   const useDirectUrls = env?.USE_DIRECT_R2_URLS === 'true'
+  if (useDirectUrls && getR2PublicUrls(env).length === 0) {
+    return Response.json({ error: 'USE_DIRECT_R2_URLS requires R2_PUBLIC_URL' }, { status: 500 })
+  }
 
   const result = await uploadToR2(locals.bucket, key, file, {
     originalName: file.name,
@@ -58,6 +61,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     baseUrl: '/api/files',
     // Only use direct R2 URLs if explicitly enabled (not recommended)
     useDirectR2Urls: useDirectUrls,
+    publicDomain: getR2PublicUrls(env)[0],
   })
 
   return Response.json(result)

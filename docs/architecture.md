@@ -25,13 +25,25 @@ Navegador ── Cloudflare Pages (Astro SSR + middleware)
 - Lee la cookie `netlabel_session`, busca la sesión en D1 y deja el usuario en `locals.user`. Borra
   las sesiones vencidas.
 - Exige rol `admin` en `/admin/**` (redirige) y `/api/admin/**` (401/403). Compara la ruta real y el
-  patrón de ruta para que rutas codificadas no salten el control. `/api/admin/init` queda público.
+  patrón de ruta para que rutas codificadas no salten el control. `/api/admin/init` queda fuera del
+  control de sesión porque se usa antes de que exista ningún usuario; se protege con su propio secreto.
 
 ### Autenticación (`src/pages/api/auth/`)
 
 Propia, sin librería: contraseñas con `scrypt` (sal aleatoria, `sal:hash`) y sesiones en la tabla
-`sessions` con vencimiento. Cookie `httpOnly`. Better Auth se probó y se retiró por incompatibilidad
+`sessions` con vencimiento (7 días). La cookie `netlabel_session` no es `httpOnly`: el store de
+sesión del cliente la lee desde JavaScript. Better Auth se probó y se retiró por incompatibilidad
 con Workers.
+
+### Primer administrador (`/api/admin/init`)
+
+- Responde 404 si no está definido el secreto `ADMIN_INIT_TOKEN`.
+- Exige la cabecera `X-Admin-Init-Token` con ese valor. La comparación es en tiempo constante
+  (SHA-256 de ambos valores y `timingSafeEqual`); si no coincide, 403.
+- Toma `email` y `password` del cuerpo JSON o, si faltan, de `ADMIN_EMAIL` y `ADMIN_PASSWORD`. La clave
+  debe tener al menos 12 caracteres.
+- Solo crea el usuario si la tabla `users` está vacía; si no, 409.
+- No hay credenciales por defecto. Tras crear el admin conviene borrar el secreto.
 
 ### Páginas
 
@@ -96,5 +108,7 @@ y no deben renombrarse:
 | KV (binding `SESSION`) | por id; lo usa el adaptador de Astro para sesiones |
 
 `wrangler.toml` no contiene secretos: solo ids de recursos y variables (`ENVIRONMENT`,
-`USE_DIRECT_R2_URLS`). R2 está en modo `remote = true`, por lo que el desarrollo local usa el bucket
+`USE_DIRECT_R2_URLS`). Los secretos (`ADMIN_INIT_TOKEN`, `ADMIN_PASSWORD`) se definen con
+`wrangler pages secret put` o en `.dev.vars` en local. `R2_PUBLIC_URL` indica el dominio público del
+bucket y no está en el código. R2 está en modo `remote = true`, por lo que el desarrollo local usa el bucket
 real.

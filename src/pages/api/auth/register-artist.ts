@@ -16,7 +16,7 @@ async function hashPassword(password: string): Promise<string> {
   return `${salt}:${derivedKey.toString('base64')}`
 }
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request, locals, cookies }) => {
   try {
     const db = createDB(locals.db as any)
     const body = await request.json()
@@ -79,7 +79,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const sessionToken = randomBytes(32).toString('base64url')
     const expiresAt = Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 7) // 7 days
 
-    await db.insert(schema.sessions).values({
+    await db.insert(sessions).values({
       id: sessionToken,
       userId: newUser.id,
       expiresAt: expiresAt,
@@ -95,7 +95,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       headers: { 'Content-Type': 'application/json' },
     })
 
-    response.cookies.set('netlabel_session', sessionToken, {
+    cookies.set('netlabel_session', sessionToken, {
       httpOnly: false,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',

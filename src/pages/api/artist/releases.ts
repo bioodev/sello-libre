@@ -1,6 +1,6 @@
 import { createDB } from '@/db'
-import { releases, releaseArtists, tracks, users, sessions } from '@/db/schema'
-import { eq, isNull, and, count } from 'drizzle-orm'
+import { releases, tracks, users } from '@/db/schema'
+import { eq, count, desc } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
 
 // Get current artist's releases
@@ -8,40 +8,31 @@ export const GET: APIRoute = async ({ locals }) => {
   try {
     const db = createDB(locals.db as any)
 
-    // Get session token from cookie
-    const sessionToken = locals.cookies.get('netlabel_session')?.value
-
-    if (!sessionToken) {
+    // The middleware already validated the session cookie and set locals.user
+    if (!locals.user) {
       return new Response(JSON.stringify({ message: 'Not authenticated' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' },
       })
     }
 
-    // Validate session and get user
-    const [session] = await db
-      .select()
-      .from(sessions)
-      .where(eq(sessions.id, sessionToken))
-      .limit(1)
-
-    if (!session || session.expiresAt < Math.floor(Date.now() / 1000)) {
-      return new Response(JSON.stringify({ message: 'Invalid session' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    }
-
-    // Get user
     const [user] = await db
       .select()
       .from(users)
-      .where(eq(users.id, session.userId))
+      .where(eq(users.id, locals.user.id))
       .limit(1)
 
     if (!user || user.role !== 'artist') {
       return new Response(JSON.stringify({ message: 'Not authorized' }), {
         status: 403,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
+    // Artist account not linked to an artist profile yet
+    if (user.artistId == null) {
+      return new Response(JSON.stringify({ releases: [], stats: { releases: 0, tracks: 0 } }), {
+        status: 200,
         headers: { 'Content-Type': 'application/json' },
       })
     }

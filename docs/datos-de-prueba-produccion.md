@@ -22,8 +22,11 @@ La forma más simple es usar la interfaz web:
 Datos mínimos: 3 artistas, 3 releases, 7 tracks
 
 ```bash
-# 1. Crear admin user
-curl -X POST https://tu-sitio.pages.dev/api/admin/init
+# 1. Crear el primer admin (requiere el secreto ADMIN_INIT_TOKEN, ver README)
+curl -X POST https://tu-sitio.pages.dev/api/admin/init \
+  -H "X-Admin-Init-Token: $ADMIN_INIT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"tu-correo@ejemplo.org","password":"una-clave-larga-y-unica"}'
 
 # 2. Aplicar seed básico
 npm run db:seed:prod
@@ -33,7 +36,7 @@ npm run db:seed:prod
 - Artistas ficticios: Marea Baja, Satélites Mudos, Niebla FM
 - Lanzamientos ficticios: Orilla, Órbita baja, Frecuencia perdida (publicados, con licencia CC)
 - Pistas: 6 de demostración (las claves de R2 no apuntan a archivos reales)
-- El seed no crea usuarios: el admin se crea con `/api/admin/init` (admin@netlabel.com / admin123; cámbiala de inmediato)
+- El seed no crea usuarios: el primer admin se crea con `POST /api/admin/init` (ver README)
 
 ## Opción 2: Muestra de Pueblo Nuevo
 
