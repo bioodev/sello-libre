@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ locals }) => {
       .limit(1)
 
     const settings = settingsData[0] || {
-      siteName: 'Netlabel',
+      siteName: 'Sello Libre',
       siteUrl: 'https://localhost:8788',
       logoUrl: null,
       faviconUrl: null,
@@ -72,7 +72,7 @@ export const PUT: APIRoute = async ({ locals, request }) => {
     if (existing.length === 0) {
       // Create new settings
       const [newSettings] = await db.insert(siteSettings).values({
-        siteName: data.siteName || 'Netlabel',
+        siteName: data.siteName || 'Sello Libre',
         siteUrl: data.siteUrl || 'https://localhost:8788',
         logoUrl: data.logoUrl || null,
         faviconUrl: data.faviconUrl || null,

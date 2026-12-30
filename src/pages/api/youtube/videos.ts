@@ -48,7 +48,7 @@ export const GET: APIRoute = async ({ url, request }) => {
     const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`
     const response = await fetch(rssUrl, {
       headers: {
-        'User-Agent': 'Netlabel-YouTube-Integration/1.0',
+        'User-Agent': 'SelloLibre-YouTube/1.0',
       },
     })
 

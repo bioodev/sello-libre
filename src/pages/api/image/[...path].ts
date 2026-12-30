@@ -45,7 +45,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 
     const response = await fetch(imageUrl, {
       headers: {
-        'User-Agent': 'Netlabel/1.0',
+        'User-Agent': 'SelloLibre/1.0',
       },
     })
 

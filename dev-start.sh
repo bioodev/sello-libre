@@ -8,7 +8,7 @@ set -e  # Salir si hay errores
 echo "🚀 Iniciando servidor de desarrollo de Netlabel..."
 
 # Ir al directorio del proyecto
-cd /home/efm/Documentos/desarrollos/netlabel-ninjatune-clone
+cd "$(dirname "$0")"
 
 # Matar procesos zombie de desarrollo anteriores
 echo "🧹 Limpiando procesos anteriores..."

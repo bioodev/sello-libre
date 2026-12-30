@@ -1,7 +1,7 @@
 {
-  "name": "Netlabel",
-  "short_name": "Netlabel",
-  "description": "Independent music label featuring cutting-edge electronic music",
+  "name": "Sello Libre",
+  "short_name": "Sello Libre",
+  "description": "Sello independiente de música libre y Creative Commons",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -21,21 +21,34 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["music", "entertainment"],
+  "categories": [
+    "music",
+    "entertainment"
+  ],
   "shortcuts": [
     {
       "name": "Latest Releases",
       "short_name": "Releases",
       "description": "Browse latest releases",
       "url": "/releases",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Artists",
       "short_name": "Artists",
       "description": "Browse artist roster",
       "url": "/artists",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

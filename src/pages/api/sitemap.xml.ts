@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ locals }) => {
 
   const siteConfig = settingsData[0]
   const siteUrl = siteConfig?.siteUrl || 'https://localhost:8788'
-  const siteName = siteConfig?.siteName || 'Netlabel'
+  const siteName = siteConfig?.siteName || 'Sello Libre'
 
   // Get all published releases
   const releasesData = await db

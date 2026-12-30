@@ -181,7 +181,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
             <FormInput
               name="siteName"
               label={labels.siteName}
-              placeholder="Netlabel"
+              placeholder="Sello Libre"
               required
             />
             <FormInput
@@ -291,7 +291,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
             <FormInput
               name="metaTitle"
               label={labels.metaTitle}
-              placeholder="Netlabel - Independent Music"
+              placeholder="Sello Libre - Música libre"
             />
             <FormTextarea
               name="metaDescription"

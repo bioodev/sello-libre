@@ -14,7 +14,7 @@ const settingsData = await db.select().from(siteSettings).limit(1);
 
 const settings = settingsData[0];
 
-const siteName = settings?.siteName || "Netlabel";
+const siteName = settings?.siteName || "Sello Libre";
 const slogan = settings?.slogan;
 const description = settings?.description;
 const story = settings?.story;
