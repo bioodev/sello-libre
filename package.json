@@ -1,5 +1,5 @@
 {
-  "name": "netlabel-ninjatune-clone",
+  "name": "sello-libre",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -18,8 +18,8 @@
     "db:check:prod": "wrangler d1 execute netlabel-db --remote --command=\"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\"",
     "db:check:columns": "wrangler d1 execute netlabel-db --remote --command=\"PRAGMA table_info(releases)\"",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "wrangler d1 execute netlabel-db --local --file=migrations/seed.sql",
-    "db:seed:prod": "wrangler d1 execute netlabel-db --remote --file=migrations/seed.sql",
+    "db:seed": "wrangler d1 execute netlabel-db --local --file=scripts/seed.sql",
+    "db:seed:prod": "wrangler d1 execute netlabel-db --remote --file=scripts/seed.sql",
     "import:pueblo-nuevo": "curl -X POST http://localhost:8788/api/admin/import/pueblo-nuevo",
     "import:netlabel": "echo 'Usage: curl -X POST <site-url>/api/admin/import/netlabel -d @<json-file>'",
     "typecheck": "tsc --noEmit"
