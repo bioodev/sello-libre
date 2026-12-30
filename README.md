@@ -1,293 +1,179 @@
-# Netlabel - Independent Music Label
+# Sello Libre
 
-A netlabel website inspired by Ninja Tune, built with Astro, React 18, and Cloudflare Workers.
+Sello Libre es una plataforma web para sellos y netlabels independientes que publican música libre o
+con licencias Creative Commons. Reúne el catálogo de lanzamientos, las fichas de artistas y un
+reproductor que sigue sonando mientras se navega. Corre en Cloudflare Pages con D1 y R2.
 
-## Features
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
+![Astro 5](https://img.shields.io/badge/astro-5-BC52EE)
+![React 18](https://img.shields.io/badge/react-18-61DAFB)
+![Tailwind CSS 4](https://img.shields.io/badge/tailwind-4-38BDF8)
+![Cloudflare Pages](https://img.shields.io/badge/cloudflare-pages%20%C2%B7%20D1%20%C2%B7%20R2-F38020)
 
-- 🎵 **Streaming audio player** - Persistent, draggable player with playlist
-- 🔄 **Dual audio source** - R2 storage primary, archive.org fallback
-- 👥 **Artist roster** - Markdown biographies, release associations
-- 💿 **Release catalog** - Albums, EPs, singles with track listings
-- 🔐 **Admin dashboard** - Full CRUD for artists, releases, tracks
-- 📤 **File upload system** - Drag & drop uploads for images and audio tracks
-- 📦 **Import system** - Import from external sources (Pueblo Nuevo)
-- 🌐 **Migration tools** - archive.org → R2 audio migration
-- 🔧 **URL migration** - R2 public URLs → Worker endpoints
-- 📱 **PWA support** - Progressive Web App ready
-- 🎨 **Minimalist design** - Black & white, Ninja Tune inspired
-- ⚡ **Edge deployment** - Cloudflare Workers/Pages
+**Demo:** <!-- DEMO -->
 
-## Tech Stack
+## Capturas
 
-- **Frontend**: Astro 5, React 18, TailwindCSS v4
-- **Backend**: Cloudflare Pages Functions
-- **Database**: Cloudflare D1 (SQLite) + Drizzle ORM
-- **Storage**: Cloudflare R2 (served via Worker endpoints)
-- **Auth**: Custom scrypt implementation
-- **State**: Nano Stores (auth, theme, player state)
-- **Deployment**: Cloudflare Pages
+![Portada con los últimos lanzamientos](docs/img/portada.png)
 
-## Development
+![Catálogo agrupado por tipo de lanzamiento](docs/img/catalogo.png)
 
-### Prerequisites
+![Página de un lanzamiento con el reproductor flotante abierto](docs/img/reproductor.png)
 
-- Node.js 18+
-- npm or pnpm
-- Wrangler CLI (for Cloudflare)
+Las capturas usan los datos ficticios de `scripts/seed.sql`.
 
-### Installation
+## Qué hace
+
+- **Catálogo y artistas.** Lanzamientos (álbum, EP, single) con número de catálogo, pistas, licencia
+  y descripción en Markdown, y estado borrador, publicado u oculto. Fichas de artista con biografía en Markdown, foto y canal de YouTube opcional.
+- **Reproductor persistente.** Flotante y arrastrable, con lista de reproducción. Sobrevive a la
+  navegación (View Transitions) y guarda lista y posición en `localStorage`.
+- **Doble fuente de audio.** `/api/stream/[id]` sirve desde R2 con soporte de rangos y, si falla o no
+  hay archivo, desde la URL de respaldo (por ejemplo, archive.org).
+- **Panel de administración.** CRUD de artistas y lanzamientos, ajustes del sitio (nombre, logo,
+  textos, SEO, redes), subida de portadas y audio a R2.
+- **Importación de netlabels.** Importa JSON generado desde colecciones de archive.org
+  (`scripts/scrape-netlabel.py`) y migra el audio de archive.org a R2 conservando el respaldo.
+- **Registro de artistas.** Cuentas con rol `artist`, separadas del rol `admin`.
+- **Videos de YouTube.** Muestra los últimos videos de un canal a partir de su RSS público.
+- **Bilingüe.** Español por defecto y rutas en inglés bajo `/en/`.
+- **SEO y PWA.** `sitemap.xml`, `robots.txt`, JSON-LD, manifiesto y service worker.
+- **Diseño** minimalista en blanco y negro, con modo oscuro.
+
+## Arquitectura
+
+![Diagrama de arquitectura de Sello Libre](docs/img/arquitectura.svg)
+
+El diagrama se genera con [Trama](https://github.com/bioodev/trama) desde [docs/arquitectura.trama](docs/arquitectura.trama).
+
+Astro renderiza en el servidor (adaptador de Cloudflare) y React se usa en islas: reproductor,
+formularios del panel e importador. El middleware lee la cookie de sesión, valida la sesión en D1 y
+exige rol `admin` en `/admin` y `/api/admin`. El detalle está en
+[docs/architecture.md](docs/architecture.md).
+
+## Requisitos
+
+- Node.js 22 (probado con 22.20) y npm.
+- Wrangler, que se instala como dependencia de desarrollo.
+- Una cuenta de Cloudflare para desplegar, o para `npm run dev` tal como está configurado (ver
+  [Límites](#límites)).
+
+## Instalación y uso
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
+npm run db:migrate        # aplica migrations/ en la base D1 local
+npm run db:seed           # datos ficticios de ejemplo (scripts/seed.sql)
+npm run dev               # http://localhost:8788
 ```
 
-The site will be available at `http://localhost:8788`
-
-### Database Setup
+Crear el primer administrador (solo funciona mientras no hay usuarios):
 
 ```bash
-# Run migrations (local)
-npx wrangler d1 execute netlabel-db --local --file=migrations/0001_initial_schema.sql
-npx wrangler d1 execute netlabel-db --local --file=migrations/0002_add_fallback_urls.sql
-
-# Or use the npm script
-npm run db:migrate
+curl -X POST http://localhost:8788/api/admin/init
 ```
 
-### Admin Access
+Crea `admin@netlabel.com` con la contraseña `admin123`. Cámbiala de inmediato con
+`POST /api/admin/reset-password` (requiere sesión de admin).
 
-Default credentials:
-- **Email**: `admin@netlabel.com`
-- **Password**: `admin123`
+Otros comandos:
 
-To reset password:
-```bash
-curl -X POST http://localhost:8788/api/admin/reset-password \
-  -H "Content-Type": application/json" \
-  -d '{"email":"admin@netlabel.com","newPassword":"your-new-password"}'
-```
+| Comando | Qué hace |
+|---|---|
+| `npm run build` | Compila a `dist/` para Cloudflare Pages |
+| `npm run dev:build` | Compila y sirve con `wrangler pages dev` (más cercano a producción) |
+| `npm run db:studio` | Abre Drizzle Studio |
+| `npm run typecheck` | `tsc --noEmit` |
+| `./dev-start.sh` | Mata procesos de wrangler y del puerto 8788, migra y levanta `dev:build` |
 
-## File Upload System
+## Despliegue en Cloudflare
 
-The admin panel supports direct file uploads:
+El sitio se despliega en **Cloudflare Pages** con Functions; no usa Netlify. La configuración de
+bindings está en `wrangler.toml`.
 
-### Image Uploads (Covers, Artist Photos)
-- Supported formats: JPG, PNG, WebP, AVIF
-- Max size: 10MB
-- Auto-served via `/api/files/...` endpoint
-- Includes preview and progress indicator
+1. Crear los recursos (una sola vez): una base D1, un bucket R2 y un namespace KV. Copiar sus ids en
+   `wrangler.toml`.
+2. Aplicar las migraciones en remoto: `npm run db:migrate:prod`.
+3. Desplegar: `npm run deploy` (compila y ejecuta `wrangler pages deploy dist`). También sirve
+   conectar el repositorio en el panel de Pages con comando `npm run build` y carpeta `dist`.
+4. Crear el admin con `POST /api/admin/init` y cambiar la contraseña.
+5. En producción, definir `ENVIRONMENT=production` en el panel de Pages.
 
-### Audio Uploads (Tracks)
-- Supported formats: MP3, WAV, FLAC
-- Max size: 50MB
-- Auto-stored in R2 with unique keys
-- Progress indicator during upload
+Bindings que espera el código:
 
-### Upload Endpoint
+| Binding | Recurso | Uso |
+|---|---|---|
+| `netlabel_db` | D1 | Catálogo, usuarios, sesiones, ajustes |
+| `BUCKET` | R2 | Audio, portadas e imágenes |
+| `SESSION` | KV | Lo exige el adaptador de Astro para sesiones; la app no lo usa |
 
-Files are uploaded via `/api/admin/upload` with automatic validation and R2 storage.
+Guía completa: [docs/despliegue-cloudflare-pages.md](docs/despliegue-cloudflare-pages.md).
 
-## URL Migration (R2 → Worker Endpoints)
+## Configuración
 
-The project uses Worker endpoints for file serving instead of direct R2 URLs:
+Variables (ver [.env.example](.env.example)). En Cloudflare se leen de `[vars]` en `wrangler.toml` o
+del panel de Pages, no de `.env`.
 
-**Before**: `https://pub-xxx.r2.dev/covers/releases/1/cover.jpg`
-**After**: `/api/files/covers/releases/1/cover.jpg`
+| Variable | Valor por defecto | Para qué |
+|---|---|---|
+| `ENVIRONMENT` | `development` | En `production` activa la protección contra hotlinking de `/api/files` |
+| `USE_DIRECT_R2_URLS` | `false` | Con `true`, las subidas devuelven URLs públicas de R2 |
+| `BASE_URL` | `http://localhost:8788` | Solo para `scripts/migrate-urls-to-worker.ts` |
+| `SESSION_COOKIE` | vacío | Cookie de sesión de admin para el mismo script |
 
-### Benefits
+El nombre, el logo, los textos y las redes del sello se editan en `/admin/settings` y se guardan en
+la tabla `site_settings`.
 
-- ✅ Full access control
-- ✅ Custom cache headers
-- ✅ URL independence (can change buckets without breaking links)
-- ✅ Analytics and monitoring
-- ✅ Protection against hotlinking
+## Estructura
 
-### Migrate URLs
+- `src/pages/`: rutas de Astro. Público en la raíz y en `en/`, panel en `admin/`, panel del artista
+  en `artist/` y API en `api/` (`admin/`, `auth/`, `stream/`, `files/`, `image/`, `youtube/`).
+- `src/components/`: componentes de Astro y React (`player/`, `admin/`, `pages/`, `ui/`, `seo/`).
+- `src/db/`: esquema de Drizzle y cliente de D1.
+- `src/lib/`: importación de netlabels, R2, Markdown, YouTube y utilidades.
+- `src/i18n/`: textos en español e inglés.
+- `src/data/pueblo-nuevo-muestra.json`: muestra de importación (ver abajo).
+- `migrations/`: migraciones SQL de D1.
+- `scripts/`: datos de ejemplo, importación, raspado de archive.org y migración de URLs.
+- `docs/`: documentación ([índice](docs/README.md)).
 
-```bash
-# Preview migration
-npx tsx scripts/migrate-urls-to-worker.ts
+### Datos de ejemplo de Pueblo Nuevo
 
-# Execute migration
-export SESSION_COOKIE="netlabel_session=your_token"
-npx tsx scripts/migrate-urls-to-worker.ts --execute
-```
+`src/data/pueblo-nuevo-muestra.json` contiene los metadatos públicos de tres lanzamientos del netlabel
+chileno Pueblo Nuevo, tomados de archive.org y publicados con licencia CC BY-NC-SA 4.0. Los audios y
+las portadas no están en el repositorio: se enlazan en archive.org. El importador del panel usa esta
+muestra; para un catálogo completo se genera el JSON con `scripts/scrape-netlabel.py`.
 
-Or via API:
-```bash
-# Preview
-curl -X GET http://localhost:8788/api/admin/migrate-urls \
-  -H "Cookie: netlabel_session=YOUR_SESSION"
+## Pruebas
 
-# Execute
-curl -X POST http://localhost:8788/api/admin/migrate-urls \
-  -H "Cookie: netlabel_session=YOUR_SESSION"
-```
+No hay pruebas automatizadas. Las comprobaciones disponibles son:
 
-### Rollback Migration
+- `npm run build`: compila sin errores.
+- `npm run typecheck`: hoy informa errores de tipos (sobre todo `locals.db as any` y cuerpos JSON sin
+  tipar); el build no depende de él.
 
-If needed, rollback to R2 public URLs:
+## Límites
 
-```bash
-# Preview rollback
-curl -X GET http://localhost:8788/api/admin/rollback-urls \
-  -H "Cookie: netlabel_session=YOUR_SESSION"
+- Proyecto personal en desarrollo, sin versiones publicadas.
+- Sin pruebas automatizadas, y `tsc` no pasa limpio.
+- `npm run dev` usa el bucket R2 remoto (`remote = true` en `wrangler.toml`), así que necesita
+  `wrangler login`. Sin cuenta, cambiar a `remote = false` localmente para usar un R2 simulado.
+- El primer admin se crea con una contraseña conocida (`admin123`) y `/api/admin/init` es público
+  mientras no haya usuarios: hay que crearlo y cambiar la clave justo después de desplegar.
+- El panel del artista está a medio hacer: `/api/artist/releases` lee la cookie desde `locals`, que no
+  la tiene, y falla.
+- Algunos nombres internos conservan el nombre antiguo del proyecto (binding `netlabel_db`, cookie
+  `netlabel_session`, recursos de Cloudflare `netlabel-*`).
+- `npm audit --omit=dev` reporta vulnerabilidades en dependencias (vite, ws, zod, hono, entre otras);
+  varias requieren actualizar el adaptador de Cloudflare a una versión mayor.
+- `src/lib/r2.ts` y los endpoints de migración de URLs contienen las URLs públicas `r2.dev` del bucket
+  original.
 
-# Execute rollback
-curl -X POST http://localhost:8788/api/admin/rollback-urls \
-  -H "Cookie: netlabel_session=YOUR_SESSION"
-```
+## Autoría
 
-## Importing Data
+Enrique Fernández Mora ([@bioodev](https://github.com/bioodev)). Construido con agentes de IA.
 
-### Import from Pueblo Nuevo JSON
+## Licencia
 
-```bash
-# Preview import
-curl http://localhost:8788/api/admin/import/pueblo-nuevo
-
-# Execute import
-curl -X POST http://localhost:8788/api/admin/import/pueblo-nuevo
-```
-
-### Migrate Audio to R2
-
-```bash
-# Check migration status
-curl http://localhost:8788/api/admin/migrate-to-r2
-
-# Migrate 5 tracks
-curl -X POST http://localhost:8788/api/admin/migrate-to-r2 \
-  -H "Content-Type: application/json" \
-  -d '{"limit": 5}'
-```
-
-## Deployment
-
-### Deploy to Cloudflare
-
-```bash
-# Build for production
-npm run build
-
-# Deploy to Cloudflare Pages
-npx wrangler pages deploy dist
-
-# Run migrations on production
-npx wrangler d1 execute netlabel-db --file=migrations/0001_initial_schema.sql
-npx wrangler d1 execute netlabel-db --file=migrations/0002_add_fallback_urls.sql
-```
-
-### Environment Variables
-
-Set these in Cloudflare Pages dashboard or wrangler.toml:
-
-| Variable | Description |
-|----------|-------------|
-| `ENVIRONMENT` | `production` or `development` |
-| `USE_DIRECT_R2_URLS` | Set to `false` for production (use Worker endpoints) |
-
-## Project Structure
-
-```
-src/
-├── components/         # React components
-│   ├── admin/         # Admin forms and components
-│   │   ├── ArtistForm.tsx      # Artist CRUD with image upload
-│   │   ├── FileUpload.tsx      # Reusable file upload component
-│   │   ├── SettingsForm.tsx    # Site settings management
-│   │   └── MarkdownEditor.tsx  # Markdown editor with preview
-│   ├── player/        # Audio player (draggable, persistent)
-│   └── ui/            # Reusable UI components
-├── db/                # Database schema and client
-├── layouts/           # Astro layouts
-│   └── Layout.astro   # Base layout with persistent AudioPlayer
-├── lib/               # Utility functions
-│   ├── r2.ts          # R2 upload utilities
-│   └── utils.ts       # Helper functions
-├── pages/             # Routes (Astro pages + API)
-│   ├── api/
-│   │   ├── admin/     # Admin CRUD + import + migration
-│   │   │   ├── upload.ts              # File upload handler
-│   │   │   ├── migrate-urls.ts        # R2 → Worker migration
-│   │   │   └── rollback-urls.ts       # Worker → R2 rollback
-│   │   ├── auth/      # Custom auth endpoints
-│   │   ├── files/[...path].ts # Unified file serving
-│   │   └── stream/    # Audio streaming with fallback
-│   ├── admin/         # Admin dashboard
-│   ├── artists/       # Artist pages
-│   └── releases/      # Release pages
-├── stores/            # Nano Stores (auth, theme)
-└── styles/            # Global styles (Tailwind v4)
-```
-
-## Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Build + start dev server (localhost:8788) |
-| `npm run dev:server` | Start dev server only (requires build) |
-| `npm run build` | Build for production |
-| `npm run db:migrate` | Run D1 migrations (local) |
-
-## Database Schema
-
-### Key Tables
-
-```sql
-artists          -- Artist profiles with image URLs
-releases         -- Release metadata with cover URLs
-release_artists  -- Artist ↔ Release junction
-tracks           -- Track listings with dual audio source
-users            -- Admin accounts
-sessions         -- Auth sessions
-site_settings    -- Site configuration
-```
-
-### Dual Audio Source
-
-Tracks support two audio sources:
-- **Primary**: `fileKeyR2` - Cloudflare R2 storage
-- **Fallback**: `fallbackUrl` - archive.org or external URL
-
-The streaming endpoint (`/api/stream/:trackId`) automatically tries R2 first, falls back to external URL.
-
-## Audio Player Features
-
-- **Draggable**: Grab the handle to move anywhere on screen
-- **Persistent**: Survives page navigations (ViewTransitions)
-- **Playlist**: Queue multiple tracks, persists in localStorage
-- **Position**: Player position saved between sessions
-- **Controls**: Play/pause, next/previous, seek, playlist drawer
-- **Range requests**: Proper seeking support for audio files
-
-## R2 Storage Strategy
-
-### File Naming Convention
-
-```
-covers/releases/{releaseId}/{uuid}.{ext}
-tracks/releases/{releaseId}/{uuid}.{ext}
-images/artists/{artistId}/{uuid}.{ext}
-```
-
-### Worker Endpoint Benefits
-
-- **Access control**: Authentication and authorization
-- **Cache optimization**: Automatic cache headers by file type
-- **Analytics**: Track file access and downloads
-- **Hotlink protection**: Referrer checking
-- **Future-proof**: Image transformation, compression
-
-## Documentation
-
-- `docs/migration-to-worker-endpoints.md` - URL migration guide
-- `docs/r2-best-practices.md` - R2 storage best practices
-
-## License
-
-MIT
+MIT. Los metadatos de `src/data/pueblo-nuevo-muestra.json` pertenecen a sus autores y se distribuyen
+con su licencia Creative Commons original (CC BY-NC-SA 4.0).

@@ -1,0 +1,100 @@
+# Arquitectura
+
+Estado actual del código. Diagrama: [img/arquitectura.svg](img/arquitectura.svg), generado desde
+[arquitectura.trama](arquitectura.trama).
+
+## Visión general
+
+Una sola aplicación Astro 5 en modo `server` con el adaptador `@astrojs/cloudflare`, desplegada en
+Cloudflare Pages con Functions. Las páginas se renderizan en el servidor; React 18 se hidrata solo en
+islas (reproductor, formularios del panel, importador, menú móvil, interruptor de tema).
+
+```
+Navegador ── Cloudflare Pages (Astro SSR + middleware)
+                 ├── D1 (netlabel_db): catálogo, usuarios, sesiones, ajustes
+                 ├── R2 (BUCKET): audio, portadas, imágenes
+                 ├── archive.org: audio de respaldo y fuente de importación
+                 └── YouTube (RSS): últimos videos de un canal
+```
+
+## Componentes
+
+### Middleware (`src/middleware.ts`)
+
+- Copia los bindings de `locals.runtime.env` a `locals.db` y `locals.bucket`.
+- Lee la cookie `netlabel_session`, busca la sesión en D1 y deja el usuario en `locals.user`. Borra
+  las sesiones vencidas.
+- Exige rol `admin` en `/admin/**` (redirige) y `/api/admin/**` (401/403). Compara la ruta real y el
+  patrón de ruta para que rutas codificadas no salten el control. `/api/admin/init` queda público.
+
+### Autenticación (`src/pages/api/auth/`)
+
+Propia, sin librería: contraseñas con `scrypt` (sal aleatoria, `sal:hash`) y sesiones en la tabla
+`sessions` con vencimiento. Cookie `httpOnly`. Better Auth se probó y se retiró por incompatibilidad
+con Workers.
+
+### Páginas
+
+- Públicas: portada, lanzamientos, artistas, acerca de, 404; versión inglesa bajo `/en/`.
+- Panel: `/admin` (resumen, artistas, lanzamientos, ajustes, importación, migración a R2).
+- Artista: `/register-artist`, `/artist/dashboard`, `/artist/releases`.
+- Las páginas reales viven en `src/components/pages/` y las rutas de cada idioma las envuelven.
+
+### API
+
+| Ruta | Función |
+|---|---|
+| `/api/stream/[id]` | Audio desde R2 con `Range`; si falla, desde `fallbackUrl` |
+| `/api/files/[...path]` | Archivos de R2 con caché, ETag y control de hotlinking en producción |
+| `/api/image/[...path]` | Proxy de imágenes externas |
+| `/api/youtube/videos` | Últimos videos de un canal vía RSS |
+| `/api/admin/*` | CRUD, ajustes, subida, importación, migración a R2 y de URLs |
+| `/api/sitemap.xml`, `/api/robots.txt` | SEO |
+
+### Cliente
+
+- `src/components/player/AudioPlayer.tsx`: reproductor con `transition:persist`, arrastrable, lista
+  en `localStorage`. Las páginas le agregan pistas con `window.netlabel.addToPlaylist`.
+- Nano Stores para estado compartido: sesión (`stores/auth.ts`) y tema (`stores/theme.ts`).
+- `public/sw.js`: service worker con caché; tras cambios puede servir contenido viejo
+  (`./clear-sw-cache.sh` o recarga forzada).
+
+## Datos
+
+Esquema en `src/db/schema.ts`, migraciones en `migrations/0001`–`0009`.
+
+- `artists`, `releases`, `release_artists` (N:M con rol), `tracks`.
+- `users` (roles `admin` y `artist`), `sessions`.
+- `site_settings`: identidad, textos, SEO, redes y logo, editable desde `/admin/settings`.
+- Cada pista tiene dos fuentes: `file_key_r2` (principal) y `fallback_url` (respaldo).
+- `scripts/seed.sql`: datos ficticios para desarrollo; no crea usuarios.
+
+## Importación
+
+`src/lib/import-netlabel.ts` recibe un JSON con `items` (lanzamientos) y `audioFiles` (pistas), el
+formato que produce `scripts/scrape-netlabel.py` desde una colección de archive.org. Crea artistas,
+lanzamientos y pistas con `fallback_url` apuntando a archive.org. `migrate-to-r2` copia después el
+audio a R2 sin borrar el respaldo. La muestra incluida está en `src/data/pueblo-nuevo-muestra.json`.
+
+## Dependencias principales
+
+Astro 5, `@astrojs/cloudflare` 12, `@astrojs/react` 4, React 18, Tailwind CSS 4 (plugin de Vite),
+Drizzle ORM 0.45, Nano Stores, React Hook Form con Zod, MDXEditor, `marked`, `lucide-react`,
+`@dnd-kit`. `hono` está declarado pero el código no lo usa.
+
+## Infraestructura
+
+Configuración en `wrangler.toml`. Los recursos desplegados conservan el nombre anterior del proyecto
+y no deben renombrarse:
+
+| Recurso | Nombre |
+|---|---|
+| Proyecto (wrangler `name`) | `netlabel-web` |
+| Proyecto de Pages usado por `npm run deploy` | `netlabel-web-astro` |
+| D1 (binding `netlabel_db`) | `netlabel-db` |
+| R2 (binding `BUCKET`) | `netlabel-media` |
+| KV (binding `SESSION`) | por id; lo usa el adaptador de Astro para sesiones |
+
+`wrangler.toml` no contiene secretos: solo ids de recursos y variables (`ENVIRONMENT`,
+`USE_DIRECT_R2_URLS`). R2 está en modo `remote = true`, por lo que el desarrollo local usa el bucket
+real.

@@ -30,14 +30,14 @@ npm run db:seed:prod
 ```
 
 **Contenido del seed básico:**
-- Artistas: Floating Points, Bonobo, Little Dragon
-- Releases: Crush, Migration, Season High
-- Tracks: 7 tracks de demostración
-- Credenciales admin: admin@netlabel.com / admin123
+- Artistas ficticios: Marea Baja, Satélites Mudos, Niebla FM
+- Lanzamientos ficticios: Orilla, Órbita baja, Frecuencia perdida (publicados, con licencia CC)
+- Pistas: 6 de demostración (las claves de R2 no apuntan a archivos reales)
+- El seed no crea usuarios: el admin se crea con `/api/admin/init` (admin@netlabel.com / admin123; cámbiala de inmediato)
 
-## Opción 2: Datos Completos de Pueblo Nuevo
+## Opción 2: Muestra de Pueblo Nuevo
 
-Datos reales del netlabel (213KB): múltiples releases con metadata completa
+Metadatos públicos de archive.org: 3 lanzamientos y 20 pistas con licencia CC BY-NC-SA 4.0 (`src/data/pueblo-nuevo-muestra.json`). Para el catálogo completo, genera el JSON con `scripts/scrape-netlabel.py`.
 
 ```bash
 # 1. Asegúrate de que el sitio esté desplegado y funcionando

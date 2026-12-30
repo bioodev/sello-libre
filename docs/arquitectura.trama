@@ -1,0 +1,82 @@
+trama 1
+id: sello-libre-arquitectura
+tipo: arquitectura
+titulo: Sello Libre
+subtitulo: Catálogo, artistas y reproductor para un netlabel en Cloudflare
+fuente: Código de sello-libre
+icono: tag-outline
+autor: bioodev
+fecha: dic 2026
+
+insignia: Astro 5 y React 18 | application-brackets-outline
+insignia: Cloudflare Pages | package-variant-closed
+insignia: D1 con Drizzle | database
+insignia: licencia MIT | license
+
+zona usuarios : QUIÉN LO USA
+  icono: account-group
+  color: 1
+zona sitio : CLOUDFLARE PAGES · Astro SSR
+  icono: monitor
+  color: 2
+  borde: punteado
+zona datos : DATOS Y FUENTES
+  icono: database
+  color: 3
+
+nodo oyente [usuarios] 🎧 Oyente
+  detalle: navega y escucha
+  icono: account
+nodo artista [usuarios] 🎤 Artista
+  detalle: se registra, ve lo suyo
+  icono: account
+nodo admin [usuarios] 🛠️ Administración
+  detalle: rol admin
+  icono: lock-open-outline
+
+nodo paginas [sitio] 🖥️ Páginas públicas
+  detalle: catálogo, artistas, ES y EN
+  icono: monitor
+nodo stream [sitio] 🔊 Streaming
+  detalle: /api/stream con rangos
+  icono: api
+nodo api [sitio] 🔐 API con sesión
+  detalle: CRUD, subida, importación
+  icono: tools
+
+nodo d1 [datos] 🗄️ D1
+  detalle: catálogo, usuarios, sesiones
+  icono: sqlite
+nodo r2 [datos] 📦 R2
+  detalle: audio y portadas
+  icono: package-variant-closed
+nodo archivo [datos] 🏛️ archive.org
+  detalle: audio de respaldo
+  icono: book-open-variant
+nodo youtube [datos] ▶️ YouTube
+  detalle: RSS de videos
+  icono: chart-box-outline
+
+oyente -> paginas : 1
+  ruta: 1
+oyente -> stream
+  ruta: 1
+artista -> api : 2
+  ruta: 2
+admin -> api : 3
+  ruta: 3
+paginas -> d1
+paginas -> youtube
+stream -> r2
+stream -> archivo
+api -> d1
+api -> r2
+
+leyenda: 1 | escuchar el catálogo
+leyenda: 2 | panel del artista
+leyenda: 3 | administrar el sello
+cifra: 9 | migraciones D1 | database
+cifra: 2 | idiomas | text-box-outline
+limite: Sin pruebas automatizadas | alert-circle-outline
+limite: Admin inicial con clave por defecto | lock-open-outline
+limite: R2 remoto en desarrollo | package-variant-closed

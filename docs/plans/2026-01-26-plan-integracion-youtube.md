@@ -531,7 +531,7 @@ export async function POST({ request, locals }) {
 - [ ] Test UI on mobile/desktop
 
 ### Documentation
-- [ ] Update CLAUDE.md with YouTube integration
+- [ ] Update AGENTS.md with YouTube integration
 - [ ] Add admin guide for configuring channels
 
 ## Future Enhancements

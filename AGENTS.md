@@ -1,0 +1,39 @@
+# AGENTS.md
+
+Guía operativa para agentes que trabajan en Sello Libre. El detalle está en [docs/](docs/README.md).
+
+## Comandos
+
+```bash
+npm install
+npm run db:migrate      # migraciones D1 locales
+npm run db:seed         # datos ficticios (scripts/seed.sql)
+npm run dev             # Astro en http://localhost:8788 (R2 remoto: requiere wrangler login)
+npm run build           # compila a dist/ (debe pasar antes de cada commit)
+npm run typecheck       # tsc --noEmit (hoy con errores conocidos)
+```
+
+No hay pruebas automatizadas. Despliegue: Cloudflare Pages (`npm run deploy`); no desplegar sin
+pedido explícito.
+
+## Estructura
+
+- `src/pages/` rutas (público, `en/`, `admin/`, `artist/`, `api/`); `src/components/` Astro y React.
+- `src/db/schema.ts` esquema Drizzle; `migrations/` SQL de D1 (numeradas, nunca editar una ya
+  aplicada en producción salvo datos iniciales).
+- `src/middleware.ts` sesión y control de acceso a `/admin` y `/api/admin`.
+- `src/i18n/locales/{es,en}.json` textos; español por defecto.
+
+## Reglas
+
+- Bindings en `locals.runtime.env` (no `locals.env`). El binding de D1 se llama `netlabel_db`.
+- React 18, no 19: React 19 falla en Workers (`MessageChannel`).
+- En Drizzle usa `isNull(col)`, no `eq(col, null)`.
+- En plantillas Astro evita `{}` anidados; usa atributos `data-*`.
+- Los archivos se sirven por `/api/files/...` y el audio por `/api/stream/[id]`, no por URLs `r2.dev`.
+- No cambies los nombres de recursos de `wrangler.toml` (worker, D1, bucket, KV): romperían el
+  despliegue existente.
+- `.env`, `.dev.vars`, `.claude/` y bases locales no se versionan. Variables en `.env.example`.
+- Documentación: raíz solo `README.md`, `AGENTS.md`, `LICENSE`; el resto en `docs/` en kebab-case.
+  Planes en `docs/plans/AAAA-MM-DD-plan-tema.md`, análisis en `docs/analisis/`.
+- El diagrama `docs/img/arquitectura.*` se regenera con Trama desde `docs/arquitectura.trama`.

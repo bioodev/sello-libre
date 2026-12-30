@@ -1,0 +1,27 @@
+# Documentación de Sello Libre
+
+## Referencia
+
+- [context.md](context.md): propósito, audiencia, alcance y glosario.
+- [architecture.md](architecture.md): componentes, datos, dependencias e infraestructura.
+- [arquitectura.trama](arquitectura.trama): fuente del diagrama (`img/arquitectura.svg`).
+
+## Guías
+
+- [despliegue-cloudflare-pages.md](despliegue-cloudflare-pages.md): despliegue en Cloudflare Pages.
+- [datos-de-prueba-produccion.md](datos-de-prueba-produccion.md): cómo poblar la base.
+- [importar-netlabels.md](importar-netlabels.md): importación desde archive.org.
+- [migracion-r2.md](migracion-r2.md): migrar audio de archive.org a R2.
+- [migracion-endpoints-worker.md](migracion-endpoints-worker.md): de URLs `r2.dev` a `/api/files`.
+- [r2-buenas-practicas.md](r2-buenas-practicas.md): servir archivos de R2 desde el worker.
+- [web-interface-fixes.md](web-interface-fixes.md): correcciones de accesibilidad aplicadas.
+
+## Planes y análisis (fechados)
+
+- [plans/2026-01-24-plan-implementacion.md](plans/2026-01-24-plan-implementacion.md): plan inicial.
+- [plans/2026-01-26-plan-integracion-youtube.md](plans/2026-01-26-plan-integracion-youtube.md):
+  diseño de la integración con YouTube.
+- [analisis/2026-01-24-analisis-critico.md](analisis/2026-01-24-analisis-critico.md): análisis del
+  prototipo.
+
+Los planes y análisis describen el proyecto en su fecha; el estado actual está en `architecture.md`.

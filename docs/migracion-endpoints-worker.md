@@ -361,6 +361,6 @@ if (requests > 100) {
 
 ## 📚 Referencias
 
-- `docs/r2-best-practices.md` - Guía completa de mejores prácticas
+- `docs/r2-buenas-practicas.md` - Guía completa de mejores prácticas
 - `src/pages/api/files/[...path].ts` - Endpoint de archivos
 - `src/lib/r2.ts` - Utilidades de R2

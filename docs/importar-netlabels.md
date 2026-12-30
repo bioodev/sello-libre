@@ -176,8 +176,9 @@ src/
 scripts/
 └── import-netlabel.sh           # Script bash para importar
 docs/
-├── pueblo_nuevo_full.json       # Datos de Pueblo Nuevo
-└── another_netlabel.json        # Otros netlabels (agregar aquí)
+└── (otros JSON generados)       # Salida de scripts/scrape-netlabel.py
+src/data/
+└── pueblo-nuevo-muestra.json    # Muestra de 3 lanzamientos (archive.org, CC)
 ```
 
 ## Workflow Recomendado

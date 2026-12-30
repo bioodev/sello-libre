@@ -1112,7 +1112,7 @@ function formatTime(seconds: number): string {
 ## 7. ESTRUCTURA DE PROYECTO FINAL
 
 ```
-netlabel-ninjatune-clone/
+sello-libre/
 ├── src/
 │   ├── components/
 │   │   ├── admin/
