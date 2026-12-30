@@ -5,7 +5,7 @@
 
 import { importNetlabelData, type NetlabelData } from '@/lib/import-netlabel'
 import type { APIRoute } from 'astro'
-import puebloNuevoData from '../../../../../docs/pueblo_nuevo_full.json'
+import puebloNuevoData from '../../../../data/pueblo-nuevo-muestra.json'
 
 export const POST: APIRoute = async ({ locals }) => {
   try {

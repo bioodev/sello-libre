@@ -83,7 +83,7 @@ export const GET: APIRoute = async () => {
         }
       ]
     },
-    example: 'See docs/pueblo_nuevo_full.json for reference'
+    example: 'See src/data/pueblo-nuevo-muestra.json for reference'
   }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },

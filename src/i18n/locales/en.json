@@ -14,7 +14,7 @@
     "english": "English"
   },
   "home": {
-    "title": "Netlabel",
+    "title": "Sello Libre",
     "subtitle": "Free music for open minds",
     "latestReleases": "Latest Releases",
     "browseAll": "Browse All",
@@ -106,8 +106,8 @@
     "title": "Import Netlabel",
     "description": "Import netlabel data from archive.org in JSON format",
     "quickImport": "Quick Import",
-    "quickImportDesc": "Import Pueblo Nuevo data (bundled with code)",
-    "importPuebloNuevo": "Import Pueblo Nuevo",
+    "quickImportDesc": "Import a sample of the Pueblo Nuevo catalog (archive.org, bundled with code)",
+    "importPuebloNuevo": "Import Pueblo Nuevo sample",
     "customImport": "Custom Import",
     "selectJsonFile": "Select JSON file",
     "jsonFormat": "Format: JSON generated from archive.org (see documentation)",

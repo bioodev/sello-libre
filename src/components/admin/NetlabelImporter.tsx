@@ -360,7 +360,7 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
         <h3 class="font-display text-lg mb-2">📚 {labels.documentation}</h3>
         <div class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
           <p>
-            <strong>{labels.jsonFormatNote}</strong> {labels.seeDocs.replace('{file}', '<code class="text-xs">IMPORT_NETLABELS.md</code>')}
+            <strong>{labels.jsonFormatNote}</strong> {labels.seeDocs.replace('{file}', '<code class="text-xs">docs/importar-netlabels.md</code>')}
           </p>
           <p>
             <strong>{labels.generateFromArchive}</strong>

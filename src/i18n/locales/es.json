@@ -14,7 +14,7 @@
         "english": "English"
     },
     "home": {
-        "title": "Netlabel",
+        "title": "Sello Libre",
         "subtitle": "Música libre para mentes abiertas",
         "latestReleases": "Últimos Lanzamientos",
         "browseAll": "Ver Todos",
@@ -106,8 +106,8 @@
         "title": "Importar Netlabel",
         "description": "Importa datos de netlabels desde archive.org en formato JSON",
         "quickImport": "Importación Rápida",
-        "quickImportDesc": "Importar datos de Pueblo Nuevo (incluidos en el código)",
-        "importPuebloNuevo": "Importar Pueblo Nuevo",
+        "quickImportDesc": "Importar una muestra del catálogo de Pueblo Nuevo (archive.org, incluida en el código)",
+        "importPuebloNuevo": "Importar muestra de Pueblo Nuevo",
         "customImport": "Importación Personalizada",
         "selectJsonFile": "Seleccionar archivo JSON",
         "jsonFormat": "Formato: JSON generado desde archive.org (ver documentación)",

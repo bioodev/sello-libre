@@ -12,7 +12,7 @@ if [ -z "$SITE_URL" ] || [ -z "$JSON_FILE" ]; then
   echo "Uso: ./scripts/import-netlabel.sh <SITE_URL> <JSON_FILE>"
   echo ""
   echo "Ejemplo:"
-  echo "  ./scripts/import-netlabel.sh https://netlabel-web.pages.dev docs/pueblo_nuevo_full.json"
+  echo "  ./scripts/import-netlabel.sh https://netlabel-web.pages.dev src/data/pueblo-nuevo-muestra.json"
   echo "  ./scripts/import-netlabel.sh https://netlabel-web.pages.dev docs/another_netlabel.json"
   exit 1
 fi
