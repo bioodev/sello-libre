@@ -43,3 +43,10 @@ temp/
 
 .claude/
 .playwright-mcp/
+# Bases de datos locales y material privado
+*.db
+*.sqlite
+*.sqlite3
+data/*.db
+releases/
+docs/notas/
