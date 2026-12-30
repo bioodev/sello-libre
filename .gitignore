@@ -47,6 +47,6 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
-data/*.db
-releases/
+/data/*.db
+/releases/
 docs/notas/
