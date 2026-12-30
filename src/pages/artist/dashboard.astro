@@ -25,7 +25,7 @@ const artistReleasesData = []
 const stats = { releases: 0, tracks: 0 }
 ---
 
-<Layout title="Artist Dashboard - Netlabel">
+<Layout title="Artist Dashboard - Sello Libre">
   <section class="section">
     <div class="container">
       <div class="flex items-center justify-between mb-8">
@@ -85,7 +85,7 @@ const stats = { releases: 0, tracks: 0 }
         container.innerHTML = data.releases.map((release: any) => `
           <div class="flex items-center gap-4 p-4 border border-black hover:bg-gray-50 transition-colors">
             <img
-              src="${release.coverUrl || '/placeholder-cover.jpg'}"
+              src="${release.coverUrl || '/placeholder-cover.svg'}"
               alt="${release.title}"
               class="w-16 h-16 object-cover border border-black"
             />

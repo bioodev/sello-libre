@@ -22,7 +22,7 @@ const artistsData = await db
     .orderBy(desc(artists.createdAt));
 ---
 
-<Layout title={`Netlabel - ${t.artistsAll}`}>
+<Layout title={`Sello Libre - ${t.artistsAll}`}>
     <section class="section">
         <div class="container">
             <!-- Header -->
@@ -59,7 +59,7 @@ const artistsData = await db
                                     <img
                                         src={
                                             artist.imageUrl ||
-                                            "/placeholder-artist.jpg"
+                                            "/placeholder-artist.svg"
                                         }
                                         alt={artist.name}
                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
