@@ -1,4 +1,5 @@
-const CACHE_NAME = 'netlabel-v2'
+// Cambiar el nombre al modificar la estrategia de caché: al activarse, el SW borra las cachés con otro nombre.
+const CACHE_NAME = 'sello-libre-v3'
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
