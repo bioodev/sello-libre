@@ -19,6 +19,8 @@ export const releases = sqliteTable('releases', {
   catalogNumber: text('catalog_number').notNull().unique(),
   title: text('title').notNull(),
   coverUrl: text('cover_url'),
+  coverThumbUrl: text('cover_thumb_url'), // WebP 400 px en R2 (scripts/generate-cover-thumbs.mjs)
+  coverMediumUrl: text('cover_medium_url'), // WebP 800 px en R2
   releaseDate: integer('release_date'),
   type: text('type', { enum: ['album', 'ep', 'single'] }),
   status: text('status', { enum: ['draft', 'published', 'hidden'] }).default('draft'),

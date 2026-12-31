@@ -22,6 +22,7 @@
     "db:seed:prod": "wrangler d1 execute netlabel-db --remote --file=scripts/seed.sql",
     "import:pueblo-nuevo": "curl -X POST http://localhost:8788/api/admin/import/pueblo-nuevo",
     "import:netlabel": "echo 'Usage: curl -X POST <site-url>/api/admin/import/netlabel -d @<json-file>'",
+    "thumbs:generate": "node scripts/generate-cover-thumbs.mjs",
     "typecheck": "tsc --noEmit",
     "audit:osv": "osv-scanner scan source -r ."
   },
@@ -57,6 +58,7 @@
     "@types/react-dom": "^18.3.5",
     "astro": "^5.16.11",
     "drizzle-kit": "^0.31.8",
+    "sharp": "0.34.5",
     "tailwindcss": "^4.1.18",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
