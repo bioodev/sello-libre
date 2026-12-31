@@ -993,10 +993,6 @@ header {
 
 /* Small mobile (< 400px) - phones */
 @media (max-width: 400px) {
-  /* Single column grids */
-  .grid-cols-2 {
-    grid-template-columns: repeat(1, 1fr) !important;
-  }
 
   /* Container padding reduced */
   .container {
@@ -1030,10 +1026,6 @@ header {
     max-width: 90rem;
   }
 
-  /* Grids - more columns on large screens */
-  .grid.grid-cols-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
   /* Typography - larger on big screens */
   .font-display {
@@ -1089,10 +1081,6 @@ header {
     font-size: clamp(2rem, 8vw, 3rem) !important;
   }
 
-  /* Grid - 2 columns in landscape */
-  .grid.grid-cols-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
   /* Better text truncation on mobile */
   .link-accent,
