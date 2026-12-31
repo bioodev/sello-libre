@@ -36,9 +36,18 @@ ataque.
 
 ## Decisión
 
-Mantener la arquitectura actual **como demo de portafolio**, con datos ficticios, y no migrarla
+Mantener la arquitectura actual **como demo de portafolio** y no migrarla
 ahora. Se redespliega con las correcciones de seguridad de 2026-12 (`/api/admin/init` protegido por
 `ADMIN_INIT_TOKEN` y cerrado por defecto) y se documentan los límites que siguen abiertos.
+
+### Datos de la demo
+
+La base de producción conserva un catálogo importado desde archive.org de un netlabel chileno, con
+música bajo licencias Creative Commons (49 de 50 lanzamientos con licencia; variantes BY-NC-SA,
+BY-NC-ND, BY-NC y BY-ND). Se decide mantenerlo como catálogo de ejemplo, porque la demo no tiene
+fines comerciales, y cumplir la atribución: cada página de lanzamiento muestra su licencia CC con
+enlace, y el aviso de demo lo explica. A futuro se prefiere usar el catálogo de un sello propio,
+hoy solo disponible como respaldo en Wayback Machine.
 
 ## Consecuencias
 

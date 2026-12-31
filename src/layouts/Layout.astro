@@ -36,7 +36,7 @@ const slogan = siteConfig?.slogan;
 const hideSiteTitle = siteConfig?.hideSiteTitle || 0;
 const hideSiteDescription = siteConfig?.hideSiteDescription || 0;
 
-// Modo demo (variable DEMO_MODE=true): aviso de datos ficticios
+// Modo demo (variable DEMO_MODE=true): aviso de demo con catálogo de ejemplo (música Creative Commons)
 const demoMode = flag(envOf(Astro.locals).DEMO_MODE);
 
 const canonicalURL = new URL(Astro.url.pathname, siteUrl);
@@ -262,8 +262,8 @@ const schemaData = schema || defaultSchema;
           style="background:#111;color:#fff;font:600 12px/1.4 system-ui,sans-serif;text-align:center;padding:6px 12px;letter-spacing:.02em;"
         >
           {locale === "en"
-            ? "Demo with fictional data. Nothing here is real."
-            : "Demo con datos ficticios. Nada de lo que ves es real."}
+            ? "Portfolio demo. Sample catalog of Creative Commons music; each release shows its license."
+            : "Demo de portafolio. Catálogo de ejemplo con música Creative Commons; cada lanzamiento indica su licencia."}
         </div>
       )
     }

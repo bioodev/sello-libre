@@ -734,7 +734,7 @@ Los secretos con `wrangler pages secret put <NOMBRE> --project-name <proyecto>`.
 | Variable | Tipo | Valor recomendado para la demo | Efecto |
 |---|---|---|---|
 | `ENVIRONMENT` | variable | `production` | Modo producción |
-| `DEMO_MODE` | variable | `true` | Aviso "Demo con datos ficticios" y `X-Robots-Tag: noindex` |
+| `DEMO_MODE` | variable | `true` | Aviso de demo (catálogo de ejemplo con música CC) y `X-Robots-Tag: noindex`; definida en `wrangler.toml` `[vars]` |
 | `ALLOW_ARTIST_REGISTRATION` | variable | no definir (o `false`) | Solo `"true"` habilita el registro de artistas; si no, 404 |
 | `ADMIN_INIT_TOKEN` | secreto | `openssl rand -hex 32`; bórralo tras crear el admin | Sin él, `/api/admin/init` responde 404 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | secreto (opcional) | clave de 12+ caracteres | Alternativa al cuerpo JSON de init; bórralos después |

@@ -24,6 +24,8 @@ ENVIRONMENT = "development"
 # Set to "true" ONLY for development/testing if you need direct R2 URLs
 # Production should ALWAYS use worker endpoints (default: false)
 USE_DIRECT_R2_URLS = "false"
+# Demo de portafolio: aviso visible y X-Robots-Tag noindex (ver docs/adr/0001-*.md)
+DEMO_MODE = "true"
 
 # Secrets (set with: wrangler secret put JWT_SECRET)
 # JWT_SECRET = "your-secret-key-here"

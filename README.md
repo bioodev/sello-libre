@@ -5,7 +5,8 @@ con licencias Creative Commons. Reúne el catálogo de lanzamientos, las fichas 
 reproductor que sigue sonando mientras se navega. Corre en Cloudflare Pages con D1 y R2.
 
 > **Estado: demo de portafolio.** Nació como propuesta para un sello independiente que no se
-> concretó. Se mantiene como demostración con datos ficticios; no usar con datos ni cuentas reales.
+> concretó. Se mantiene como demostración con un catálogo de ejemplo de música Creative Commons
+> (cada lanzamiento indica su licencia); no usar con cuentas ni datos personales reales.
 > Por qué se conserva esta arquitectura y qué haría falta para un sello real:
 > [ADR 0001](docs/adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md).
 
@@ -187,7 +188,7 @@ No hay pruebas automatizadas. Las comprobaciones disponibles son:
 - El panel del artista es básico y de solo lectura. El registro abierto de artistas está
   **desactivado por defecto** (`ALLOW_ARTIST_REGISTRATION="true"` lo habilita): activado, cualquiera
   puede reclamar un perfil de artista sin cuenta, sin verificación.
-- Modo demo: `DEMO_MODE="true"` muestra el aviso «Demo con datos ficticios» y marca el sitio como
+- Modo demo: `DEMO_MODE="true"` muestra el aviso de demo de portafolio (catálogo de ejemplo con música Creative Commons) y marca el sitio como
   `noindex`.
 - La cookie de sesión (`netlabel_session`) es `httpOnly`, `SameSite=Lax` y `Secure` en https; el
   cliente conoce la sesión por `GET /api/auth/me`. El middleware rechaza escrituras `/api/` de otro
