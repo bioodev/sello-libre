@@ -4,6 +4,7 @@ import { createDB } from "@/db";
 import { siteSettings } from "@/db/schema";
 import Markdown from "@/components/ui/Markdown.astro";
 import { markdownToHtml } from "@/lib/markdown";
+import { safeHttpUrl } from "@/lib/security";
 import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
 
 // Data Fetching
@@ -18,6 +19,8 @@ const siteName = settings?.siteName || "Sello Libre";
 const slogan = settings?.slogan;
 const description = settings?.description;
 const story = settings?.story;
+const catalogAttribution = settings?.catalogAttribution;
+const catalogAttributionUrl = safeHttpUrl(settings?.catalogAttributionUrl);
 
 // Convert markdown to HTML
 const descriptionHtml = description ? await markdownToHtml(description) : "";
@@ -31,7 +34,7 @@ const locale = getLocale(Astro);
 const title = `${t.aboutTitle} - ${siteName}`;
 const metaDescription =
     description ||
-    `Learn about ${siteName}, an independent netlabel dedicated to free electronic music.`;
+    `Learn about ${siteName}, an independent label dedicated to free music.`;
 ---
 
 <Layout title={title} description={metaDescription}>
@@ -122,6 +125,33 @@ const metaDescription =
                     </p>
                 </div>
             </div>
+
+            <!-- Catalog credits -->
+            {
+                catalogAttribution && (
+                    <div class="mb-16">
+                        <div class="section-header">
+                            <h2 class="font-display text-4xl tracking-tight">
+                                {t.aboutCatalogCredits}
+                            </h2>
+                        </div>
+                        <p class="p-8 border-2 border-current">
+                            {catalogAttributionUrl ? (
+                                <a
+                                    href={catalogAttributionUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="link-accent"
+                                >
+                                    {catalogAttribution}
+                                </a>
+                            ) : (
+                                catalogAttribution
+                            )}
+                        </p>
+                    </div>
+                )
+            }
 
             <!-- CTA with enhanced buttons -->
             <div class="text-center py-16">

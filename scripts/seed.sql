@@ -28,3 +28,10 @@ INSERT INTO tracks (release_id, track_number, title, file_key_r2, duration) VALU
 INSERT INTO tracks (release_id, track_number, title, file_key_r2, duration) VALUES (2, 1, 'Perigeo', 'tracks/demo4.mp3', 298);
 INSERT INTO tracks (release_id, track_number, title, file_key_r2, duration) VALUES (2, 2, 'Señal débil', 'tracks/demo5.mp3', 274);
 INSERT INTO tracks (release_id, track_number, title, file_key_r2, duration) VALUES (3, 1, 'Dial', 'tracks/demo6.mp3', 236);
+
+-- Identidad y atribución del catálogo de ejemplo (la fila base la crea la migración 0005).
+-- Requiere la migración 0010 (columnas catalog_attribution*).
+UPDATE site_settings SET
+  site_name = 'Sello Libre',
+  catalog_attribution = 'Catálogo de ejemplo: lanzamientos de Pueblo Nuevo netlabel publicados en archive.org bajo licencias Creative Commons.',
+  catalog_attribution_url = 'https://archive.org/';

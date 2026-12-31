@@ -59,7 +59,8 @@
             "artists": "Artistas",
             "tracks": "Temas",
             "ccLicense": "Licencia CC"
-        }
+        },
+        "catalogCredits": "Créditos del catálogo"
     },
     "admin": {
         "dashboard": "Panel",
@@ -195,6 +196,10 @@
         "metaDescription": "Meta Descripción",
         "metaKeywords": "Meta Palabras Clave",
         "footerText": "Texto del Pie de Página",
+        "catalogAttribution": "Créditos del catálogo",
+        "catalogAttributionHelp": "Texto que atribuye la fuente del catálogo. Déjalo vacío para no mostrarlo.",
+        "catalogAttributionUrl": "URL de la fuente del catálogo",
+        "catalogAttributionUrlHelp": "Enlace opcional (solo http/https) a la fuente del catálogo.",
         "saveSuccess": "¡Configuración guardada!",
         "saveError": "Error al guardar configuración"
     },
@@ -241,7 +246,7 @@
     },
     "layout": {
         "defaultDescription": "Sello discográfico independiente de música electrónica de vanguardia.",
-        "metaKeywords": "netlabel, musica electronica, experimental, descarga gratis"
+        "metaKeywords": "música libre, Creative Commons, música electrónica, descarga gratis"
     },
     "upload": {
         "uploading": "Subiendo...",

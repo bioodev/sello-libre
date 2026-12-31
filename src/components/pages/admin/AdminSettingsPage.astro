@@ -39,6 +39,8 @@ const settings = settingsData[0] || {
     telegramUrl: null,
     footerText: null,
     marqueeText: null,
+    catalogAttribution: null,
+    catalogAttributionUrl: null,
 };
 
 const labels = {
@@ -63,6 +65,10 @@ const labels = {
     contact: t.admin?.contact || "Contact",
     footerText: t.settings?.footerText || "Footer Text",
     marqueeText: t.settings?.marqueeText || "Marquee Text (Scrolling)",
+    catalogAttribution: t.settings?.catalogAttribution || "Catalog credits",
+    catalogAttributionHelp: t.settings?.catalogAttributionHelp || "Text crediting the source of the catalog. Leave empty to hide.",
+    catalogAttributionUrl: t.settings?.catalogAttributionUrl || "Catalog source URL",
+    catalogAttributionUrlHelp: t.settings?.catalogAttributionUrlHelp || "Optional link (http/https only) to the catalog source.",
     save: t.admin?.save || "Save",
     saving: t.form?.saving || "Saving...",
     success: t.settings?.saveSuccess || "Success!",

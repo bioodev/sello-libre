@@ -4,10 +4,10 @@ import { eq } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
 import { json, safeHttpUrl } from '@/lib/security'
 
-const URL_FIELDS = ['soundcloudUrl', 'bandcampUrl', 'instagramUrl', 'twitterUrl', 'youtubeUrl', 'spotifyUrl', 'discordUrl', 'telegramUrl'] as const
+const URL_FIELDS = ['catalogAttributionUrl', 'soundcloudUrl', 'bandcampUrl', 'instagramUrl', 'twitterUrl', 'youtubeUrl', 'spotifyUrl', 'discordUrl', 'telegramUrl'] as const
 const TEXT_LIMITS: Record<string, number> = {
   siteName: 200, slogan: 300, description: 5000, story: 20000, metaTitle: 300,
-  metaDescription: 600, metaKeywords: 600, contactEmail: 254, footerText: 500, marqueeText: 500,
+  metaDescription: 600, metaKeywords: 600, contactEmail: 254, footerText: 500, marqueeText: 500, catalogAttribution: 1000, catalogAttributionUrl: 2000,
 }
 
 /** Valida la entrada: URLs solo http(s), logo/favicon http(s) o ruta propia, textos acotados. */
@@ -63,6 +63,8 @@ export const GET: APIRoute = async ({ locals }) => {
       telegramUrl: null,
       footerText: null,
       marqueeText: null,
+      catalogAttribution: null,
+      catalogAttributionUrl: null,
     }
 
     return new Response(JSON.stringify(settings), {
@@ -87,7 +89,7 @@ export const PUT: APIRoute = async ({ locals, request }) => {
 
   try {
     const db = createDB(locals.db as any)
-    const data = await request.json()
+    const data: any = await request.json()
     const invalid = validateSettings(data)
     if (invalid) return json({ message: invalid }, 400)
 
@@ -123,6 +125,8 @@ export const PUT: APIRoute = async ({ locals, request }) => {
         telegramUrl: data.telegramUrl || null,
         footerText: data.footerText || null,
         marqueeText: data.marqueeText || null,
+        catalogAttribution: data.catalogAttribution || null,
+        catalogAttributionUrl: data.catalogAttributionUrl || null,
       }).returning()
 
       return new Response(JSON.stringify(newSettings), {
@@ -157,6 +161,8 @@ export const PUT: APIRoute = async ({ locals, request }) => {
           telegramUrl: data.telegramUrl,
           footerText: data.footerText,
           marqueeText: data.marqueeText,
+          catalogAttribution: data.catalogAttribution || null,
+          catalogAttributionUrl: data.catalogAttributionUrl || null,
           updatedAt: Math.floor(Date.now() / 1000),
         })
         .where(eq(siteSettings.id, existing[0].id))

@@ -147,7 +147,7 @@ del panel de Pages, no de `.env`.
 | `SESSION_COOKIE` | vacío | Cookie de sesión de admin para el mismo script |
 
 El nombre, el logo, los textos y las redes del sello se editan en `/admin/settings` y se guardan en
-la tabla `site_settings`.
+la tabla `site_settings`. Ahí mismo se configuran los créditos del catálogo (texto y URL opcional de la fuente), que se muestran en el pie y en «Acerca de».
 
 ## Estructura
 

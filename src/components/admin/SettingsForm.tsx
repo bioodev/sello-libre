@@ -29,6 +29,8 @@ interface SiteSettings {
   telegramUrl: string | null
   footerText: string | null
   marqueeText: string | null
+  catalogAttribution?: string | null
+  catalogAttributionUrl?: string | null
 }
 
 interface SettingsFormProps {
@@ -56,6 +58,10 @@ interface SettingsFormProps {
     contact: string
     footerText: string
     marqueeText: string
+    catalogAttribution?: string
+    catalogAttributionHelp?: string
+    catalogAttributionUrl?: string
+    catalogAttributionUrlHelp?: string
     save: string
     saving: string
     success: string
@@ -264,7 +270,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
           <MDXEditorField
             name="description"
             label={labels.description}
-            placeholder="Describe your netlabel..."
+            placeholder="Describe your label..."
             labels={labels.markdown}
           />
         </section>
@@ -277,7 +283,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
           <MDXEditorField
             name="story"
             label={labels.story}
-            placeholder="Tell the story of your netlabel..."
+            placeholder="Tell the story of your label..."
             labels={labels.markdown}
           />
         </section>
@@ -302,7 +308,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
             <FormInput
               name="metaKeywords"
               label={labels.metaKeywords}
-              placeholder="netlabel, electronic, experimental"
+              placeholder="free music, creative commons, electronic"
             />
           </div>
         </section>
@@ -400,6 +406,21 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               placeholder="/// Independent Music /// Free Downloads /// ..."
               rows={2}
             />
+            <FormTextarea
+              name="catalogAttribution"
+              label={labels.catalogAttribution || 'Catalog credits'}
+              placeholder={labels.catalogAttributionHelp}
+              rows={3}
+            />
+            <FormInput
+              name="catalogAttributionUrl"
+              label={labels.catalogAttributionUrl || 'Catalog source URL'}
+              type="url"
+              placeholder="https://archive.org/..."
+            />
+            {labels.catalogAttributionUrlHelp && (
+              <p className="text-sm opacity-60">{labels.catalogAttributionUrlHelp}</p>
+            )}
           </div>
         </section>
 

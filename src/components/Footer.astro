@@ -24,6 +24,7 @@ const rawSettings = settingsData[0]
 const settings = rawSettings
   ? {
       ...rawSettings,
+      catalogAttributionUrl: safeHttpUrl(rawSettings.catalogAttributionUrl),
       discordUrl: safeHttpUrl(rawSettings.discordUrl),
       telegramUrl: safeHttpUrl(rawSettings.telegramUrl),
       bandcampUrl: safeHttpUrl(rawSettings.bandcampUrl),
@@ -167,6 +168,15 @@ const icons = {
         <span class="footer-separator">•</span>
         <span>{t.footerDevelopedBy} <a href="https://github.com/bioodev/" target="_blank" rel="noopener" class="link-accent">Bioodev</a></span>
       </div>
+      {settings?.catalogAttribution && (
+        <p class="footer-attribution">
+          {settings.catalogAttributionUrl ? (
+            <a href={settings.catalogAttributionUrl} target="_blank" rel="noopener noreferrer" class="link-accent">{settings.catalogAttribution}</a>
+          ) : (
+            settings.catalogAttribution
+          )}
+        </p>
+      )}
     </div>
   </div>
 </footer>

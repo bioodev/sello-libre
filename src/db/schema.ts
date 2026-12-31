@@ -71,7 +71,7 @@ export const sessions = sqliteTable('sessions', {
 export const siteSettings = sqliteTable('site_settings', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   // Basic Info
-  siteName: text('site_name').notNull().default('Netlabel'),
+  siteName: text('site_name').notNull().default('Sello Libre'),
   siteUrl: text('site_url').notNull().default('https://localhost:8788'),
   logoUrl: text('logo_url'),
   faviconUrl: text('favicon_url'),
@@ -106,6 +106,10 @@ export const siteSettings = sqliteTable('site_settings', {
   // Additional
   footerText: text('footer_text'),
   marqueeText: text('marquee_text'),
+
+  // Catalog attribution (source of the catalog, optional)
+  catalogAttribution: text('catalog_attribution'),
+  catalogAttributionUrl: text('catalog_attribution_url'),
 
   updatedAt: integer('updated_at').default(sql`strftime('%s', 'now')`),
 })

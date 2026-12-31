@@ -81,11 +81,11 @@ con Workers.
 
 ## Datos
 
-Esquema en `src/db/schema.ts`, migraciones en `migrations/0001`–`0009`.
+Esquema en `src/db/schema.ts`, migraciones en `migrations/0001`–`0010`.
 
 - `artists`, `releases`, `release_artists` (N:M con rol), `tracks`.
 - `users` (roles `admin` y `artist`), `sessions`.
-- `site_settings`: identidad, textos, SEO, redes y logo, editable desde `/admin/settings`.
+- `site_settings`: identidad, textos, SEO, redes, logo y atribución del catálogo (`catalog_attribution`, `catalog_attribution_url`, migración 0010), editable desde `/admin/settings`. La atribución se muestra en el pie y en «Acerca de» solo si no está vacía; la URL pasa por `safeHttpUrl` (solo http/https).
 - Cada pista tiene dos fuentes: `file_key_r2` (principal) y `fallback_url` (respaldo).
 - `scripts/seed.sql`: datos ficticios para desarrollo; no crea usuarios.
 

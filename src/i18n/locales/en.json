@@ -59,7 +59,8 @@
       "artists": "Artists",
       "tracks": "Tracks",
       "ccLicense": "CC License"
-    }
+    },
+    "catalogCredits": "Catalog credits"
   },
   "admin": {
     "dashboard": "Dashboard",
@@ -283,12 +284,16 @@
     "metaDescription": "Meta Description",
     "metaKeywords": "Meta Keywords",
     "footerText": "Footer Text",
+    "catalogAttribution": "Catalog credits",
+    "catalogAttributionHelp": "Text crediting the source of the catalog. Leave empty to hide it.",
+    "catalogAttributionUrl": "Catalog source URL",
+    "catalogAttributionUrlHelp": "Optional link (http/https only) to the catalog source.",
     "saveSuccess": "Settings saved!",
     "saveError": "Error saving settings"
   },
   "layout": {
     "defaultDescription": "Independent music label featuring cutting-edge electronic music.",
-    "metaKeywords": "netlabel, electronic music, experimental, free download"
+    "metaKeywords": "free music, Creative Commons, electronic music, free download"
   },
   "upload": {
     "uploading": "Uploading...",

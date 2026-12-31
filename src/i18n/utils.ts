@@ -65,6 +65,7 @@ export function getTranslations(Astro: any) {
     aboutExploreMusic: t.about.exploreMusic,
     aboutBrowseReleases: t.about.browseReleases,
     aboutMeetArtists: t.about.meetArtists,
+    aboutCatalogCredits: t.about.catalogCredits,
 
     // Stats
     statsReleases: t.about.stats.releases,

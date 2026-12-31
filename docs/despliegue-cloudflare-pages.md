@@ -431,6 +431,12 @@ https://www.tudominio.com/* https://tudominio.com/:splat 301
 
 ## Migración de Base de Datos
 
+> **Antes de desplegar una versión con atribución del catálogo**, aplica la migración
+> `0010_add_catalog_attribution.sql` (añade `catalog_attribution` y `catalog_attribution_url` a
+> `site_settings`). Sin ella, las páginas que leen `site_settings` fallarán. Comprueba las pendientes
+> con `npm run db:migrations:list` y aplícalas con `npm run db:migrate:prod`
+> (equivale a `npx wrangler d1 migrations apply netlabel-db --remote`).
+
 ### Paso 1: Crear tablas en producción
 
 ```bash
