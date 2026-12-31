@@ -78,5 +78,5 @@ leyenda: 3 | administrar el sello
 cifra: 9 | migraciones D1 | database
 cifra: 2 | idiomas | text-box-outline
 limite: Sin pruebas automatizadas | alert-circle-outline
-limite: Admin inicial con clave por defecto | lock-open-outline
+limite: Demo con datos ficticios | lock-open-outline
 limite: R2 remoto en desarrollo | package-variant-closed

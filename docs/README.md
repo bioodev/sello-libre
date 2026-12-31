@@ -6,6 +6,12 @@
 - [architecture.md](architecture.md): componentes, datos, dependencias e infraestructura.
 - [arquitectura.trama](arquitectura.trama): fuente del diagrama (`img/arquitectura.svg`).
 
+## Decisiones (ADR)
+
+- [adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md](adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md):
+  mantener la app SSR en Cloudflare como demo de portafolio frente a migrar a un sitio estático con
+  Sveltia CMS y GitHub; qué hacer si se retoma para un sello real.
+
 ## Guías
 
 - [despliegue-cloudflare-pages.md](despliegue-cloudflare-pages.md): despliegue en Cloudflare Pages.

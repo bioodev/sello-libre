@@ -4,6 +4,11 @@ Sello Libre es una plataforma web para sellos y netlabels independientes que pub
 con licencias Creative Commons. Reúne el catálogo de lanzamientos, las fichas de artistas y un
 reproductor que sigue sonando mientras se navega. Corre en Cloudflare Pages con D1 y R2.
 
+> **Estado: demo de portafolio.** Nació como propuesta para un sello independiente que no se
+> concretó. Se mantiene como demostración con datos ficticios; no usar con datos ni cuentas reales.
+> Por qué se conserva esta arquitectura y qué haría falta para un sello real:
+> [ADR 0001](docs/adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md).
+
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)
 ![Astro 5](https://img.shields.io/badge/astro-5-BC52EE)
 ![React 18](https://img.shields.io/badge/react-18-61DAFB)
@@ -173,7 +178,8 @@ No hay pruebas automatizadas. Las comprobaciones disponibles son:
 
 ## Límites
 
-- Proyecto personal en desarrollo, sin versiones publicadas.
+- Demo de portafolio, sin versiones publicadas. Para un uso real se recomienda otra arquitectura
+  (estática con CMS en git): ver [ADR 0001](docs/adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md).
 - Sin pruebas automatizadas, y `tsc` no pasa limpio.
 - Dependencias: OSV-Scanner (2026-12-30) bajó de 174 a 29 avisos; el resto exige Astro 6 (ver [docs/analisis/2026-12-30-osv-scanner.md](docs/analisis/2026-12-30-osv-scanner.md)).
 - `npm run dev` usa el bucket R2 remoto (`remote = true` en `wrangler.toml`), así que necesita

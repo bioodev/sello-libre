@@ -2,6 +2,9 @@
 
 ## Propósito
 
+> Estado: demo de portafolio. Partió como propuesta para un sello independiente que no se concretó
+> (ver [ADR 0001](adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md)).
+
 Sello Libre es un sitio para que un sello o netlabel independiente publique su catálogo: lanzamientos,
 artistas y audio en streaming. Está pensado para la cultura netlabel, donde la música se distribuye
 gratis bajo licencias libres o Creative Commons y suele estar alojada en archive.org.
