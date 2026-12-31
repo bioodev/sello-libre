@@ -1,5 +1,5 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AdminShell from "@/components/admin/AdminShell.astro";
 import { createDB } from "@/db";
 import { siteSettings } from "@/db/schema";
 import SettingsForm from "@/components/admin/SettingsForm";
@@ -78,20 +78,12 @@ const labels = {
 };
 ---
 
-<Layout title={`${t.adminSettings} - Admin`}>
-    <section class="section">
-        <div class="container max-w-4xl">
-            <div class="flex items-center justify-between mb-8">
-                <h1 class="text-3xl font-black uppercase">{t.adminSettings}</h1>
-                <a
-                    href={getLocalizedPath("/admin", Astro)}
-                    class="text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black rounded"
-                >
-                    {t.commonBack || "Back"}
-                </a>
-            </div>
-
-            <SettingsForm initialData={settings} labels={labels} client:load />
-        </div>
-    </section>
-</Layout>
+<AdminShell
+    title={`${t.adminSettings} - Admin`}
+    heading={t.admin.siteSettings}
+    eyebrow={`/// ${t.admin.controlPanel}`}
+    description={t.admin.siteSettingsDesc}
+    width="medium"
+>
+    <SettingsForm initialData={settings} labels={labels} client:load />
+</AdminShell>

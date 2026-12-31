@@ -213,37 +213,36 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
       />
       {/* Header */}
       <div>
-        <h2 class="font-display text-2xl mb-2">{labels.title}</h2>
-        <p class="text-sm text-neutral-600 dark:text-neutral-400">
+        <p class="text-sm text-(--text-secondary)">
           {labels.description}
         </p>
       </div>
 
       {/* Status */}
       {loading ? (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6">
-          <p class="text-neutral-500">{labels.loadingStatus}</p>
+        <div class="adm-card p-6">
+          <p class="text-(--text-secondary)">{labels.loadingStatus}</p>
         </div>
       ) : status && (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <h3 class="font-display text-lg">{labels.generalStatus}</h3>
+        <div class="adm-card p-6 space-y-4">
+          <h2 class="adm-section-title">{labels.generalStatus}</h2>
 
           <div class="grid grid-cols-3 gap-4">
             <div class="stat-card">
-              <div class="text-3xl font-display">{status.total}</div>
-              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.totalTracks}</div>
+              <div class="adm-stat-value">{status.total}</div>
+              <div class="text-sm text-(--text-secondary)">{labels.totalTracks}</div>
             </div>
-            <div class="stat-card bg-green-50 dark:bg-green-950/30">
-              <div class="text-3xl font-display text-green-700 dark:text-green-400">
+            <div class="stat-card">
+              <div class="adm-stat-value text-(--adm-ok)">
                 {status.migrated}
               </div>
-              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.inR2}</div>
+              <div class="text-sm text-(--text-secondary)">{labels.inR2}</div>
             </div>
             <div class="stat-card bg-orange-50 dark:bg-orange-950/30">
-              <div class="text-3xl font-display text-orange-700 dark:text-orange-400">
+              <div class="adm-stat-value text-(--adm-warn)">
                 {status.pending}
               </div>
-              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.pending}</div>
+              <div class="text-sm text-(--text-secondary)">{labels.pending}</div>
             </div>
           </div>
 
@@ -253,7 +252,7 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
               <span>{labels.progress}</span>
               <span class="font-mono">{status.progress}%</span>
             </div>
-            <div class="h-4 bg-neutral-200 dark:bg-neutral-800 border-2 border-neutral-300 dark:border-neutral-700">
+            <div class="h-4 bg-(--bg-secondary) border-2 border-(--border-color)">
               <div
                 class="h-full bg-accent transition-[width] duration-300"
                 style={{ width: `${status.progress}%` }}
@@ -265,8 +264,8 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
 
       {/* Migration Controls */}
       {status && status.pending > 0 && (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <h3 class="font-display text-lg">{labels.migrationOptions}</h3>
+        <div class="adm-card p-6 space-y-4">
+          <h2 class="adm-section-title">{labels.migrationOptions}</h2>
 
           {/* Batch Migration */}
           <div class="space-y-4">
@@ -278,16 +277,13 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
                 value={batchSize}
                 onChange={(e) => setBatchSize(Number(e.target.value))}
                 disabled={migrating}
-                class="w-full px-4 py-2 border-2 border-neutral-300 dark:border-neutral-700
-                         bg-white dark:bg-neutral-950
-                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
-                         disabled:opacity-50"
+                class="adm-input"
               >
                 <option value={1}>1 {labels.track}</option>
                 <option value={5}>5 {labels.tracks}</option>
                 <option value={10}>10 {labels.tracks}</option>
               </select>
-              <p class="text-xs text-neutral-500 mt-1">
+              <p class="text-xs text-(--text-secondary) mt-1">
                 {labels.batchSizeNote}
               </p>
             </div>
@@ -301,10 +297,7 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
                   value={selectedRelease || ''}
                   onChange={(e) => setSelectedRelease(e.target.value ? Number(e.target.value) : null)}
                   disabled={migrating}
-                  class="w-full px-4 py-2 border-2 border-neutral-300 dark:border-neutral-700
-                           bg-white dark:bg-neutral-950
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
-                           disabled:opacity-50"
+                  class="adm-input"
                 >
                   <option value="">{labels.allReleases}</option>
                   {releases.map(release => (
@@ -320,16 +313,14 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
               <button
                 onClick={handleMigrateBatch}
                 disabled={migrating}
-                class="btn-brutalist flex-1"
+                class="adm-btn adm-btn-primary flex-1"
               >
                 {migrating ? labels.migrating : `${labels.migrate} ${batchSize} ${batchSize === 1 ? labels.track : labels.tracks}`}
               </button>
               <button
                 onClick={handleMigrateAll}
                 disabled={migrating}
-                class="px-6 py-2 border-2 border-accent text-accent
-                         hover:bg-accent hover:text-white
-                         disabled:opacity-50"
+                class="adm-btn"
               >
                 {labels.migrateAll.replace('{count}', String(status.pending))}
               </button>
@@ -340,11 +331,11 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
 
       {/* Results */}
       {result && (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+        <div class="adm-card p-6 space-y-4">
           <div role={result.success ? 'status' : 'alert'} class={`p-4 border-2 ${
             result.success
-              ? 'bg-green-50 dark:bg-green-950/30 border-green-500 text-green-700 dark:text-green-400'
-              : 'bg-red-50 dark:bg-red-950/30 border-red-500 text-red-700 dark:text-red-400'
+              ? 'adm-alert adm-alert-ok'
+              : 'adm-alert adm-alert-error'
           }`}>
             <p class="font-medium">
               {result.success ? `✅ ${labels.migrationCompleted}` : `❌ ${labels.migrationError}`}
@@ -361,26 +352,26 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
                     key={i}
                     class={`p-3 border ${
                       item.error
-                        ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/30'
-                        : 'border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/30'
+                        ? 'border-(--adm-danger) bg-(--surface)'
+                        : 'border-(--adm-ok) bg-(--surface)'
                     }`}
                   >
                     <div class="flex justify-between items-start">
                       <div class="flex-1">
                         <p class="text-sm font-medium">{item.title || `Track #${item.id}`}</p>
                         {item.r2Key && (
-                          <p class="text-xs text-neutral-600 dark:text-neutral-400 font-mono">
+                          <p class="text-xs text-(--text-secondary) font-mono">
                             {item.r2Key}
                           </p>
                         )}
                         {item.error && (
-                          <p class="text-xs text-red-600 dark:text-red-400 mt-1">
+                          <p class="text-xs text-(--adm-danger) mt-1">
                             Error: {item.error}
                           </p>
                         )}
                       </div>
                       {item.size && (
-                        <span class="text-xs text-neutral-500">
+                        <span class="text-xs text-(--text-secondary)">
                           {(item.size / 1024 / 1024).toFixed(2)} MB
                         </span>
                       )}
@@ -393,8 +384,7 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
 
           <button
             onClick={() => setResult(null)}
-            class="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
-                     hover:bg-neutral-100 dark:hover:bg-neutral-900"
+            class="adm-btn"
           >
             {labels.close}
           </button>
@@ -402,9 +392,9 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
       )}
 
       {/* Info */}
-      <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
-        <h3 class="font-display text-lg mb-2">ℹ️ {labels.info}</h3>
-        <div class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+      <div class="adm-card p-6 bg-(--bg-secondary)">
+        <h2 class="adm-section-title mb-2">{labels.info}</h2>
+        <div class="space-y-2 text-sm text-(--text-secondary)">
           <p>
             <strong>{labels.redundancy}</strong> {labels.redundancyDesc}
           </p>
@@ -421,11 +411,11 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
       </div>
 
       {status && status.pending === 0 && (
-        <div class="border-2 border-green-500 p-6 bg-green-50 dark:bg-green-950/30">
-          <p class="text-green-700 dark:text-green-400 font-medium">
+        <div class="adm-alert adm-alert-ok p-6">
+          <p class="text-(--adm-ok) font-medium">
             🎉 {labels.allMigrated}
           </p>
-          <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-2">
+          <p class="text-sm text-(--text-secondary) mt-2">
             {labels.allMigratedDesc}
           </p>
         </div>

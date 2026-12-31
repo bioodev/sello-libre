@@ -76,7 +76,7 @@
     if (!input.id) input.id = 'f-' + Math.random().toString(36).slice(2, 8);
     var p = document.createElement('p');
     p.id = input.id + '-error';
-    p.className = 'field-error text-sm text-red-600 mt-1';
+    p.className = 'field-error adm-error';
     p.textContent = message;
     input.setAttribute('aria-invalid', 'true');
     var prev = input.getAttribute('aria-describedby');

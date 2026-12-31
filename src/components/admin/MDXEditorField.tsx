@@ -43,8 +43,13 @@ const mdxEditorStyles = `
     background-color: var(--color-bg) !important;
   }
 
-  .mdx-editor .cm-placeholder {
-    color: #9ca3af;
+  .mdx-editor .cm-placeholder,
+  .mdx-editor [class*="_placeholder_"] {
+    color: #595959 !important; /* >= 4,5:1 sobre blanco */
+  }
+  .dark .mdx-editor .cm-placeholder,
+  .dark .mdx-editor [class*="_placeholder_"] {
+    color: #a3a3a3 !important; /* >= 4,5:1 sobre #0a0a0a */
   }
 
   /* Toolbar styles */
@@ -233,14 +238,14 @@ export function MDXEditorField({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <label className="block text-sm font-bold uppercase">{label}</label>
+      <span className="adm-label">{label}</span>
 
       {!isReady || !editorLoaded || !Editor ? (
-        <div className="w-full h-64 border border-black p-4 bg-white dark:bg-gray-900 flex items-center justify-center">
-          <p className="text-gray-400 italic">{labels.loading}</p>
+        <div className="w-full h-64 border-2 border-(--border-color) p-4 bg-(--surface) flex items-center justify-center">
+          <p className="text-(--text-secondary) italic">{labels.loading}</p>
         </div>
       ) : (
-        <div className={cn('border border-black rounded overflow-visible', isDark && 'dark')}>
+        <div className={cn('border-2 border-(--border-color) overflow-x-auto', isDark && 'dark')}>
           <Editor
             key={editorKey}
             markdown={localContent}
@@ -293,8 +298,8 @@ export function MDXEditorField({
 
       {/* Markdown hints */}
       <details className="text-xs">
-        <summary className="cursor-pointer font-bold">{labels.reference}</summary>
-        <div className="mt-2 p-2 bg-gray-100 dark:bg-gray-800 font-mono text-xs">
+        <summary className="cursor-pointer font-bold py-1 focus-visible:outline-3 focus-visible:outline-(--accent)">{labels.reference}</summary>
+        <div className="mt-2 p-2 bg-(--bg-secondary) font-mono text-xs">
           <p># Heading 1</p>
           <p>## Heading 2</p>
           <p>**bold** and *italic*</p>

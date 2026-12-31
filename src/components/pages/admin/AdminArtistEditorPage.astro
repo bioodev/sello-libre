@@ -1,10 +1,10 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AdminShell from "@/components/admin/AdminShell.astro";
 import { createDB } from "@/db";
 import { artists } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { ArtistForm } from "@/components/admin/ArtistForm";
-import { getTranslations, getLocalizedPath, getLocale } from "@/i18n/utils";
+import { getTranslations, getLocalizedPath } from "@/i18n/utils";
 
 interface Props {
     id?: string | number;
@@ -13,7 +13,6 @@ interface Props {
 const { id } = Astro.props;
 const db = createDB(Astro.locals.db);
 const t = getTranslations(Astro) as any;
-const locale = getLocale(Astro);
 
 let artist = null;
 
@@ -59,25 +58,14 @@ const title = artist
     : t.admin?.newArtist || "New Artist";
 ---
 
-<Layout title={`${title} - Admin`}>
-    <section class="section">
-        <div class="container max-w-2xl">
-            <div class="flex items-center justify-between mb-8">
-                <h1 class="text-3xl font-black uppercase">{title}</h1>
-                <a
-                    href={getLocalizedPath("/admin/artists", Astro)}
-                    class="text-sm font-bold uppercase hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-black rounded"
-                >
-                    {t.admin?.cancel || "Cancel"}
-                </a>
-            </div>
-
-            <ArtistForm
-                initialData={initialData}
-                isEdit={!!artist}
-                labels={labels}
-                client:load
-            />
-        </div>
-    </section>
-</Layout>
+<AdminShell
+    title={`${title} - Admin`}
+    heading={title}
+    eyebrow={t.adminUi.artistManagement}
+    width="narrow"
+>
+    <a slot="actions" href={getLocalizedPath("/admin/artists", Astro)} class="adm-btn adm-btn-sm">
+        {t.admin.backToList}
+    </a>
+    <ArtistForm initialData={initialData} isEdit={!!artist} labels={labels} client:load />
+</AdminShell>

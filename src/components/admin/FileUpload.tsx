@@ -124,7 +124,7 @@ export function FileUpload({
   }
 
   return (
-    <div className={cn('border-2 border-dashed border-black p-6 text-center bg-white', className)}>
+    <div className={cn('border-2 border-dashed border-(--border-color) p-6 text-center bg-(--surface)', className)}>
       {currentUrl ? (
         <div className="space-y-3">
           {type === 'cover' || type === 'image' ? (
@@ -133,16 +133,16 @@ export function FileUpload({
               alt={labels.previewAlt ?? ''}
               width="64"
               height="64"
-              className="w-16 h-16 object-contain mx-auto border border-black rounded"
+              className="w-16 h-16 object-contain mx-auto border border-(--border-color) rounded"
             />
           ) : (
-            <div className="flex items-center justify-center w-32 h-32 mx-auto bg-gray-100 border border-black">
+            <div className="flex items-center justify-center w-32 h-32 mx-auto bg-gray-100 border border-(--border-color)">
               <Music className="w-8 h-8" />
             </div>
           )}
           <p className="text-xs font-mono truncate">{currentUrl.split('/').pop()}</p>
           <div className="flex items-center justify-center gap-3">
-            <label className="cursor-pointer focus-within:ring-2 focus-within:ring-black rounded">
+            <label className="cursor-pointer focus-within:ring-2 focus-within:ring-(--accent) rounded">
               <input
                 type="file"
                 accept={accept || (type === 'cover' || type === 'image' ? 'image/*' : 'audio/*')}
@@ -152,21 +152,21 @@ export function FileUpload({
                 aria-invalid={errorMessage ? true : undefined}
                 aria-describedby={errorMessage ? errorId : undefined}
               />
-              <span className="text-black text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded">
+              <span className="text-(--text-primary) text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-(--accent) rounded">
                 <Upload size={14} /> {labels.change}
               </span>
             </label>
             <button
               type="button"
               onClick={handleRemove}
-              className="text-red-600 text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded"
+              className="text-(--adm-danger) text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-(--accent) rounded"
             >
               <X size={14} /> {labels.remove}
             </button>
           </div>
         </div>
       ) : (
-        <label className="cursor-pointer block focus-within:ring-2 focus-within:ring-black focus-within:ring-offset-2 rounded">
+        <label className="cursor-pointer block focus-within:ring-2 focus-within:ring-(--accent) focus-within:ring-offset-2 rounded">
           <input
             type="file"
             accept={accept || (type === 'cover' || type === 'image' ? 'image/*' : 'audio/*')}
@@ -178,9 +178,9 @@ export function FileUpload({
           />
           {isUploading ? (
             <div className="flex flex-col items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black mb-2"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-(--border-color) mb-2"></div>
               <p className="font-bold">{labels.uploading} {progress}%</p>
-              <div className="w-full bg-gray-200 h-2 mt-3 max-w-xs mx-auto">
+              <div className="w-full bg-(--bg-secondary) h-2 mt-3 max-w-xs mx-auto">
                 <div
                   className="bg-black h-2 transition-[width]"
                   style={{ width: `${progress}%` }}
@@ -195,7 +195,7 @@ export function FileUpload({
                 <Music className="mb-3" size={32} />
               )}
               <p className="font-bold">{labels.clickToUpload}</p>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-(--text-secondary) mt-1">
                 {type === 'track' ? labels.audioFiles : labels.imageFiles}
               </p>
             </div>
@@ -205,7 +205,7 @@ export function FileUpload({
       <p
         id={errorId}
         role="alert"
-        className={cn('text-sm font-bold text-red-700', errorMessage && 'mt-3')}
+        className={cn('text-sm font-bold text-(--adm-danger)', errorMessage && 'mt-3')}
       >
         {errorMessage}
       </p>

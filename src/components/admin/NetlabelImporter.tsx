@@ -170,22 +170,21 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
     <div class="space-y-6">
       {/* Header */}
       <div>
-        <h2 class="font-display text-2xl mb-2">{labels.title}</h2>
-        <p class="text-sm text-neutral-600 dark:text-neutral-400">
+        <p class="text-sm text-(--text-secondary)">
           {labels.description}
         </p>
       </div>
 
       {/* Quick Import: Pueblo Nuevo */}
-      <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
-        <h3 class="font-display text-lg mb-2">{labels.quickImport}</h3>
-        <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
+      <div class="adm-card p-6 bg-(--bg-secondary)">
+        <h2 class="adm-section-title mb-2">{labels.quickImport}</h2>
+        <p class="text-sm text-(--text-secondary) mb-4">
           {labels.quickImportDesc}
         </p>
         <button
           onClick={handleImportPuebloNuevo}
           disabled={importing}
-          class="btn-brutalist"
+          class="adm-btn adm-btn-primary"
         >
           {importing ? labels.importing : labels.importPuebloNuevo}
         </button>
@@ -193,8 +192,8 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
 
       {/* File Upload */}
       {!preview && !result && (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6">
-          <h3 class="font-display text-lg mb-4">{labels.customImport}</h3>
+        <div class="adm-card p-6">
+          <h2 class="adm-section-title mb-4">{labels.customImport}</h2>
 
           <div class="space-y-4">
             <div>
@@ -205,17 +204,15 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
                 type="file"
                 accept=".json"
                 onChange={handleFileChange}
-                class="w-full px-4 py-2 border-2 border-neutral-300 dark:border-neutral-700
-                         bg-white dark:bg-neutral-950
-                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class="adm-input"
               />
-              <p class="text-xs text-neutral-500 mt-2">
+              <p class="text-xs text-(--text-secondary) mt-2">
                 {labels.jsonFormat}
               </p>
             </div>
 
             {error && (
-              <div role="alert" class="p-4 bg-red-50 dark:bg-red-950/30 border-2 border-red-500 text-red-700 dark:text-red-400">
+              <div role="alert" class="adm-alert adm-alert-error">
                 <p class="text-sm font-medium">❌ Error</p>
                 <p class="text-sm mt-1">{error}</p>
               </div>
@@ -226,23 +223,23 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
 
       {/* Preview */}
       {preview && !result && (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <h3 class="font-display text-lg">{labels.preview}</h3>
+        <div class="adm-card p-6 space-y-4">
+          <h2 class="adm-section-title">{labels.preview}</h2>
 
           <div class="grid grid-cols-3 gap-4">
             <div class="stat-card">
-              <div class="text-3xl font-display">{preview.totalItems}</div>
-              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.releases}</div>
+              <div class="adm-stat-value">{preview.totalItems}</div>
+              <div class="text-sm text-(--text-secondary)">{labels.releases}</div>
             </div>
             <div class="stat-card">
-              <div class="text-3xl font-display">{preview.totalAudioFiles}</div>
-              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.tracks}</div>
+              <div class="adm-stat-value">{preview.totalAudioFiles}</div>
+              <div class="text-sm text-(--text-secondary)">{labels.tracks}</div>
             </div>
             <div class="stat-card">
-              <div class="text-3xl font-display">
+              <div class="adm-stat-value">
                 {new Set(preview.items.map(i => i.creator)).size}
               </div>
-              <div class="text-sm text-neutral-600 dark:text-neutral-400">{labels.artists}</div>
+              <div class="text-sm text-(--text-secondary)">{labels.artists}</div>
             </div>
           </div>
 
@@ -252,16 +249,16 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
               {preview.items.slice(0, 5).map((item) => (
                 <div
                   key={item.identifier}
-                  class="p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+                  class="p-3 bg-(--bg-secondary) border border-(--border-color)"
                 >
                   <div class="font-medium text-sm">{item.title}</div>
-                  <div class="text-xs text-neutral-600 dark:text-neutral-400">
+                  <div class="text-xs text-(--text-secondary)">
                     {item.creator} • {new Date(item.date).getFullYear()}
                   </div>
                 </div>
               ))}
               {preview.items.length > 5 && (
-                <p class="text-xs text-neutral-500">
+                <p class="text-xs text-(--text-secondary)">
                   {labels.more.replace('{count}', String(preview.items.length - 5))}
                 </p>
               )}
@@ -272,15 +269,14 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
             <button
               onClick={handleImport}
               disabled={importing}
-              class="btn-brutalist flex-1"
+              class="adm-btn adm-btn-primary flex-1"
             >
               {importing ? labels.importing : labels.confirmImport}
             </button>
             <button
               onClick={handleReset}
               disabled={importing}
-              class="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
-                       hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              class="adm-btn"
             >
               {labels.cancel}
             </button>
@@ -290,11 +286,11 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
 
       {/* Result */}
       {result && (
-        <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
+        <div class="adm-card p-6 space-y-4">
           <div role={result.success ? 'status' : 'alert'} class={`p-4 border-2 ${
             result.success
-              ? 'bg-green-50 dark:bg-green-950/30 border-green-500 text-green-700 dark:text-green-400'
-              : 'bg-red-50 dark:bg-red-950/30 border-red-500 text-red-700 dark:text-red-400'
+              ? 'adm-alert adm-alert-ok'
+              : 'adm-alert adm-alert-error'
           }`}>
             <p class="font-medium">
               {result.success ? `✅ ${labels.importCompleted}` : `❌ ${labels.importError}`}
@@ -325,12 +321,12 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
 
               {result.results.errors.length > 0 && (
                 <div>
-                  <h4 class="text-sm font-medium mb-2 text-red-700 dark:text-red-400">
+                  <h4 class="text-sm font-medium mb-2 text-(--adm-danger)">
                     {labels.errors.replace('{count}', String(result.results.errors.length))}
                   </h4>
                   <div class="max-h-48 overflow-y-auto space-y-1">
                     {result.results.errors.map((err, i) => (
-                      <p key={i} class="text-xs text-red-600 dark:text-red-500">
+                      <p key={i} class="text-xs text-(--adm-danger)">
                         {err}
                       </p>
                     ))}
@@ -346,8 +342,7 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
             </a>
             <button
               onClick={handleReset}
-              class="px-6 py-2 border-2 border-neutral-300 dark:border-neutral-700
-                       hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              class="adm-btn"
             >
               {labels.importAnother}
             </button>
@@ -356,16 +351,16 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
       )}
 
       {/* Documentation */}
-      <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 bg-neutral-50 dark:bg-neutral-900">
-        <h3 class="font-display text-lg mb-2">📚 {labels.documentation}</h3>
-        <div class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+      <div class="adm-card p-6 bg-(--bg-secondary)">
+        <h2 class="adm-section-title mb-2">{labels.documentation}</h2>
+        <div class="space-y-2 text-sm text-(--text-secondary)">
           <p>
-            <strong>{labels.jsonFormatNote}</strong> {labels.seeDocs.replace('{file}', '<code class="text-xs">docs/importar-netlabels.md</code>')}
+            <strong>{labels.jsonFormatNote}</strong> {labels.seeDocs.split('{file}')[0]}<code class="text-xs">docs/importar-netlabels.md</code>{labels.seeDocs.split('{file}')[1]}
           </p>
           <p>
             <strong>{labels.generateFromArchive}</strong>
           </p>
-          <pre class="text-xs bg-white dark:bg-neutral-950 p-2 border border-neutral-200 dark:border-neutral-800 overflow-x-auto">
+          <pre class="text-xs bg-(--surface) p-2 border border-(--border-color) overflow-x-auto">
 python scripts/scrape-netlabel.py mi-netlabel-collection
           </pre>
           <p class="text-xs">

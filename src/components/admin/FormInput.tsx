@@ -28,9 +28,9 @@ export function FormInput({
   return (
     <div className={cn('space-y-1', className)}>
       {label && (
-        <label htmlFor={name} className="block text-sm font-bold uppercase">
+        <label htmlFor={name} className="adm-label">
           {label}
-          {required && <span className="text-red-700 ml-1" aria-hidden="true">*</span>}
+          {required && <span className="text-(--adm-danger) ml-1" aria-hidden="true">*</span>}
         </label>
       )}
       <input
@@ -42,12 +42,10 @@ export function FormInput({
         aria-required={required || undefined}
         placeholder={placeholder}
         className={cn(
-          'w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black',
-          error && 'border-red-600 focus-visible:ring-red-600'
-        )}
+          'adm-input')}
       />
       {error && (
-        <p id={`${name}-error`} role="alert" className="text-red-700 text-sm">
+        <p id={`${name}-error`} role="alert" className="adm-error">
           {error.message as string}
         </p>
       )}
@@ -82,9 +80,9 @@ export function FormSelect({
   return (
     <div className={cn('space-y-1', className)}>
       {label && (
-        <label htmlFor={name} className="block text-sm font-bold uppercase">
+        <label htmlFor={name} className="adm-label">
           {label}
-          {required && <span className="text-red-700 ml-1" aria-hidden="true">*</span>}
+          {required && <span className="text-(--adm-danger) ml-1" aria-hidden="true">*</span>}
         </label>
       )}
       <select
@@ -94,9 +92,7 @@ export function FormSelect({
         aria-describedby={error ? `${name}-error` : undefined}
         aria-required={required || undefined}
         className={cn(
-          'w-full border border-black p-2 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-black',
-          error && 'border-red-600 focus-visible:ring-red-600'
-        )}
+          'adm-input')}
       >
         {placeholder && (
           <option value="">{placeholder}</option>
@@ -108,7 +104,7 @@ export function FormSelect({
         ))}
       </select>
       {error && (
-        <p id={`${name}-error`} role="alert" className="text-red-700 text-sm">
+        <p id={`${name}-error`} role="alert" className="adm-error">
           {error.message as string}
         </p>
       )}
@@ -143,9 +139,9 @@ export function FormTextarea({
   return (
     <div className={cn('space-y-1', className)}>
       {label && (
-        <label htmlFor={name} className="block text-sm font-bold uppercase">
+        <label htmlFor={name} className="adm-label">
           {label}
-          {required && <span className="text-red-700 ml-1" aria-hidden="true">*</span>}
+          {required && <span className="text-(--adm-danger) ml-1" aria-hidden="true">*</span>}
         </label>
       )}
       <textarea
@@ -157,12 +153,11 @@ export function FormTextarea({
         placeholder={placeholder}
         rows={rows}
         className={cn(
-          'w-full border border-black p-2 resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-black',
-          error && 'border-red-600 focus-visible:ring-red-600'
+          'adm-input resize-y',
         )}
       />
       {error && (
-        <p id={`${name}-error`} role="alert" className="text-red-700 text-sm">
+        <p id={`${name}-error`} role="alert" className="adm-error">
           {error.message as string}
         </p>
       )}

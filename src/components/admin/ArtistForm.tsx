@@ -128,7 +128,7 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
         />
 
         <div>
-          <label className="block text-sm font-bold mb-1 uppercase">{labels.image}</label>
+          <label className="adm-label">{labels.image}</label>
           <FileUpload
             type="image"
             onUploadComplete={(url, _key) => setImageUrl(url)}
@@ -146,13 +146,13 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
             onBlur={(e) => validateYoutubeUrl(e.target.value)}
           />
           {validatingYoutube && (
-            <p role="status" className="text-sm text-gray-600">{labels.validating || 'Validating…'}</p>
+            <p role="status" className="text-sm text-(--text-secondary)">{labels.validating || 'Validating…'}</p>
           )}
           {youtubeValid === true && (
-            <p role="status" className="text-sm text-green-700">✓ {labels.validChannel || 'Valid channel'}</p>
+            <p role="status" className="text-sm text-(--adm-ok)">✓ {labels.validChannel || 'Valid channel'}</p>
           )}
           {youtubeValid === false && (
-            <p role="alert" className="text-sm text-red-700">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
+            <p role="alert" className="text-sm text-(--adm-danger)">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
           )}
         </div>
 
@@ -171,7 +171,7 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
         />
 
         {error && (
-          <div role="alert" className="bg-red-50 border border-red-600 text-red-700 p-3 text-sm">
+          <div role="alert" className="adm-alert adm-alert-error">
             {error}
           </div>
         )}
@@ -179,7 +179,7 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-black text-white font-bold py-3 px-6 uppercase disabled:opacity-50"
+          className="adm-btn adm-btn-primary w-full disabled:opacity-50"
         >
           {isLoading ? (isEdit ? labels.saving : labels.creating) : (isEdit ? labels.update : labels.create)}
         </button>

@@ -1,7 +1,7 @@
 ---
-import Layout from '@/layouts/Layout.astro'
+import AdminShell from '@/components/admin/AdminShell.astro'
 import R2Migrator from '@/components/admin/R2Migrator'
-import { getTranslations, getLocalizedPath } from '@/i18n/utils'
+import { getTranslations } from '@/i18n/utils'
 
 // Check if user is logged in and is admin
 if (!Astro.locals.user || Astro.locals.user.role !== 'admin') {
@@ -19,20 +19,6 @@ const labels = {
 }
 ---
 
-<Layout title={`${t.migrate.title} | Admin`}>
-  <section class="section">
-    <div class="container max-w-4xl">
-      <!-- Breadcrumb -->
-      <nav class="mb-8">
-        <ol class="flex items-center gap-2 text-sm">
-          <li><a href={getLocalizedPath('/admin', Astro)} class="link-accent">{labels.common.admin}</a></li>
-          <li class="text-neutral-400">/</li>
-          <li class="text-neutral-600 dark:text-neutral-400">{t.migrate.title}</li>
-        </ol>
-      </nav>
-
-      <!-- Migrator Component -->
-      <R2Migrator labels={labels} client:load />
-    </div>
-  </section>
-</Layout>
+<AdminShell title={`${t.migrate.title} | Admin`} heading={t.migrate.title} eyebrow={`/// ${t.admin.controlPanel}`} width="medium">
+  <R2Migrator labels={labels} client:load />
+</AdminShell>

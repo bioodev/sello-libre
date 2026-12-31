@@ -165,22 +165,10 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
-        {/* Status Messages */}
-        {saveStatus === 'success' && (
-          <div role="status" className="bg-green-100 border border-green-600 text-green-800 p-4 rounded">
-            {labels.success}
-          </div>
-        )}
-        {saveStatus === 'error' && (
-          <div role="alert" className="bg-red-100 border border-red-600 text-red-800 p-4 rounded">
-            {labels.error}
-          </div>
-        )}
-
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
         {/* Identity Section */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-black uppercase border-b border-black pb-2">
+          <h2 className="adm-section-title border-b-2 border-(--border-color) pb-2">
             {labels.identity}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -198,7 +186,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               required
             />
             <div className="space-y-2">
-              <label className="block text-sm font-bold uppercase">{labels.logo}</label>
+              <label className="adm-label">{labels.logo}</label>
               <FileUpload
                 type="image"
                 onUploadComplete={(url, _key) => setLogoUrl(url)}
@@ -208,7 +196,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-bold uppercase">{labels.favicon}</label>
+              <label className="adm-label">{labels.favicon}</label>
               <FileUpload
                 type="image"
                 onUploadComplete={(url, _key) => setFaviconUrl(url)}
@@ -220,35 +208,35 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
             {/* Logo Display Settings */}
             {(labels.logoSettings || labels.hideSiteTitle) && (
-              <div className="md:col-span-2 space-y-3 p-4 border border-gray-300 rounded bg-gray-50">
+              <div className="md:col-span-2 space-y-3 p-4 border-2 border-(--border-color) bg-(--bg-secondary)">
                 <h3 className="text-sm font-bold uppercase">{labels.logoSettings || 'Logo Settings'}</h3>
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     id="hideSiteTitle"
                     {...methods.register('hideSiteTitle')}
-                    className="w-4 h-4"
+                    className="w-5 h-5 accent-(--accent)"
                   />
                   <label htmlFor="hideSiteTitle" className="text-sm">
                     {labels.hideSiteTitle || 'Hide site title (use logo only)'}
                   </label>
                 </div>
                 {labels.hideSiteTitleHelp && (
-                  <p className="text-xs text-gray-600 ml-6">{labels.hideSiteTitleHelp}</p>
+                  <p className="adm-help ml-7">{labels.hideSiteTitleHelp}</p>
                 )}
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     id="hideSiteDescription"
                     {...methods.register('hideSiteDescription')}
-                    className="w-4 h-4"
+                    className="w-5 h-5 accent-(--accent)"
                   />
                   <label htmlFor="hideSiteDescription" className="text-sm">
                     {labels.hideSiteDescription || 'Hide site description'}
                   </label>
                 </div>
                 {labels.hideSiteDescriptionHelp && (
-                  <p className="text-xs text-gray-600 ml-6">{labels.hideSiteDescriptionHelp}</p>
+                  <p className="adm-help ml-7">{labels.hideSiteDescriptionHelp}</p>
                 )}
               </div>
             )}
@@ -264,7 +252,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
         {/* Description Section */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-black uppercase border-b border-black pb-2">
+          <h2 className="adm-section-title border-b-2 border-(--border-color) pb-2">
             {labels.description}
           </h2>
           <MDXEditorField
@@ -277,7 +265,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
         {/* Story Section */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-black uppercase border-b border-black pb-2">
+          <h2 className="adm-section-title border-b-2 border-(--border-color) pb-2">
             {labels.story}
           </h2>
           <MDXEditorField
@@ -290,7 +278,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
         {/* SEO Section */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-black uppercase border-b border-black pb-2">
+          <h2 className="adm-section-title border-b-2 border-(--border-color) pb-2">
             {labels.seo}
           </h2>
           <div className="space-y-4">
@@ -315,7 +303,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
         {/* Social Links Section */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-black uppercase border-b border-black pb-2">
+          <h2 className="adm-section-title border-b-2 border-(--border-color) pb-2">
             {labels.socialMedia}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -352,13 +340,13 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
                 onBlur={(e) => validateYoutubeUrl(e.target.value)}
               />
               {validatingYoutube && (
-                <p className="text-sm text-gray-600">{labels.validating || 'Validating…'}</p>
+                <p className="text-sm text-(--text-secondary)">{labels.validating || 'Validating…'}</p>
               )}
               {youtubeValid === true && (
-                <p className="text-sm text-green-600">✓ {labels.validChannel || 'Valid channel'}</p>
+                <p className="text-sm text-(--adm-ok)">✓ {labels.validChannel || 'Valid channel'}</p>
               )}
               {youtubeValid === false && (
-                <p className="text-sm text-red-600">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
+                <p className="text-sm text-(--adm-danger)">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
               )}
             </div>
             <FormInput
@@ -384,7 +372,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
 
         {/* Contact Section */}
         <section className="space-y-6">
-          <h2 className="text-2xl font-black uppercase border-b border-black pb-2">
+          <h2 className="adm-section-title border-b-2 border-(--border-color) pb-2">
             {labels.contact}
           </h2>
           <div className="space-y-4">
@@ -419,22 +407,32 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               placeholder="https://archive.org/…"
             />
             {labels.catalogAttributionUrlHelp && (
-              <p className="text-sm opacity-60">{labels.catalogAttributionUrlHelp}</p>
+              <p className="adm-help">{labels.catalogAttributionUrlHelp}</p>
             )}
           </div>
         </section>
 
         {/* Submit Button */}
-        <div className="flex items-center gap-4 pt-4 border-t border-black">
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-4 py-4 border-t-2 border-(--border-color) bg-(--bg-primary)">
           <button
             type="submit"
             disabled={isSaving}
-            className="bg-black text-white px-8 py-3 font-bold uppercase hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-colors rounded disabled:opacity-50 disabled:cursor-not-allowed"
+            className="adm-btn adm-btn-primary px-8"
           >
             {isSaving ? labels.saving : labels.save}
           </button>
           {isSaving && (
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-black"></div>
+            <div aria-hidden="true" className="animate-spin rounded-full h-6 w-6 border-b-2 border-(--border-color)"></div>
+          )}
+          {saveStatus === 'success' && (
+            <div role="status" className="adm-alert adm-alert-ok">
+              {labels.success}
+            </div>
+          )}
+          {saveStatus === 'error' && (
+            <div role="alert" className="adm-alert adm-alert-error">
+              {labels.error}
+            </div>
           )}
         </div>
       </form>

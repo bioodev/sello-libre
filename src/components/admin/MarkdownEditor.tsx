@@ -54,7 +54,7 @@ export function MarkdownEditor({
           setIsLoading(false)
         }
       } else {
-        setPreview(`<p class="text-gray-400 italic">${labels.empty}</p>`)
+        setPreview(`<p class="text-(--text-secondary) italic">${labels.empty}</p>`)
       }
     }, 500)
 
@@ -65,20 +65,20 @@ export function MarkdownEditor({
     <div className={cn('grid grid-cols-1 md:grid-cols-2 gap-4', className)}>
       {/* Editor */}
       <div>
-        <label className="block text-sm font-bold mb-1 uppercase">{label}</label>
+        <label className="adm-label">{label}</label>
         <textarea
           {...register(name)}
           placeholder={placeholder || labels.write}
-          className="w-full h-64 border border-black p-2 font-mono text-sm resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+          className="w-full h-64 border border-(--border-color) p-2 font-mono text-sm resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
         />
       </div>
 
       {/* Preview */}
       <div>
-        <label className="block text-sm font-bold mb-1 uppercase">{labels.preview}</label>
-        <div className="w-full h-64 border border-black p-4 overflow-auto bg-gray-50">
+        <label className="adm-label">{labels.preview}</label>
+        <div className="w-full h-64 border border-(--border-color) p-4 overflow-auto bg-(--bg-secondary)">
           {isLoading ? (
-            <p className="text-gray-400 italic">{labels.loading}</p>
+            <p className="text-(--text-secondary) italic">{labels.loading}</p>
           ) : (
             <div
               className="prose prose-sm max-w-none"
