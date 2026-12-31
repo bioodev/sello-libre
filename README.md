@@ -16,7 +16,7 @@ reproductor que sigue sonando mientras se navega. Corre en Cloudflare Pages con 
 ![Tailwind CSS 4](https://img.shields.io/badge/tailwind-4-38BDF8)
 ![Cloudflare Pages](https://img.shields.io/badge/cloudflare-pages%20%C2%B7%20D1%20%C2%B7%20R2-F38020)
 
-**Demo:** <!-- DEMO -->
+**Demo:** https://netlabel-web-astro.pages.dev (demo de portafolio; ver aviso en el sitio)
 
 ## Capturas
 
