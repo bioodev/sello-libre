@@ -9,11 +9,19 @@ import { siteSettings } from "@/db/schema";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getLocale } from "@/i18n/utils";
 import { envOf, flag } from "@/lib/security";
+import { absoluteUrl, baseUrl, twitterHandle } from "@/lib/seo";
 
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
+  /** Imagen Open Graph (ruta o URL); por defecto /og.png (1200x630). */
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
+  ogType?: string;
+  /** Versión Markdown de la página (enlace rel="alternate"). */
+  markdownHref?: string;
   schema?: Record<string, any>;
 }
 
@@ -57,9 +65,31 @@ const {
   title = metaTitle ||
     `${siteName} - ${t.homeSubtitle || "Independent Music Label"}`,
   description = metaDescription || defaultDescription,
-  image = logoUrl || "/og-image.jpg",
+  ogImage,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageAlt,
+  ogType = "website",
+  markdownHref,
   schema,
 } = Astro.props;
+
+// Imagen Open Graph: la de la página o la genérica /og.png (1200x630), siempre absoluta
+const isDefaultOg = !ogImage;
+const ogImageUrl =
+  absoluteUrl(ogImage, siteUrl) ?? absoluteUrl("/og.png", siteUrl)!;
+const ogW = isDefaultOg ? 1200 : ogImageWidth;
+const ogH = isDefaultOg ? 630 : ogImageHeight;
+const ogAlt = ogImageAlt || (slogan ? `${siteName} - ${slogan}` : siteName);
+// Tarjeta grande solo para imágenes apaisadas (la genérica); portadas cuadradas, `summary`
+const twitterCard =
+  isDefaultOg || (ogW && ogH && ogW / ogH >= 1.4)
+    ? "summary_large_image"
+    : "summary";
+const twitterSite = twitterHandle(siteConfig?.twitterUrl);
+const ogLocale = locale === "es" ? "es_CL" : "en_US";
+const ogLocaleAlt = locale === "es" ? "en_US" : "es_CL";
+const markdownUrl = markdownHref ? absoluteUrl(markdownHref, siteUrl) : null;
 
 // Build hreflang URLs for multilingual SEO
 const currentPath = Astro.url.pathname;
@@ -181,8 +211,8 @@ const schemaData = schema || defaultSchema;
           markLoaded(img);
         }
       }
-      // Sin precarga: /admin, /login, /api, área de artista y descargas (también en /en/...)
-      const NO_PREFETCH = /^(\/en)?\/(admin|login|artist|api)(\/|$)/;
+      // Sin precarga: /admin, /login, /api, área de artista, descargas y .md/.txt/.xml (también en /en/...)
+      const NO_PREFETCH = /^(\/en)?\/(admin|login|artist|api)(\/|$)|\.(md|txt|xml)$/;
       function markNoPrefetch() {
         document.querySelectorAll("a[href]").forEach((a) => {
           if (a.dataset.astroPrefetch) return;
@@ -251,28 +281,32 @@ const schemaData = schema || defaultSchema;
     <!-- Open Graph -->
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, siteUrl)} />
+    <meta property="og:image" content={ogImageUrl} />
+    {ogW && <meta property="og:image:width" content={String(ogW)} />}
+    {ogH && <meta property="og:image:height" content={String(ogH)} />}
+    <meta property="og:image:alt" content={ogAlt} />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content={locale === "es" ? "es_CL" : "en_US"} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={twitterCard} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(image, siteUrl)} />
-    <meta
-      name="twitter:site"
-      content={siteConfig?.twitterUrl?.replace("https://twitter.com/", "@")}
-    />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    {twitterSite && <meta name="twitter:site" content={twitterSite} />}
+
+    {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} />}
 
     <title>{title}</title>
 
     <!-- Sitemap reference for search engines -->
     <link
       rel="sitemap"
-      href={`${siteUrl.replace(/\/$/, "")}/api/sitemap.xml`}
+      href={`${baseUrl(siteUrl)}/sitemap.xml`}
     />
 
     <!-- JSON-LD Structured Data -->

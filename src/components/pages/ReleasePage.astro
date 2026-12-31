@@ -6,6 +6,9 @@ import { releases, artists, releaseArtists, tracks } from "@/db/schema";
 import { eq, isNull, desc, and } from "drizzle-orm";
 import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
 import Markdown from "@/components/ui/Markdown.astro";
+import { stripMarkdown } from "@/lib/markdown";
+import { baseUrl, ccLicense, coverOgImage, isoDate, isoDuration, localePath } from "@/lib/seo";
+import { siteSettings } from "@/db/schema";
 
 const db = createDB(Astro.locals.db);
 const { slug } = Astro.params;
@@ -15,16 +18,6 @@ const isAdmin = Astro.locals.user?.role === "admin";
 // i18n
 const t = getTranslations(Astro);
 const locale = getLocale(Astro);
-
-// Licencia Creative Commons del lanzamiento (atribución exigida por CC). Solo enlaces https de
-// creativecommons.org; el nombre se deriva de la URL (p. ej. «CC BY-NC-SA 4.0»).
-function ccLicense(url: string | null | undefined) {
-    if (!url) return null;
-    const m = url.match(/^https:\/\/creativecommons\.org\/(licenses|publicdomain)\/([a-z-]+)\/(\d\.\d)\/?/i);
-    if (!m) return null;
-    const label = m[1] === "publicdomain" ? `CC0 ${m[3]}` : `CC ${m[2].toUpperCase()} ${m[3]}`;
-    return { url, label };
-}
 
 // Fetch release with artists and tracks
 const releaseData = await db
@@ -104,6 +97,35 @@ const moreReleases = await db
 // Filter out current release
 const relatedReleases = moreReleases.filter((r) => r.id !== release.id);
 
+// SEO: portada como imagen OG, JSON-LD MusicAlbum y versión Markdown
+const siteUrl = baseUrl((await db.select({ u: siteSettings.siteUrl }).from(siteSettings).limit(1))[0]?.u);
+const ogCover = coverOgImage(release, siteUrl);
+const releasePath = `/releases/${encodeURIComponent(release.slug)}`;
+const plainDescription = stripMarkdown(release.descriptionMarkdown || release.description || "");
+const metaDescription = plainDescription
+    ? plainDescription.length > 200 ? `${plainDescription.slice(0, 197)}...` : plainDescription
+    : undefined;
+const albumSchema = {
+    type: "MusicAlbum" as const,
+    data: {
+        name: release.title,
+        url: `${siteUrl}${localePath(releasePath, locale)}`,
+        image: ogCover?.url,
+        artists: releaseArtistsData.map((a) => ({
+            name: a.name,
+            url: `${siteUrl}${localePath(`/artists/${encodeURIComponent(a.slug)}`, locale)}`,
+        })),
+        datePublished: isoDate(release.releaseDate),
+        albumProductionType:
+            release.type === "single" ? "https://schema.org/SingleRelease"
+            : release.type === "ep" ? "https://schema.org/EPRelease"
+            : release.type === "album" ? "https://schema.org/StudioAlbum" : undefined,
+        tracks: releaseTracks.map((t) => ({ name: t.title, duration: isoDuration(t.duration) ?? undefined })),
+        license: licenseInfo?.url,
+        locale,
+    },
+};
+
 // Format duration
 function formatDuration(seconds: number | null) {
     if (!seconds) return "--:--";
@@ -137,7 +159,17 @@ function getTypeLabel(type: string) {
 }
 ---
 
-<Layout title={`Sello Libre - ${release.title}`}>
+<Layout
+    title={`Sello Libre - ${release.title}`}
+    description={metaDescription}
+    ogType="music.album"
+    ogImage={ogCover?.url}
+    ogImageWidth={ogCover?.width}
+    ogImageHeight={ogCover?.height}
+    ogImageAlt={`${release.title} - ${releaseArtistsData.map((a) => a.name).join(", ")}`}
+    markdownHref={`${localePath(releasePath, locale)}.md`}
+    schema={albumSchema}
+>
     <section class="section">
         <div class="container">
             <a

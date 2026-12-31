@@ -7,6 +7,9 @@ import { eq, and, desc, isNull } from "drizzle-orm";
 import Markdown from "@/components/ui/Markdown.astro";
 import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
 import YouTubeVideos from "@/components/YouTubeVideos";
+import { stripMarkdown } from "@/lib/markdown";
+import { siteSettings } from "@/db/schema";
+import { absoluteUrl, baseUrl, localePath } from "@/lib/seo";
 
 const db = createDB(Astro.locals.db);
 const { slug } = Astro.params;
@@ -87,6 +90,25 @@ const bioHtml = artist.bioMarkdown
     ? await markdownToHtml(artist.bioMarkdown)
     : "";
 
+// SEO: imagen del artista, JSON-LD MusicGroup y versión Markdown
+const siteUrl = baseUrl((await db.select({ u: siteSettings.siteUrl }).from(siteSettings).limit(1))[0]?.u);
+const artistImage = absoluteUrl(artist.imageUrl, siteUrl);
+const artistPath = `/artists/${encodeURIComponent(artist.slug)}`;
+const plainBio = stripMarkdown(artist.bioMarkdown || "");
+const artistSchema = {
+    type: "MusicGroup" as const,
+    data: {
+        name: artist.name,
+        url: `${siteUrl}${localePath(artistPath, locale)}`,
+        imageUrl: artistImage ?? undefined,
+        bio: plainBio ? plainBio.slice(0, 500) : undefined,
+        albums: artistReleases.map((r) => ({
+                name: r.title,
+                url: `${siteUrl}${localePath(`/releases/${encodeURIComponent(r.slug)}`, locale)}`,
+            })),
+    },
+};
+
 // Separate albums and EPs/singles
 const albums = releasesWithTracks.filter((r) => r.type === "album");
 const epsSingles = releasesWithTracks.filter(
@@ -94,7 +116,15 @@ const epsSingles = releasesWithTracks.filter(
 );
 ---
 
-<Layout title={artist.name}>
+<Layout
+    title={artist.name}
+    description={plainBio ? (plainBio.length > 200 ? `${plainBio.slice(0, 197)}...` : plainBio) : undefined}
+    ogType="profile"
+    ogImage={artistImage ?? undefined}
+    ogImageAlt={artist.name}
+    markdownHref={`${localePath(artistPath, locale)}.md`}
+    schema={artistSchema}
+>
     <section class="section">
         <div class="container">
             <a

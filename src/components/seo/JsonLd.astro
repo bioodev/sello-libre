@@ -5,7 +5,7 @@ import { jsonForScript } from '@/lib/security'
  * Adds schema.org markup for SEO and rich snippets
  */
 interface Props {
-  type: 'WebSite' | 'WebPage' | 'MusicRelease' | 'MusicGroup' | 'Organization' | 'BreadcrumbList'
+  type: 'WebSite' | 'WebPage' | 'MusicRelease' | 'MusicAlbum' | 'MusicGroup' | 'Organization' | 'BreadcrumbList'
   data: Record<string, any>
 }
 
@@ -68,6 +68,33 @@ function generateJsonLd(type: string, data: Record<string, any>) {
         license: data.license || 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
       }
 
+    case 'MusicAlbum':
+      // Solo campos presentes en la BD; los vacíos se omiten al serializar (undefined)
+      return {
+        ...base,
+        '@type': 'MusicAlbum',
+        name: data.name,
+        url: data.url,
+        image: data.image,
+        byArtist: data.artists?.map((a: any) => ({ '@type': 'MusicGroup', name: a.name, url: a.url })),
+        datePublished: data.datePublished,
+        albumProductionType: data.albumProductionType,
+        numTracks: data.tracks?.length || undefined,
+        track: data.tracks?.length
+          ? {
+              '@type': 'ItemList',
+              numberOfItems: data.tracks.length,
+              itemListElement: data.tracks.map((t: any, i: number) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item: { '@type': 'MusicRecording', name: t.name, duration: t.duration },
+              })),
+            }
+          : undefined,
+        license: data.license,
+        inLanguage: data.locale,
+      }
+
     case 'MusicGroup':
       return {
         ...base,
@@ -77,6 +104,9 @@ function generateJsonLd(type: string, data: Record<string, any>) {
         image: data.imageUrl,
         description: data.bio,
         sameAs: data.socialLinks?.filter(Boolean),
+        album: data.albums?.length
+          ? data.albums.map((a: any) => ({ '@type': 'MusicAlbum', name: a.name, url: a.url }))
+          : undefined,
       }
 
     case 'Organization':
