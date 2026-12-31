@@ -49,6 +49,26 @@ function withSecurityHeaders(response: Response, request: Request, noindex = fal
   }
 }
 
+// Páginas públicas sin sesión: caché HTTP privada corta para que el prefetch por hover (ClientRouter)
+// se reutilice al hacer clic. Con sesión, rutas privadas, /api o respuestas con cookies: sin caché.
+const PRIVATE_PAGE = /^\/(en\/)?(admin|login|artist|register-artist|api)(\/|$)/
+function withPageCache(response: Response, request: Request, loggedIn: boolean): Response {
+  try {
+    const url = new URL(request.url)
+    const h = response.headers
+    const isHtml = (h.get('content-type') || '').includes('text/html')
+    if (request.method !== 'GET' || !isHtml || h.has('Cache-Control')) return response
+    if (loggedIn || PRIVATE_PAGE.test(url.pathname) || h.has('set-cookie') || response.status !== 200) {
+      h.set('Cache-Control', 'private, no-store')
+    } else {
+      h.set('Cache-Control', 'private, max-age=60')
+    }
+  } catch {
+    // cabeceras inmutables: se deja sin cambios
+  }
+  return response
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { locals, request, cookies } = context
 
@@ -137,5 +157,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return withSecurityHeaders(json({ error: user ? 'Forbidden' : 'Unauthorized' }, user ? 403 : 401), request, noindex)
   }
 
-  return withSecurityHeaders(await next(), request, noindex)
+  const response = withSecurityHeaders(await next(), request, noindex)
+  return withPageCache(response, request, !!context.locals.user)
 })
