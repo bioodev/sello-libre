@@ -9,7 +9,8 @@
  */
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { mkdtemp, rm, writeFile, stat } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile, stat, readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import sharp from 'sharp'
@@ -147,7 +148,10 @@ async function processRelease(row, tmp) {
     await withRetry(() =>
       wrangler(['r2', 'object', 'put', `${BUCKET}/${objectKey}`, '--file', file, '--content-type', 'image/webp', target]),
     )
-    urls[size] = `${FILES_PREFIX}${objectKey}`
+    // /api/files sirve las miniaturas con caché inmutable de un año: la URL lleva una versión
+    // derivada del contenido para que una portada regenerada no quede oculta tras la caché.
+    const v = createHash('sha256').update(await readFile(file)).digest('hex').slice(0, 10)
+    urls[size] = `${FILES_PREFIX}${objectKey}?v=${v}`
   }
 
   await withRetry(() =>
