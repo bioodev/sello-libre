@@ -326,5 +326,61 @@
     "invalidChannel": "✗ Invalid channel or URL",
     "artistChannel": "Artist YouTube Channel",
     "artistChannelHelp": "Paste the artist's YouTube channel URL"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "mobileNav": "Mobile navigation",
+    "switchLanguageTo": "Switch language to",
+    "newTab": "(opens in a new tab)",
+    "navigatedTo": "Navigated to",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
+  },
+  "player": {
+    "region": "Audio player",
+    "nowPlaying": "Now playing",
+    "paused": "Paused",
+    "toggleList": "Show or hide the playlist",
+    "closePlayer": "Close the player",
+    "showPlayer": "Show the player",
+    "seek": "Track position",
+    "volume": "Volume",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next track",
+    "previous": "Previous track",
+    "remove": "Remove from playlist",
+    "clearList": "Clear playlist",
+    "moveHandle": "Move the player (arrow keys)",
+    "dock": "Dock at bottom",
+    "minimize": "Minimize",
+    "listenNowLabel": "Listen now",
+    "by": "by"
+  },
+  "releasePage": {
+    "info": "Release info",
+    "by": "by",
+    "noTracks": "No tracks available for this release.",
+    "moreFrom": "More from",
+    "license": "License",
+    "playTrack": "Play"
+  },
+  "artistsPage": {
+    "empty": "No artists yet."
+  },
+  "loginForm": {
+    "title": "Admin login",
+    "email": "Email",
+    "password": "Password",
+    "cancel": "Cancel",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "error": "Login failed",
+    "closeDialog": "Close"
   }
 }

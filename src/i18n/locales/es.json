@@ -326,5 +326,61 @@
     "stats": {
         "releases": "lanzamientos",
         "artists": "artistas"
+    },
+    "a11y": {
+        "skipToContent": "Saltar al contenido",
+        "openMenu": "Abrir menú",
+        "closeMenu": "Cerrar menú",
+        "menu": "Menú",
+        "mobileNav": "Navegación móvil",
+        "switchLanguageTo": "Cambiar idioma a",
+        "newTab": "(se abre en una pestaña nueva)",
+        "navigatedTo": "Navegaste a",
+        "switchToLight": "Cambiar a modo claro",
+        "switchToDark": "Cambiar a modo oscuro"
+    },
+    "player": {
+        "region": "Reproductor",
+        "nowPlaying": "Reproduciendo",
+        "paused": "En pausa",
+        "toggleList": "Mostrar u ocultar la lista",
+        "closePlayer": "Cerrar el reproductor",
+        "showPlayer": "Mostrar el reproductor",
+        "seek": "Posición de la pista",
+        "volume": "Volumen",
+        "mute": "Silenciar",
+        "unmute": "Activar sonido",
+        "play": "Reproducir",
+        "pause": "Pausar",
+        "next": "Pista siguiente",
+        "previous": "Pista anterior",
+        "remove": "Quitar de la lista",
+        "clearList": "Vaciar la lista",
+        "moveHandle": "Mover el reproductor (flechas del teclado)",
+        "dock": "Acoplar abajo",
+        "minimize": "Minimizar",
+        "listenNowLabel": "Escuchar ahora",
+        "by": "de"
+    },
+    "releasePage": {
+        "info": "Información del lanzamiento",
+        "by": "de",
+        "noTracks": "Este lanzamiento no tiene pistas disponibles.",
+        "moreFrom": "Más de",
+        "license": "Licencia",
+        "playTrack": "Reproducir"
+    },
+    "artistsPage": {
+        "empty": "Todavía no hay artistas."
+    },
+    "loginForm": {
+        "title": "Acceso de administración",
+        "email": "Correo",
+        "password": "Contraseña",
+        "cancel": "Cancelar",
+        "submit": "Entrar",
+        "submitting": "Entrando…",
+        "error": "Error al iniciar sesión",
+        "closeDialog": "Cerrar"
     }
 }
