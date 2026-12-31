@@ -69,7 +69,7 @@ const artistsWithCounts = await Promise.all(
             <div class="space-y-3">
                 {
                     artistsWithCounts.map((artist) => (
-                        <div class="flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-all group corner-accent">
+                        <div class="flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-colors group corner-accent">
                             <img
                                 src={
                                     artist.imageUrl || "/placeholder-artist.svg"
@@ -92,7 +92,7 @@ const artistsWithCounts = await Promise.all(
                                         Astro,
                                     )}
                                     target="_blank"
-                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                                 >
                                     {t.adminUi.view}
                                 </a>
@@ -101,7 +101,7 @@ const artistsWithCounts = await Promise.all(
                                         `/admin/artists/${artist.id}/edit`,
                                         Astro,
                                     )}
-                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                                 >
                                     {t.admin.edit}
                                 </a>

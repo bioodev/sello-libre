@@ -107,17 +107,17 @@ function getStatusLabel(status: string) {
                 >
                 <button
                     onclick="filterByStatus('published')"
-                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                     data-status="published">{t.adminUi.statusPublished}</button
                 >
                 <button
                     onclick="filterByStatus('draft')"
-                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                     data-status="draft">{t.adminUi.statusDraft}</button
                 >
                 <button
                     onclick="filterByStatus('hidden')"
-                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                    class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                     data-status="hidden">{t.adminUi.statusHidden}</button
                 >
             </div>
@@ -126,7 +126,7 @@ function getStatusLabel(status: string) {
                 {
                     releasesWithDetails.map((release) => (
                         <div
-                            class="release-item flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-all group corner-accent"
+                            class="release-item flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-colors group corner-accent"
                             data-status={release.status}
                         >
                             <img
@@ -165,7 +165,7 @@ function getStatusLabel(status: string) {
                                         Astro,
                                     )}
                                     target="_blank"
-                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                                 >
                                     {t.adminUi.view}
                                 </a>
@@ -174,12 +174,12 @@ function getStatusLabel(status: string) {
                                         `/admin/releases/${release.id}/edit`,
                                         Astro,
                                     )}
-                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
+                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
                                 >
                                     {t.admin.edit}
                                 </a>
                                 <button
-                                    class="px-4 py-2 text-sm font-bold uppercase border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
+                                    class="px-4 py-2 text-sm font-bold uppercase border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
                                     data-release-id={release.id}
                                     data-release-title={release.title}
                                     data-confirm-title={t.adminUi.deleteReleaseTitle}
@@ -231,7 +231,7 @@ function getStatusLabel(status: string) {
                     "status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current bg-current text-(--bg-primary)";
             } else {
                 btn.className =
-                    "status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all";
+                    "status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors";
             }
         });
 

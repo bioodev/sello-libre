@@ -255,7 +255,7 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
             </div>
             <div class="h-4 bg-neutral-200 dark:bg-neutral-800 border-2 border-neutral-300 dark:border-neutral-700">
               <div
-                class="h-full bg-accent transition-all duration-300"
+                class="h-full bg-accent transition-[width] duration-300"
                 style={{ width: `${status.progress}%` }}
               />
             </div>
