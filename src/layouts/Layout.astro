@@ -8,6 +8,7 @@ import { createDB } from "@/db";
 import { siteSettings } from "@/db/schema";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getLocale } from "@/i18n/utils";
+import { envOf, flag } from "@/lib/security";
 
 interface Props {
   title?: string;
@@ -34,6 +35,9 @@ const faviconUrl = siteConfig?.faviconUrl;
 const slogan = siteConfig?.slogan;
 const hideSiteTitle = siteConfig?.hideSiteTitle || 0;
 const hideSiteDescription = siteConfig?.hideSiteDescription || 0;
+
+// Modo demo (variable DEMO_MODE=true): aviso de datos ficticios
+const demoMode = flag(envOf(Astro.locals).DEMO_MODE);
 
 const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 
@@ -250,6 +254,19 @@ const schemaData = schema || defaultSchema;
       </defs>
     </svg>
 
+    {
+      demoMode && (
+        <div
+          role="note"
+          data-demo-banner
+          style="background:#111;color:#fff;font:600 12px/1.4 system-ui,sans-serif;text-align:center;padding:6px 12px;letter-spacing:.02em;"
+        >
+          {locale === "en"
+            ? "Demo with fictional data. Nothing here is real."
+            : "Demo con datos ficticios. Nada de lo que ves es real."}
+        </div>
+      )
+    }
     <Navbar {siteName} {logoUrl} {slogan} {hideSiteTitle} {hideSiteDescription} />
     <main class="min-h-screen pb-32">
       <slot />

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'netlabel-v1'
+const CACHE_NAME = 'netlabel-v2'
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -41,49 +41,46 @@ self.addEventListener('activate', (event) => {
   self.clients.claim()
 })
 
-// Fetch event - serve from cache, fallback to network
+// Rutas con sesión o datos privados: nunca se cachean (tras cerrar sesión no deben quedar
+// páginas del panel disponibles desde la caché del navegador)
+const PRIVATE_PREFIXES = ['/admin', '/en/admin', '/artist', '/login', '/register-artist', '/api/']
+
+function isPrivate(pathname) {
+  return PRIVATE_PREFIXES.some((p) => pathname.startsWith(p))
+}
+
+// Fetch event
 self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
 
-  // Skip cross-origin requests
-  if (url.origin !== location.origin) {
+  // Solo GET del mismo origen
+  if (request.method !== 'GET' || url.origin !== location.origin) {
     return
   }
 
-  // Network-first for API and streaming
-  if (
-    url.pathname.startsWith('/api/') ||
-    url.pathname.startsWith('/stream/')
-  ) {
+  // Privado y API: directo a la red, sin caché ni respuesta de reserva
+  if (isPrivate(url.pathname)) {
+    return
+  }
+
+  // Navegaciones (HTML): red primero; la caché solo sirve sin conexión
+  if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => {
-        return caches.match(request)
-      })
+      fetch(request).catch(() => caches.match(request).then((hit) => hit || caches.match('/')))
     )
     return
   }
 
-  // Cache-first for static assets
+  // Estáticos (JS/CSS/imágenes/iconos): caché primero y se guardan solo respuestas 200 sin cookies
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached) {
-        // Update cache in background
-        fetch(request).then((response) => {
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, response)
-          })
-        })
-        return cached
-      }
+      if (cached) return cached
 
       return fetch(request).then((response) => {
-        // Cache successful responses
-        if (response.ok) {
+        if (response.ok && response.type === 'basic' && !response.headers.has('set-cookie')) {
           const clone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, clone)
-          })
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
         }
         return response
       })
