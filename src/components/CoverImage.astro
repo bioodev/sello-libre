@@ -4,6 +4,8 @@
  * Orden de respaldo: miniatura 400 > 800 > miniatura de archive.org (180 px) > original > placeholder.
  * El estado `is-loaded` / fallback lo gestiona el script global de Layout.astro (data-cover).
  */
+import { coverSources } from '@/lib/cover'
+
 interface ReleaseLike {
   title?: string | null
   coverUrl?: string | null
@@ -35,27 +37,15 @@ const {
   class: frameClass = 'w-full h-full',
 } = Astro.props
 
-const coverUrl = Astro.props.coverUrl ?? release?.coverUrl ?? null
-const thumb = Astro.props.coverThumbUrl ?? release?.coverThumbUrl ?? null
-const medium = Astro.props.coverMediumUrl ?? release?.coverMediumUrl ?? null
-
-// Miniatura de archive.org (https://archive.org/download/<id>/...) -> https://archive.org/services/img/<id>
-function archiveThumb(url: string | null): string | null {
-  if (!url) return null
-  try {
-    const u = new URL(url)
-    if (u.hostname !== 'archive.org' && !u.hostname.endsWith('.archive.org')) return null
-    const m = u.pathname.match(/^\/download\/([^/]+)\//)
-    return m ? `https://archive.org/services/img/${m[1]}` : null
-  } catch {
-    return null
-  }
-}
-
-const own = variant === 'medium' ? (medium ?? thumb) : (thumb ?? medium)
-const src = own ?? archiveThumb(coverUrl) ?? coverUrl ?? placeholder
-const srcset = thumb && medium ? `${thumb} 400w, ${medium} 800w` : undefined
-const dim = own === thumb && own ? 400 : own ? 800 : 400
+const { src, srcset, dim } = coverSources(
+  {
+    coverUrl: Astro.props.coverUrl ?? release?.coverUrl ?? null,
+    coverThumbUrl: Astro.props.coverThumbUrl ?? release?.coverThumbUrl ?? null,
+    coverMediumUrl: Astro.props.coverMediumUrl ?? release?.coverMediumUrl ?? null,
+  },
+  variant,
+  placeholder,
+)
 ---
 
 <div class:list={['cover-frame', frameClass]}>

@@ -1,4 +1,5 @@
 ---
+import { coverSources } from "@/lib/cover";
 import CoverImage from "@/components/CoverImage.astro";
 import Layout from '@/layouts/Layout.astro'
 import { createDB } from '@/db'
@@ -85,9 +86,14 @@ const releasesWithArtists = releasesData.map((release) => ({
 }))
 
 const releasesList = releasesWithArtists
+// Portada candidata a LCP (primera tarjeta): se precarga con prioridad alta
+const homeCoverSizes = "(min-width: 1280px) 17vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw";
+const lcpRelease = releasesList.slice(0, 6).find((r: any) => r.coverThumbUrl || r.coverMediumUrl || r.coverUrl);
+const firstCover = lcpRelease ? coverSources(lcpRelease) : null;
+const preloadImage = firstCover ? { src: firstCover.src, srcset: firstCover.srcset, sizes: homeCoverSizes } : undefined;
 ---
 
-<Layout title={`Sello Libre - ${t.homeLatestReleases}`}>
+<Layout title={`Sello Libre - ${t.homeLatestReleases}`} preloadImage={preloadImage}>
   <section class="section">
     <div class="container">
       <!-- Hero Header with Marquee -->
@@ -113,7 +119,7 @@ const releasesList = releasesWithArtists
           return (
           <div class:list={['release-card card-hover group relative', index >= 6 && 'card-enter']} style={index >= 6 ? `animation-delay: ${(index - 6) * 40}ms;` : undefined}>
             <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
-              <CoverImage release={release} alt="" sizes="(min-width: 1280px) 17vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" priority={index < 6} />
+              <CoverImage release={release} alt="" sizes={homeCoverSizes} priority={index < 6} />
               {release.tracks.length > 0 && (
                 <div class="play-overlay">
                   <button
@@ -168,7 +174,7 @@ const releasesList = releasesWithArtists
           channelId={youtubeChannelId}
           title={t.youtube.latestFromChannel}
           limit={5}
-          client:load
+          client:visible
         />
       )}
 

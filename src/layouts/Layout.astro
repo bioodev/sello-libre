@@ -23,6 +23,8 @@ interface Props {
   /** Versión Markdown de la página (enlace rel="alternate"). */
   markdownHref?: string;
   schema?: Record<string, any>;
+  /** Imagen candidata a LCP: se precarga con fetchpriority=high. */
+  preloadImage?: { src: string; srcset?: string; sizes?: string };
 }
 
 // Get site settings from database
@@ -267,6 +269,18 @@ const schemaData = schema || defaultSchema;
     <!-- Fuentes autoalojadas (public/fonts): precarga de las del primer pintado -->
     <link rel="preload" href="/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {
+      Astro.props.preloadImage && (
+        <link
+          rel="preload"
+          as="image"
+          href={Astro.props.preloadImage.src}
+          imagesrcset={Astro.props.preloadImage.srcset}
+          imagesizes={Astro.props.preloadImage.srcset ? Astro.props.preloadImage.sizes : undefined}
+          fetchpriority="high"
+        />
+      )
+    }
     <link rel="dns-prefetch" href="https://archive.org" />
 
     <!-- SEO -->
@@ -381,7 +395,7 @@ const schemaData = schema || defaultSchema;
       <slot />
     </main>
     <Footer {siteName} {siteUrl} {logoUrl} {slogan} {description} />
-    <AudioPlayer client:load transition:persist locale={locale} labels={t.player} />
+    <AudioPlayer client:idle transition:persist locale={locale} labels={t.player} />
 
     <script is:inline>
       // Expose globals for audio player

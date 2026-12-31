@@ -117,7 +117,7 @@ const adminUrl = locale === 'en' ? '/en/admin' : '/admin'
         </a>
 
         <!-- Auth section - React component with transition:persist -->
-        <NavbarAuth {loginUrl} {adminUrl} loginLabel={t.nav.login} logoutLabel={t.nav.logout} client:load transition:persist />
+        <NavbarAuth {loginUrl} {adminUrl} loginLabel={t.nav.login} logoutLabel={t.nav.logout} client:idle transition:persist />
       </div>
     </div>
   </div>
