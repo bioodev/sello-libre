@@ -27,6 +27,25 @@ const VOLUME_KEY = 'netlabel_player_volume'
 const HIDDEN_KEY = 'netlabel_player_hidden'
 
 const DEFAULT_POSITION: PositionState = { x: 16, y: 400 }
+const EDGE_MARGIN = 8
+
+/**
+ * Ajusta la posición al área visible real: documentElement.clientWidth/Height excluyen la barra
+ * de scroll (equivalen al 100 % del viewport) y el tamaño sale del propio player, que cambia al
+ * abrir la lista. Así puede tocar cualquier borde sin quedar debajo del scroll ni flotando.
+ */
+function clampPosition(pos: PositionState, el: HTMLElement | null): PositionState {
+  const vw = document.documentElement.clientWidth
+  const vh = document.documentElement.clientHeight
+  const w = el?.offsetWidth ?? 320
+  const h = el?.offsetHeight ?? 170
+  const maxX = Math.max(EDGE_MARGIN, vw - w - EDGE_MARGIN)
+  const maxY = Math.max(EDGE_MARGIN, vh - h - EDGE_MARGIN)
+  return {
+    x: Math.round(Math.min(maxX, Math.max(EDGE_MARGIN, pos.x))),
+    y: Math.round(Math.min(maxY, Math.max(EDGE_MARGIN, pos.y))),
+  }
+}
 
 export default function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -67,19 +86,14 @@ export default function AudioPlayer() {
     if (storedPosition) {
       try {
         const pos = JSON.parse(storedPosition)
-        // Ensure position is within viewport
-        const maxX = window.innerWidth - 400
-        const maxY = window.innerHeight - 200
-        setPosition({
-          x: Math.max(0, Math.min(maxX, pos.x)),
-          y: Math.max(0, Math.min(maxY, pos.y))
-        })
+        if (typeof pos?.x === 'number' && typeof pos?.y === 'number') setPosition(pos)
+        else setPosition({ x: EDGE_MARGIN, y: Number.MAX_SAFE_INTEGER })
       } catch {
-        // Use default position
-        setPosition({ x: 16, y: window.innerHeight - 200 })
+        // Posición por defecto: esquina inferior izquierda (se ajusta al montar)
+        setPosition({ x: EDGE_MARGIN, y: Number.MAX_SAFE_INTEGER })
       }
     } else {
-      setPosition({ x: 16, y: window.innerHeight - 200 })
+      setPosition({ x: EDGE_MARGIN, y: Number.MAX_SAFE_INTEGER })
     }
 
     const storedVolume = localStorage.getItem(VOLUME_KEY)
@@ -284,50 +298,46 @@ export default function AudioPlayer() {
     }
   }, [next])
 
-  // Drag handlers
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    // Only drag from header
-    if ((e.target as HTMLElement).closest('.drag-handle')) {
-      setIsDragging(true)
-      setDragStart({
-        x: e.clientX - position.x,
-        y: e.clientY - position.y
-      })
-    }
+  // Arrastre con pointer events (mouse, táctil y lápiz). Se mide el player real en cada
+  // movimiento y se usa el área visible sin la barra de scroll.
+  const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    if (e.button !== 0) return
+    const target = e.target as HTMLElement
+    if (!target.closest('.drag-handle') || target.closest('button')) return
+    e.preventDefault()
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    setIsDragging(true)
+    setDragStart({ x: e.clientX - position.x, y: e.clientY - position.y })
   }, [position])
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
+  const handlePointerMove = useCallback((e: React.PointerEvent) => {
     if (!isDragging) return
-
-    const newX = e.clientX - dragStart.x
-    const newY = e.clientY - dragStart.y
-
-    // Constrain to viewport
-    const maxX = window.innerWidth - 320
-    const maxY = window.innerHeight - 200
-
-    setPosition({
-      x: Math.max(0, Math.min(maxX, newX)),
-      y: Math.max(0, Math.min(maxY, newY))
-    })
+    setPosition(clampPosition({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y }, playerRef.current))
   }, [isDragging, dragStart])
 
-  const handleMouseUp = useCallback(() => {
+  const handlePointerUp = useCallback((e: React.PointerEvent) => {
+    if (!isDragging) return
     setIsDragging(false)
-  }, [])
+    try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId) } catch {}
+  }, [isDragging])
 
-  // Attach mouse move/up listeners to window when dragging
+  // Reajusta al cambiar el tamaño de la ventana o del player (abrir/cerrar la lista)
   useEffect(() => {
-    if (isDragging) {
-      window.addEventListener('mousemove', handleMouseMove)
-      window.addEventListener('mouseup', handleMouseUp)
-
-      return () => {
-        window.removeEventListener('mousemove', handleMouseMove)
-        window.removeEventListener('mouseup', handleMouseUp)
-      }
+    const el = playerRef.current
+    if (!el) return
+    const fit = () => setPosition((p) => {
+      const next = clampPosition(p, el)
+      return next.x === p.x && next.y === p.y ? p : next
+    })
+    fit()
+    window.addEventListener('resize', fit)
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => {
+      window.removeEventListener('resize', fit)
+      ro.disconnect()
     }
-  }, [isDragging, handleMouseMove, handleMouseUp])
+  }, [isHidden, playlist.tracks.length, isPlaylistOpen])
 
   // Don't render if no tracks
   if (playlist.tracks.length === 0) {
@@ -361,20 +371,26 @@ export default function AudioPlayer() {
 
       <div
         ref={playerRef}
-        onMouseDown={handleMouseDown}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         style={{
           position: 'fixed',
           left: `${position.x}px`,
           top: `${position.y}px`,
+          // Ancho fijo de 20rem salvo en pantallas angostas (100 % menos los márgenes)
+          width: `min(20rem, calc(100% - ${EDGE_MARGIN * 2}px))`,
           zIndex: isDragging ? 100 : 50,
         }}
         className={cn(
-          'bg-black text-white shadow-2xl transition-shadow w-80',
-          isDragging && 'shadow-2xl scale-105 cursor-grabbing'
+          // Borde blanco externo para separar el player del fondo (claro u oscuro)
+          'bg-black text-white border-2 border-white outline outline-1 outline-black/40 shadow-2xl transition-shadow',
+          isDragging && 'cursor-grabbing shadow-[0_20px_50px_rgba(0,0,0,0.45)]'
         )}
       >
         {/* Drag Handle - Header */}
-        <div className="drag-handle flex justify-between items-center px-3 py-2 border-b border-gray-800 text-xs uppercase cursor-grab active:cursor-grabbing hover:bg-gray-900 transition-colors select-none">
+        <div className="drag-handle touch-none flex justify-between items-center px-3 py-2 border-b border-gray-800 text-xs uppercase cursor-grab active:cursor-grabbing hover:bg-gray-900 transition-colors select-none">
           <div className="flex items-center gap-2">
             <GripVertical size={14} className="text-gray-500" />
             <span className="text-gray-400">Player</span>
