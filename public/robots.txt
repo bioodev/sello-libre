@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /en/admin/
-Disallow: /artist/
-Disallow: /login
-Disallow: /register-artist
-Disallow: /api/
