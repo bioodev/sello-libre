@@ -8,7 +8,15 @@ import { useEffect } from 'react'
  * Uses explicit conditional rendering instead of CSS hiding
  * for better performance (only one icon in DOM)
  */
-export default function DarkModeToggle() {
+interface DarkModeToggleProps {
+  labelToLight?: string
+  labelToDark?: string
+}
+
+export default function DarkModeToggle({
+  labelToLight = 'Switch to light mode',
+  labelToDark = 'Switch to dark mode',
+}: DarkModeToggleProps) {
   // Initialize theme store on mount (client-side only)
   useEffect(() => {
     initializeThemeStore()
@@ -35,9 +43,9 @@ export default function DarkModeToggle() {
     <button
       onClick={toggleTheme}
       style={{ padding: '0.5rem' }}
-      className="min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="min-h-11 min-w-11 flex items-center justify-center hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
+      aria-label={dark ? labelToLight : labelToDark}
+      title={dark ? labelToLight : labelToDark}
     >
       {dark ? (
         <Moon style={{ width: '20px', height: '20px', display: 'block' }} />

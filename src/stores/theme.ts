@@ -72,6 +72,11 @@ function applyTheme(dark: boolean) {
     html.classList.remove('dark')
     html.style.colorScheme = 'light'
   }
+
+  // theme-color acorde al tema elegido (no solo al del sistema)
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.setAttribute('content', dark ? '#0a0a0a' : '#f5f5f0'))
 }
 
 /**

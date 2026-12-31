@@ -54,8 +54,18 @@ export function initializeAuthStore() {
   if (isInitialized || typeof document === 'undefined') return
   isInitialized = true
 
-  refreshAuthState()
-  document.addEventListener('astro:page-load', () => void refreshAuthState())
+  // La primera consulta no es crítica para el render: se difiere a un momento ocioso. Antes de
+  // eso, astro:page-load (que también se dispara en la carga inicial) no consulta de nuevo.
+  let started = false
+  const first = () => {
+    started = true
+    void refreshAuthState()
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(first, { timeout: 2500 })
+  else setTimeout(first, 300)
+  document.addEventListener('astro:page-load', () => {
+    if (started) void refreshAuthState()
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void refreshAuthState()
   })

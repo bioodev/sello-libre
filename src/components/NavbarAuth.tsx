@@ -6,12 +6,14 @@ import { useEffect } from 'react'
 interface NavbarAuthProps {
   loginUrl: string
   adminUrl: string
+  loginLabel?: string
+  logoutLabel?: string
 }
 
 /**
  * Persistent auth section for navbar using Nano Stores
  */
-export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
+export default function NavbarAuth({ loginUrl, adminUrl, loginLabel = 'Login', logoutLabel = 'Logout' }: NavbarAuthProps) {
   // Initialize auth store on mount (client-side only)
   useEffect(() => {
     initializeAuthStore()
@@ -26,10 +28,10 @@ export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
       <a
         href={loginUrl}
         data-astro-prefetch="false"
-        className="text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
+        className="inline-flex items-center min-h-11 px-2 text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
         style={{ color: 'var(--text-primary)' }}
       >
-        Login
+        {loginLabel}
       </a>
     )
   }
@@ -41,7 +43,7 @@ export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
         href={adminUrl}
         data-astro-prefetch="false"
         style={{ padding: '0.5rem' }}
-        className="min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
+        className="min-h-11 min-w-11 flex items-center justify-center hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
         aria-label="Admin"
       >
         <User style={{ width: '20px', height: '20px', display: 'block' }} />
@@ -51,8 +53,8 @@ export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
         <button
           type="submit"
           style={{ padding: '0.5rem' }}
-          className="min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
-          aria-label="Logout"
+          className="min-h-11 min-w-11 flex items-center justify-center hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
+          aria-label={logoutLabel}
         >
           <LogOut style={{ width: '20px', height: '20px', display: 'block' }} />
         </button>

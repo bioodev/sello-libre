@@ -49,14 +49,17 @@ const demoMode = flag(envOf(Astro.locals).DEMO_MODE);
 
 const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 
+// Los textos de ajustes (BD) están en un solo idioma: se usan solo en español; en /en/ gana la traducción
+const dbText = (value?: string | null) => (locale === "es" ? value || undefined : undefined);
+
 const defaultDescription =
-  siteConfig?.description ||
+  dbText(siteConfig?.description) ||
   t.layoutDefaultDescription ||
   "Independent music label featuring cutting-edge electronic music.";
-const metaTitle = siteConfig?.metaTitle;
-const metaDescription = siteConfig?.metaDescription;
+const metaTitle = dbText(siteConfig?.metaTitle);
+const metaDescription = dbText(siteConfig?.metaDescription);
 const metaKeywords =
-  siteConfig?.metaKeywords ||
+  dbText(siteConfig?.metaKeywords) ||
   t.layoutMetaKeywords ||
   "free music, Creative Commons, electronic music, free download";
 
@@ -141,7 +144,8 @@ const schemaData = schema || defaultSchema;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href={faviconUrl || "/favicon.svg"} />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f5f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Dark Mode - Prevent FOUC on initial load -->
@@ -150,17 +154,16 @@ const schemaData = schema || defaultSchema;
       (function () {
         // `js` habilita el fade-in/skeleton de las portadas (sin JS se ven siempre)
         document.documentElement.classList.add("js");
-        if (
+        var dark =
           localStorage.theme === "dark" ||
           (!("theme" in localStorage) &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches)
-        ) {
-          document.documentElement.classList.add("dark");
-          document.documentElement.style.colorScheme = "dark";
-        } else {
-          document.documentElement.classList.remove("dark");
-          document.documentElement.style.colorScheme = "light";
-        }
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        // theme-color acorde al tema elegido (no solo al del sistema)
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+          m.setAttribute("content", dark ? "#0a0a0a" : "#f5f5f0");
+        });
       })();
     </script>
 
@@ -173,14 +176,17 @@ const schemaData = schema || defaultSchema;
           (!("theme" in localStorage) &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-        if (isDark) {
-          doc.documentElement.classList.add("dark");
-          doc.documentElement.style.colorScheme = "dark";
-        } else {
-          doc.documentElement.classList.remove("dark");
-          doc.documentElement.style.colorScheme = "light";
-        }
+        doc.documentElement.classList.toggle("dark", isDark);
+        doc.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        doc.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+          m.setAttribute("content", isDark ? "#0a0a0a" : "#f5f5f0");
+        });
       }
+
+      // Tras navegar con ClientRouter el foco vuelve al contenido (Astro anuncia el título)
+      document.addEventListener("astro:after-swap", () => {
+        document.getElementById("contenido")?.focus({ preventScroll: true });
+      });
 
       // Apply theme to the new document before swap
       document.addEventListener("astro:before-swap", (event) => {
@@ -258,9 +264,14 @@ const schemaData = schema || defaultSchema;
       scanCovers();
     </script>
 
-    <!-- DNS Prefetch for performance -->
+    <!-- Fuentes: preconnect + hoja con display=swap (antes un @import en el CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
     <link rel="dns-prefetch" href="https://archive.org" />
-    <link rel="preconnect" href={siteUrl} />
 
     <!-- SEO -->
     <link rel="canonical" href={canonicalURL} />
@@ -328,6 +339,7 @@ const schemaData = schema || defaultSchema;
     <ClientRouter />
   </head>
   <body>
+    <a href="#contenido" class="skip-link">{t.a11y.skipToContent}</a>
     <!-- SVG Filters for liquid glass effect -->
     <svg width="0" height="0" style="position: absolute;">
       <defs>
@@ -369,11 +381,11 @@ const schemaData = schema || defaultSchema;
       )
     }
     <Navbar {siteName} {logoUrl} {slogan} {hideSiteTitle} {hideSiteDescription} />
-    <main class="min-h-screen pb-32">
+    <main id="contenido" tabindex="-1" class="min-h-screen pb-32">
       <slot />
     </main>
     <Footer {siteName} {siteUrl} {logoUrl} {slogan} {description} />
-    <AudioPlayer client:load transition:persist />
+    <AudioPlayer client:load transition:persist locale={locale} labels={t.player} />
 
     <script is:inline>
       // Expose globals for audio player
@@ -389,10 +401,7 @@ const schemaData = schema || defaultSchema;
         window.addEventListener("load", () => {
           navigator.serviceWorker
             .register("/sw.js")
-            .then(() => console.log("Service Worker registered"))
-            .catch((err) =>
-              console.log("Service Worker registration failed:", err),
-            );
+            .catch(() => {});
         });
       }
     </script>
