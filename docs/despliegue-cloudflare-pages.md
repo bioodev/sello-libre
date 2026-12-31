@@ -724,3 +724,29 @@ Para proyectos más grandes, considera el plan Pro ($20/mes).
 Ambos métodos son válidos y puedes cambiar entre ellos en cualquier momento. El proyecto seguirá funcionando igual.
 
 ¿Preguntas? Revisa la sección de [Troubleshooting](#troubleshooting) o consulta los [logs](#logs-y-debugging).
+
+
+## Variables y secretos de Pages (demo pública)
+
+Configúralos en Pages, Settings, Variables and Secrets (entorno Production), antes de desplegar.
+Los secretos con `wrangler pages secret put <NOMBRE> --project-name <proyecto>`.
+
+| Variable | Tipo | Valor recomendado para la demo | Efecto |
+|---|---|---|---|
+| `ENVIRONMENT` | variable | `production` | Modo producción |
+| `DEMO_MODE` | variable | `true` | Aviso "Demo con datos ficticios" y `X-Robots-Tag: noindex` |
+| `ALLOW_ARTIST_REGISTRATION` | variable | no definir (o `false`) | Solo `"true"` habilita el registro de artistas; si no, 404 |
+| `ADMIN_INIT_TOKEN` | secreto | `openssl rand -hex 32`; bórralo tras crear el admin | Sin él, `/api/admin/init` responde 404 |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | secreto (opcional) | clave de 12+ caracteres | Alternativa al cuerpo JSON de init; bórralos después |
+| `R2_PUBLIC_URL` | variable | solo si usas `USE_DIRECT_R2_URLS` o las migraciones de URLs | Dominio público del bucket |
+| `USE_DIRECT_R2_URLS` | variable | `false` | Servir por `/api/files` |
+| `REMOTE_ASSET_HOSTS` | variable (opcional) | vacío | Hosts extra para proxy de imágenes y audio de respaldo |
+
+Notas de seguridad:
+
+- Las respuestas SSR (páginas y API) reciben CSP, `X-Frame-Options`, `Referrer-Policy`, `nosniff` y
+  HSTS desde `src/middleware.ts`. `public/_headers` solo cubre los archivos estáticos (Pages no
+  aplica `_headers` a las Functions).
+- El binding KV `SESSION` se usa para limitar intentos de login y registro; sin él, el límite no actúa.
+- Crea el primer admin con la demo recién desplegada, cambia la clave por una larga y única y borra
+  `ADMIN_INIT_TOKEN`.

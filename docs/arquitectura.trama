@@ -28,7 +28,7 @@ nodo oyente [usuarios] 🎧 Oyente
   detalle: navega y escucha
   icono: account
 nodo artista [usuarios] 🎤 Artista
-  detalle: se registra, ve lo suyo
+  detalle: ve lo suyo (registro apagado)
   icono: account
 nodo admin [usuarios] 🛠️ Administración
   detalle: rol admin
@@ -78,5 +78,5 @@ leyenda: 3 | administrar el sello
 cifra: 9 | migraciones D1 | database
 cifra: 2 | idiomas | text-box-outline
 limite: Sin pruebas automatizadas | alert-circle-outline
-limite: Demo con datos ficticios | lock-open-outline
+limite: Demo, registro de artistas apagado | lock-open-outline
 limite: R2 remoto en desarrollo | package-variant-closed

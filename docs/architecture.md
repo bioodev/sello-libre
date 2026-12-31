@@ -24,6 +24,11 @@ Navegador ── Cloudflare Pages (Astro SSR + middleware)
 - Copia los bindings de `locals.runtime.env` a `locals.db` y `locals.bucket`.
 - Lee la cookie `netlabel_session`, busca la sesión en D1 y deja el usuario en `locals.user`. Borra
   las sesiones vencidas.
+- Rechaza con 403 las escrituras (no GET/HEAD/OPTIONS) bajo `/api/` que no sean del mismo origen
+  (`Sec-Fetch-Site` o `Origin`): defensa CSRF además de `SameSite=Lax`.
+- Añade a toda respuesta SSR CSP, `X-Frame-Options`, `Referrer-Policy`, `nosniff`,
+  `Permissions-Policy` y HSTS (https); con `DEMO_MODE`, `X-Robots-Tag: noindex`. `public/_headers`
+  cubre solo los estáticos.
 - Exige rol `admin` en `/admin/**` (redirige) y `/api/admin/**` (401/403). Compara la ruta real y el
   patrón de ruta para que rutas codificadas no salten el control. `/api/admin/init` queda fuera del
   control de sesión porque se usa antes de que exista ningún usuario; se protege con su propio secreto.
@@ -31,8 +36,10 @@ Navegador ── Cloudflare Pages (Astro SSR + middleware)
 ### Autenticación (`src/pages/api/auth/`)
 
 Propia, sin librería: contraseñas con `scrypt` (sal aleatoria, `sal:hash`) y sesiones en la tabla
-`sessions` con vencimiento (7 días). La cookie `netlabel_session` no es `httpOnly`: el store de
-sesión del cliente la lee desde JavaScript. Better Auth se probó y se retiró por incompatibilidad
+`sessions` con vencimiento (7 días). La cookie `netlabel_session` es `httpOnly`, `SameSite=Lax` y
+`Secure` en https; el store de sesión del cliente (`stores/auth.ts`) consulta `GET /api/auth/me`.
+El login limita intentos con KV (`SESSION`) y el registro de artistas está apagado salvo
+`ALLOW_ARTIST_REGISTRATION="true"`. Better Auth se probó y se retiró por incompatibilidad
 con Workers.
 
 ### Primer administrador (`/api/admin/init`)
@@ -56,9 +63,10 @@ con Workers.
 
 | Ruta | Función |
 |---|---|
-| `/api/stream/[id]` | Audio desde R2 con `Range`; si falla, desde `fallbackUrl` |
-| `/api/files/[...path]` | Archivos de R2 con caché, ETag y control de hotlinking en producción |
-| `/api/image/[...path]` | Proxy de imágenes externas |
+| `/api/stream/[id]` | Audio de lanzamientos publicados desde R2; si falla, desde `fallbackUrl` (https, hosts permitidos) |
+| `/api/files/[...path]` | Archivos de R2 con caché y ETag; solo imagen raster y audio inline, el resto como descarga |
+| `/api/image/[...path]` | Proxy de imágenes de hosts permitidos (https, 10 MB, sin SVG) |
+| `/api/auth/me` | Estado de sesión para el cliente |
 | `/api/youtube/videos` | Últimos videos de un canal vía RSS |
 | `/api/admin/*` | CRUD, ajustes, subida, importación, migración a R2 y de URLs |
 | `/api/sitemap.xml`, `/api/robots.txt` | SEO |

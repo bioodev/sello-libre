@@ -22,7 +22,8 @@ pedido explícito.
 - `src/pages/` rutas (público, `en/`, `admin/`, `artist/`, `api/`); `src/components/` Astro y React.
 - `src/db/schema.ts` esquema Drizzle; `migrations/` SQL de D1 (numeradas, nunca editar una ya
   aplicada en producción salvo datos iniciales).
-- `src/middleware.ts` sesión y control de acceso a `/admin` y `/api/admin`.
+- `src/middleware.ts` sesión, control de acceso a `/admin` y `/api/admin`, CSRF y cabeceras de seguridad.
+- `src/lib/security.ts`, `sanitize.ts`, `session.ts`, `rate-limit.ts`: utilidades de seguridad (hosts permitidos, saneado de HTML, cookie, límite de intentos).
 - `src/i18n/locales/{es,en}.json` textos; español por defecto.
 
 ## Reglas
@@ -34,6 +35,7 @@ pedido explícito.
 - Los archivos se sirven por `/api/files/...` y el audio por `/api/stream/[id]`, no por URLs `r2.dev`.
 - No cambies los nombres de recursos de `wrangler.toml` (worker, D1, bucket, KV): romperían el
   despliegue existente.
+- Contenido de usuario mostrado con `set:html` pasa siempre por `sanitizeHtml`; las URLs de ajustes por `safeHttpUrl`. Las respuestas de error no incluyen `String(error)`.
 - `.env`, `.dev.vars`, `.claude/` y bases locales no se versionan. Variables en `.env.example`.
 - Documentación: raíz solo `README.md`, `AGENTS.md`, `LICENSE`; el resto en `docs/` en kebab-case.
   Planes en `docs/plans/AAAA-MM-DD-plan-tema.md`, análisis en `docs/analisis/`.

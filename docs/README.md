@@ -27,6 +27,7 @@
 - [plans/2026-01-24-plan-implementacion.md](plans/2026-01-24-plan-implementacion.md): plan inicial.
 - [plans/2026-01-26-plan-integracion-youtube.md](plans/2026-01-26-plan-integracion-youtube.md):
   diseño de la integración con YouTube.
+- [analisis/2026-12-31-auditoria-seguridad.md](analisis/2026-12-31-auditoria-seguridad.md): auditoría de seguridad para la demo pública.
 - [analisis/2026-01-24-analisis-critico.md](analisis/2026-01-24-analisis-critico.md): análisis del
   prototipo.
 - [analisis/2026-12-30-osv-scanner.md](analisis/2026-12-30-osv-scanner.md): vulnerabilidades de
