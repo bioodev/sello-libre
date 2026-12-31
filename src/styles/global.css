@@ -1094,3 +1094,35 @@ header {
     hyphens: auto;
   }
 }
+
+/* Portadas: skeleton con pulso suave mientras carga y fade-in de la imagen (CoverImage.astro).
+   Sin JS (sin clase `js` en <html>) la imagen se ve siempre. */
+@layer components {
+  .cover-frame {
+    position: relative;
+    overflow: hidden;
+    background-color: #e4e4dc;
+    animation: cover-pulse 1.6s ease-in-out infinite;
+  }
+  .dark .cover-frame {
+    background-color: #1f1f1f;
+  }
+  .cover-frame:has(.cover-img.is-loaded) {
+    animation: none;
+  }
+  .js .cover-img {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .js .cover-img.is-loaded {
+    opacity: 1;
+  }
+  @keyframes cover-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(0.93); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-frame { animation: none; }
+    .js .cover-img { transition: none; }
+  }
+}

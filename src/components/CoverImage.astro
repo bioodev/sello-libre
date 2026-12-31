@@ -1,0 +1,76 @@
+---
+/**
+ * Portada con miniaturas propias (WebP 400/800 en R2), skeleton mientras carga y fade-in.
+ * Orden de respaldo: miniatura 400 > 800 > miniatura de archive.org (180 px) > original > placeholder.
+ * El estado `is-loaded` / fallback lo gestiona el script global de Layout.astro (data-cover).
+ */
+interface ReleaseLike {
+  title?: string | null
+  coverUrl?: string | null
+  coverThumbUrl?: string | null
+  coverMediumUrl?: string | null
+}
+interface Props {
+  release?: ReleaseLike
+  coverUrl?: string | null
+  coverThumbUrl?: string | null
+  coverMediumUrl?: string | null
+  alt?: string
+  sizes?: string
+  priority?: boolean
+  /** 'thumb' (rejillas) o 'medium' (página del lanzamiento: prefiere la de 800 px). */
+  variant?: 'thumb' | 'medium'
+  placeholder?: string
+  /** Clases del contenedor (por defecto llena su padre). */
+  class?: string
+}
+
+const {
+  release,
+  alt = release?.title ?? '',
+  sizes = '(min-width: 1280px) 20vw, (min-width: 768px) 33vw, 50vw',
+  priority = false,
+  variant = 'thumb',
+  placeholder = '/placeholder-cover.svg',
+  class: frameClass = 'w-full h-full',
+} = Astro.props
+
+const coverUrl = Astro.props.coverUrl ?? release?.coverUrl ?? null
+const thumb = Astro.props.coverThumbUrl ?? release?.coverThumbUrl ?? null
+const medium = Astro.props.coverMediumUrl ?? release?.coverMediumUrl ?? null
+
+// Miniatura de archive.org (https://archive.org/download/<id>/...) -> https://archive.org/services/img/<id>
+function archiveThumb(url: string | null): string | null {
+  if (!url) return null
+  try {
+    const u = new URL(url)
+    if (u.hostname !== 'archive.org' && !u.hostname.endsWith('.archive.org')) return null
+    const m = u.pathname.match(/^\/download\/([^/]+)\//)
+    return m ? `https://archive.org/services/img/${m[1]}` : null
+  } catch {
+    return null
+  }
+}
+
+const own = variant === 'medium' ? (medium ?? thumb) : (thumb ?? medium)
+const src = own ?? archiveThumb(coverUrl) ?? coverUrl ?? placeholder
+const srcset = thumb && medium ? `${thumb} 400w, ${medium} 800w` : undefined
+const dim = own === thumb && own ? 400 : own ? 800 : 400
+---
+
+<div class:list={['cover-frame', frameClass]}>
+  <img
+    src={src}
+    srcset={srcset}
+    sizes={srcset ? sizes : undefined}
+    alt={alt}
+    width={dim}
+    height={dim}
+    class="cover-img w-full h-full object-cover"
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding="async"
+    data-cover
+    data-placeholder={placeholder}
+  />
+</div>
