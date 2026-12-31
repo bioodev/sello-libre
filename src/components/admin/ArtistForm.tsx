@@ -146,7 +146,7 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
             onBlur={(e) => validateYoutubeUrl(e.target.value)}
           />
           {validatingYoutube && (
-            <p role="status" className="text-sm text-gray-600">{labels.validating || 'Validating...'}</p>
+            <p role="status" className="text-sm text-gray-600">{labels.validating || 'Validating…'}</p>
           )}
           {youtubeValid === true && (
             <p role="status" className="text-sm text-green-700">✓ {labels.validChannel || 'Valid channel'}</p>
@@ -161,10 +161,10 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
           label={labels.bioMarkdown}
           placeholder={labels.bioPlaceholder}
           labels={{
-            write: labels.markdown?.write || 'Write in Markdown...',
+            write: labels.markdown?.write || 'Write in Markdown…',
             preview: labels.markdown?.preview || 'Preview',
-            loading: labels.markdown?.loading || 'Loading editor...',
-            empty: labels.markdown?.empty || 'Start typing...',
+            loading: labels.markdown?.loading || 'Loading editor…',
+            empty: labels.markdown?.empty || 'Start typing…',
             error: labels.markdown?.error || 'Preview error',
             reference: labels.markdown?.reference || 'Markdown Quick Reference'
           }}

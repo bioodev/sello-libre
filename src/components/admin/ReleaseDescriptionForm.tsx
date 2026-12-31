@@ -29,12 +29,12 @@ export default function ReleaseDescriptionForm({ initialData, labels }: ReleaseD
       <MDXEditorField
         name="descriptionMarkdown"
         label={labels?.description || 'Description (Markdown)'}
-        placeholder={labels?.placeholder || 'Describe this release...'}
+        placeholder={labels?.placeholder || 'Describe this release…'}
         labels={{
-          write: 'Write in Markdown...',
+          write: 'Write in Markdown…',
           preview: 'Preview',
-          loading: 'Loading editor...',
-          empty: 'Start typing...',
+          loading: 'Loading editor…',
+          empty: 'Start typing…',
           error: 'Preview error',
           reference: 'Markdown Quick Reference'
         }}

@@ -31,7 +31,7 @@ export function FileUpload({
   accept,
   className,
   labels = {
-    uploading: 'Uploading...',
+    uploading: 'Uploading…',
     clickToUpload: 'Click to upload',
     change: 'Change',
     remove: 'Remove',

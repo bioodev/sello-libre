@@ -23,10 +23,10 @@ export function MarkdownEditor({
   placeholder,
   className,
   labels = {
-    write: 'Write in Markdown...',
+    write: 'Write in Markdown…',
     preview: 'Preview',
-    loading: 'Loading preview...',
-    empty: 'Preview will appear here...',
+    loading: 'Loading preview…',
+    empty: 'Preview will appear here…',
     error: 'Preview error',
     reference: 'Markdown Quick Reference'
   }

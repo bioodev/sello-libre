@@ -119,10 +119,10 @@ export function MDXEditorField({
   placeholder,
   className,
   labels = {
-    write: 'Write in Markdown...',
+    write: 'Write in Markdown…',
     preview: 'Preview',
-    loading: 'Loading editor...',
-    empty: 'Start typing...',
+    loading: 'Loading editor…',
+    empty: 'Start typing…',
     error: 'Error',
     reference: 'Markdown Quick Reference'
   },

@@ -39,7 +39,7 @@ const artistsData = await db
             required
             class="w-full border border-black p-2 bg-white text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
           >
-            <option value="">Select your artist...</option>
+            <option value="">Selecciona tu artista…</option>
             {artistsData.map((artist) => (
               <option value={artist.id}>{artist.name}</option>
             ))}

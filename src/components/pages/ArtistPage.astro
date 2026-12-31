@@ -118,7 +118,7 @@ const epsSingles = releasesWithTracks.filter(
 
 <Layout
     title={artist.name}
-    description={plainBio ? (plainBio.length > 200 ? `${plainBio.slice(0, 197)}...` : plainBio) : undefined}
+    description={plainBio ? (plainBio.length > 200 ? `${plainBio.slice(0, 197)}…` : plainBio) : undefined}
     ogType="profile"
     ogImage={artistImage ?? undefined}
     ogImageAlt={artist.name}
@@ -131,7 +131,7 @@ const epsSingles = releasesWithTracks.filter(
                 href={getLocalizedPath("/artists", Astro)}
                 class="inline-flex items-center gap-2 text-sm font-bold uppercase hover:text-(--accent) mb-6 md:mb-8 link-accent transition-colors"
             >
-                ← {t.commonBack || "Back"}
+                ← {t.commonBack}
             </a>
 
             <!-- Mobile: Stack vertically, Desktop: 2-column layout -->
@@ -194,13 +194,9 @@ const epsSingles = releasesWithTracks.filter(
                         <div
                             class="flex flex-wrap items-center gap-2 md:gap-4 text-xs sm:text-sm font-mono opacity-60"
                         >
-                            <span>/// ARTIST</span>
+                            <span>{t.artistPage.label}</span>
                             <span
-                                >/// SINCE {
-                                    new Date(
-                                        artist.createdAt * 1000,
-                                    ).getFullYear()
-                                }</span
+                                >{t.artistPage.since.replace("{year}", String(new Date(artist.createdAt * 1000).getFullYear()))}</span
                             >
                         </div>
                     </div>
@@ -212,14 +208,14 @@ const epsSingles = releasesWithTracks.filter(
                         <div class="text-center md:text-left">
                             <span class="stat-card-number text-2xl md:text-auto">{albums.length}</span
                             >
-                            <p class="text-xs md:text-sm uppercase opacity-60">Albums</p>
+                            <p class="text-xs md:text-sm uppercase opacity-60">{t.artistPage.albums}</p>
                         </div>
                         <div class="text-center md:text-left">
                             <span class="stat-card-number text-2xl md:text-auto"
                                 >{epsSingles.length}</span
                             >
                             <p class="text-xs md:text-sm uppercase opacity-60">
-                                EPs & Singles
+                                {t.artistPage.epsSingles}
                             </p>
                         </div>
                         <div class="text-center md:text-left">
@@ -227,7 +223,7 @@ const epsSingles = releasesWithTracks.filter(
                                 >{albums.length + epsSingles.length}</span
                             >
                             <p class="text-xs md:text-sm uppercase opacity-60">
-                                Total Releases
+                                {t.artistPage.totalReleases}
                             </p>
                         </div>
                     </div>
@@ -237,7 +233,7 @@ const epsSingles = releasesWithTracks.filter(
                             <div class="mb-8 md:mb-12">
                                 <div class="section-header">
                                     <h2 class="font-display text-2xl md:text-3xl tracking-tight">
-                                        Albums
+                                        {t.artistPage.albumsHeading}
                                     </h2>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
@@ -285,7 +281,7 @@ const epsSingles = releasesWithTracks.filter(
                             <div>
                                 <div class="section-header">
                                     <h2 class="font-display text-2xl md:text-3xl tracking-tight">
-                                        Singles & EPs
+                                        {t.artistPage.singlesEps}
                                     </h2>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
@@ -311,7 +307,7 @@ const epsSingles = releasesWithTracks.filter(
                                                 )}
                                                     <div class="absolute top-2 left-2">
                                                         <span class="badge text-xs">
-                                                            {release.type === "ep" ? "EP" : "SGL"}
+                                                            {release.type === "ep" ? "EP" : t.artistPage.sgl}
                                                         </span>
                                                     </div>
                                             </div>
@@ -337,7 +333,7 @@ const epsSingles = releasesWithTracks.filter(
                         albums.length === 0 && epsSingles.length === 0 && (
                             <div class="py-12 text-center border-2 border-dashed border-current opacity-50">
                                 <p class="font-mono text-sm uppercase">
-                                    No releases yet.
+                                    {t.artistPage.noReleases}
                                 </p>
                             </div>
                         )

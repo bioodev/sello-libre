@@ -270,7 +270,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
           <MDXEditorField
             name="description"
             label={labels.description}
-            placeholder="Describe your label..."
+            placeholder="Describe your label…"
             labels={labels.markdown}
           />
         </section>
@@ -283,7 +283,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
           <MDXEditorField
             name="story"
             label={labels.story}
-            placeholder="Tell the story of your label..."
+            placeholder="Tell the story of your label…"
             labels={labels.markdown}
           />
         </section>
@@ -302,7 +302,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
             <FormTextarea
               name="metaDescription"
               label={labels.metaDescription}
-              placeholder="Brief description for search engines..."
+              placeholder="Brief description for search engines…"
               rows={3}
             />
             <FormInput
@@ -352,7 +352,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
                 onBlur={(e) => validateYoutubeUrl(e.target.value)}
               />
               {validatingYoutube && (
-                <p className="text-sm text-gray-600">{labels.validating || 'Validating...'}</p>
+                <p className="text-sm text-gray-600">{labels.validating || 'Validating…'}</p>
               )}
               {youtubeValid === true && (
                 <p className="text-sm text-green-600">✓ {labels.validChannel || 'Valid channel'}</p>
@@ -365,13 +365,13 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               name="spotifyUrl"
               label="Spotify"
               type="url"
-              placeholder="https://open.spotify.com/artist/..."
+              placeholder="https://open.spotify.com/artist/…"
             />
             <FormInput
               name="discordUrl"
               label="Discord"
               type="url"
-              placeholder="https://discord.gg/..."
+              placeholder="https://discord.gg/…"
             />
             <FormInput
               name="telegramUrl"
@@ -397,13 +397,13 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
             <FormTextarea
               name="footerText"
               label={labels.footerText}
-              placeholder="Additional text for footer..."
+              placeholder="Additional text for footer…"
               rows={2}
             />
             <FormTextarea
               name="marqueeText"
               label={labels.marqueeText}
-              placeholder="/// Independent Music /// Free Downloads /// ..."
+              placeholder="/// Independent Music /// Free Downloads /// …"
               rows={2}
             />
             <FormTextarea
@@ -416,7 +416,7 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
               name="catalogAttributionUrl"
               label={labels.catalogAttributionUrl || 'Catalog source URL'}
               type="url"
-              placeholder="https://archive.org/..."
+              placeholder="https://archive.org/…"
             />
             {labels.catalogAttributionUrlHelp && (
               <p className="text-sm opacity-60">{labels.catalogAttributionUrlHelp}</p>
