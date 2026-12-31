@@ -76,8 +76,12 @@ con Workers.
 - `src/components/player/AudioPlayer.tsx`: reproductor con `transition:persist`, arrastrable, lista
   en `localStorage`. Las páginas le agregan pistas con `window.netlabel.addToPlaylist`.
 - Nano Stores para estado compartido: sesión (`stores/auth.ts`) y tema (`stores/theme.ts`).
-- `public/sw.js`: service worker con caché; tras cambios puede servir contenido viejo
-  (`./clear-sw-cache.sh` o recarga forzada).
+- `public/sw.js`: service worker. El HTML (navegaciones normales y las del ClientRouter, que piden
+  la página con `fetch()`) va siempre a la red primero y la caché solo sirve sin conexión; los
+  estáticos con hash usan caché primero; las rutas privadas y `/api/` no se cachean. El nombre de la
+  caché lleva el commit y la hora del build (integración `swBuildId` en `astro.config.mjs`), así
+  cada despliegue actualiza el SW y borra las cachés anteriores. `./clear-sw-cache.sh` sigue
+  disponible para desarrollo.
 
 ## Datos
 

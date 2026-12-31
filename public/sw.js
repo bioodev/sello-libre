@@ -1,5 +1,6 @@
-// Cambiar el nombre al modificar la estrategia de caché: al activarse, el SW borra las cachés con otro nombre.
-const CACHE_NAME = 'sello-libre-v4'
+// El marcador de abajo se reemplaza en cada build (commit + hora; ver swBuildId en astro.config.mjs). Al
+// activarse, el SW borra las cachés con otro nombre, así cada despliegue limpia las anteriores.
+const CACHE_NAME = 'sello-libre-__BUILD_ID__'
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
