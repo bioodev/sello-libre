@@ -101,7 +101,33 @@
     "settingsDesc": "Configure site identity, SEO, and social links",
     "dbConnected": "Connected",
     "r2Active": "R2 Active",
-    "apiOperational": "Operational"
+    "apiOperational": "Operational",
+    "navLabel": "Admin navigation",
+    "viewSite": "View site",
+    "nav": "Dashboard",
+    "siteSettings": "Site settings",
+    "importNav": "Import",
+    "migrateNav": "Migrate to R2",
+    "groupContent": "Content",
+    "groupSystem": "System",
+    "importArchive": "Import (archive.org)",
+    "importArchiveDesc": "Import netlabel catalogues from archive.org (JSON)",
+    "migrateR2Title": "Migrate to R2",
+    "siteSettingsDesc": "Site identity, SEO and social links",
+    "statsLabel": "Catalogue summary",
+    "statPublished": "Published",
+    "statTracks": "Tracks",
+    "statusDatabase": "Database",
+    "statusStorage": "Storage",
+    "statusMode": "Mode",
+    "modeDemo": "Demo",
+    "modeProd": "Production",
+    "storageMissing": "Not bound",
+    "noneFiltered": "No releases with this status.",
+    "filterLabel": "Filter by status",
+    "actionsLabel": "Actions",
+    "backToList": "Back to list",
+    "required": "Required field"
   },
   "import": {
     "title": "Import Netlabel",
@@ -443,6 +469,8 @@
     "statusDraft": "Draft",
     "statusPublished": "Published",
     "statusHidden": "Hidden",
-    "dateLabel": "Date"
+    "dateLabel": "Date",
+    "clickToUpload": "Click to upload",
+    "imageHint": "Images (JPG, PNG, WebP)"
   }
 }

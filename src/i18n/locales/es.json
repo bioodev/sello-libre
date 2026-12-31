@@ -101,7 +101,33 @@
         "settingsDesc": "Configurar identidad del sitio, SEO y enlaces sociales",
         "dbConnected": "Conectado",
         "r2Active": "R2 Activo",
-        "apiOperational": "Operativo"
+        "apiOperational": "Operativo",
+        "navLabel": "Navegación del panel",
+        "viewSite": "Ver sitio",
+        "nav": "Panel",
+        "siteSettings": "Ajustes del sitio",
+        "importNav": "Importación",
+        "migrateNav": "Migración a R2",
+        "groupContent": "Contenido",
+        "groupSystem": "Sistema",
+        "importArchive": "Importación (archive.org)",
+        "importArchiveDesc": "Importar catálogos de netlabels desde archive.org (JSON)",
+        "migrateR2Title": "Migración a R2",
+        "siteSettingsDesc": "Identidad del sitio, SEO y enlaces sociales",
+        "statsLabel": "Resumen del catálogo",
+        "statPublished": "Publicados",
+        "statTracks": "Temas",
+        "statusDatabase": "Base de datos",
+        "statusStorage": "Almacenamiento",
+        "statusMode": "Modo",
+        "modeDemo": "Demo",
+        "modeProd": "Producción",
+        "storageMissing": "Sin enlazar",
+        "noneFiltered": "No hay lanzamientos con este estado.",
+        "filterLabel": "Filtrar por estado",
+        "actionsLabel": "Acciones",
+        "backToList": "Volver a la lista",
+        "required": "Campo obligatorio"
     },
     "import": {
         "title": "Importar Netlabel",
@@ -443,6 +469,8 @@
         "statusDraft": "Borrador",
         "statusPublished": "Publicado",
         "statusHidden": "Oculto",
-        "dateLabel": "Fecha"
+        "dateLabel": "Fecha",
+        "clickToUpload": "Clic para subir",
+        "imageHint": "Imágenes (JPG, PNG, WebP)"
     }
 }

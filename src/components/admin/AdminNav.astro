@@ -1,0 +1,50 @@
+---
+/**
+ * Navegación del panel admin: marca la sección activa con aria-current="page".
+ * En móvil se desplaza en horizontal (sin menú extra) para no ocultar secciones.
+ */
+import { getTranslations, getLocalizedPath } from "@/i18n/utils";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
+
+const t = getTranslations(Astro);
+const path = Astro.url.pathname.replace(/^\/en(?=\/|$)/, "").replace(/\/$/, "") || "/";
+
+const items = [
+    { href: "/admin", label: t.admin.nav, exact: true },
+    { href: "/admin/artists", label: t.admin.artists },
+    { href: "/admin/releases", label: t.admin.releases },
+    { href: "/admin/settings", label: t.admin.siteSettings },
+    { href: "/admin/import", label: t.admin.importNav },
+    { href: "/admin/migrate", label: t.admin.migrateNav },
+];
+const isActive = (item: { href: string; exact?: boolean }) =>
+    item.exact ? path === item.href : path === item.href || path.startsWith(item.href + "/");
+---
+
+<div class="adm-nav">
+    <div class="container flex items-stretch justify-between gap-4">
+        <nav aria-label={t.admin.navLabel} class="flex overflow-x-auto -mx-2 px-2 [scrollbar-width:thin]">
+            {
+                items.map((item) => (
+                    <a
+                        href={getLocalizedPath(item.href, Astro)}
+                        class="adm-nav-link"
+                        aria-current={isActive(item) ? "page" : undefined}
+                    >
+                        {item.label}
+                    </a>
+                ))
+            }
+        </nav>
+        <a
+            href={getLocalizedPath("/", Astro) || "/"}
+            target="_blank"
+            rel="noopener"
+            class="adm-nav-link hidden md:inline-flex gap-2"
+        >
+            {t.admin.viewSite}
+            <AdminIcon name="external" size={14} />
+            <span class="sr-only">{t.a11y.newTab}</span>
+        </a>
+    </div>
+</div>

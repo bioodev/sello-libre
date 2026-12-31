@@ -1,0 +1,46 @@
+---
+/**
+ * Marco común de las páginas del panel admin: Layout + navegación con sección activa +
+ * encabezado de página (eyebrow, h1, descripción, acciones) + contenedor con ancho acotado.
+ * Slots: por defecto (contenido) y `actions` (botones del encabezado).
+ */
+import Layout from "@/layouts/Layout.astro";
+import AdminNav from "@/components/admin/AdminNav.astro";
+import AdminUiHost from "@/components/admin/AdminUiHost.astro";
+
+interface Props {
+    /** Título del documento (<title>). */
+    title: string;
+    /** Texto del h1. */
+    heading: string;
+    /** Línea pequeña sobre el h1 (estilo "///" del sitio público). */
+    eyebrow?: string;
+    description?: string;
+    /** Ancho máximo del contenido. */
+    width?: "narrow" | "medium" | "wide";
+    /** Incluye las regiones en vivo y el diálogo de confirmación (window.AdminUI). */
+    ui?: boolean;
+}
+
+const { title, heading, eyebrow, description, width = "wide", ui = false } = Astro.props;
+const maxW = { narrow: "max-w-2xl", medium: "max-w-4xl", wide: "max-w-none" }[width];
+const hasActions = Astro.slots.has("actions");
+---
+
+<Layout title={title}>
+    {ui && <AdminUiHost />}
+    <AdminNav />
+    <section class="py-8 md:py-12">
+        <div class="container">
+            <header class="flex flex-wrap items-end justify-between gap-4 mb-8 pb-4 border-b-2 border-(--border-color)">
+                <div class="min-w-0">
+                    {eyebrow && <p class="font-mono text-xs uppercase tracking-wider text-(--text-secondary) mb-1">{eyebrow}</p>}
+                    <h1 class="adm-title">{heading}</h1>
+                    {description && <p class="mt-2 text-sm text-(--text-secondary) max-w-prose">{description}</p>}
+                </div>
+                {hasActions && <div class="flex flex-wrap gap-2"><slot name="actions" /></div>}
+            </header>
+            <div class={maxW}><slot /></div>
+        </div>
+    </section>
+</Layout>
