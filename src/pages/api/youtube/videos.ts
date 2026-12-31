@@ -15,9 +15,11 @@ interface VideoResponse {
 
 export const GET: APIRoute = async ({ url, request }) => {
   const channelId = url.searchParams.get('channelId')
-  const limit = parseInt(url.searchParams.get('limit') || '5', 10)
+  const parsedLimit = parseInt(url.searchParams.get('limit') || '5', 10)
+  const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 15) : 5
 
-  if (!channelId) {
+  // Un ID de canal válido es UC + 22 caracteres; evita inyectar parámetros en la URL del RSS
+  if (!channelId || !/^UC[\w-]{22}$/.test(channelId)) {
     return new Response(JSON.stringify({ videos: [] }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -45,7 +47,7 @@ export const GET: APIRoute = async ({ url, request }) => {
     }
 
     // Cache miss - fetch from YouTube RSS
-    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`
+    const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`
     const response = await fetch(rssUrl, {
       headers: {
         'User-Agent': 'SelloLibre-YouTube/1.0',

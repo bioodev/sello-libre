@@ -1,86 +1,99 @@
 import { createDB } from '@/db'
-import { tracks } from '@/db/schema'
-import { eq } from 'drizzle-orm'
+import { tracks, releases } from '@/db/schema'
+import { and, eq, isNull } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
+import { AUDIO_TYPES, allowedRemoteHosts, baseType, envOf, fetchAllowed, isSafeObjectKey } from '@/lib/security'
 
-// Stream audio with R2 primary, archive.org fallback
+// Stream audio with R2 primary, archive.org fallback.
+// La clave "directa" de R2 solo admite los prefijos que genera la app para audio.
+const AUDIO_KEY_PREFIXES = ['track/', 'tracks/']
+
+function audioHeaders(contentType: string | null | undefined, cache: string): Headers {
+  const type = baseType(contentType)
+  const headers = new Headers()
+  // Nunca se refleja un tipo no audio: evita servir HTML/SVG desde el mismo origen
+  headers.set('Content-Type', type in AUDIO_TYPES ? type : 'audio/mpeg')
+  headers.set('Cache-Control', cache)
+  headers.set('Accept-Ranges', 'bytes')
+  headers.set('X-Content-Type-Options', 'nosniff')
+  headers.set('Content-Security-Policy', "default-src 'none'; sandbox")
+  return headers
+}
+
 export const GET: APIRoute = async ({ params, locals, request }) => {
-  const { key } = params
+  const key = params.key ?? ''
 
-  // Key can be either:
-  // 1. R2 key (tracks/{releaseId}/{trackId}.mp3) - direct R2 access
-  // 2. Track ID (numeric) - lookup in DB for R2 or fallback URL
+  if (!key) return new Response('Not Found', { status: 404 })
 
-  // Try parsing as track ID first
-  const trackId = parseInt(key)
-
-  if (isNaN(trackId)) {
-    // Direct R2 key access (legacy support)
-    const object = await locals.bucket.get(key)
-
-    if (!object) {
+  if (!/^\d+$/.test(key)) {
+    // Acceso directo por clave de R2 (compatibilidad): solo audio bajo prefijos conocidos
+    if (!isSafeObjectKey(key) || !AUDIO_KEY_PREFIXES.some((p) => key.startsWith(p))) {
       return new Response('Not Found', { status: 404 })
     }
-
-    const headers = new Headers()
-    headers.set('Content-Type', object.httpMetadata?.contentType || 'audio/mpeg')
-    headers.set('Cache-Control', 'public, max-age=31536000, immutable')
-    headers.set('Accept-Ranges', 'bytes')
-
-    return new Response(object.body, { headers })
+    const object = await locals.bucket.get(key)
+    if (!object) return new Response('Not Found', { status: 404 })
+    return new Response(object.body, {
+      headers: audioHeaders(object.httpMetadata?.contentType, 'public, max-age=31536000, immutable'),
+    })
   }
 
-  // Track ID lookup - get R2 key or fallback URL
+  const trackId = parseInt(key, 10)
   const db = createDB(locals.db as any)
+
+  // Solo pistas de lanzamientos publicados y no borrados (los admin pueden oír borradores)
+  const isAdmin = locals.user?.role === 'admin'
   const [track] = await db
-    .select()
+    .select({
+      id: tracks.id,
+      fileKeyR2: tracks.fileKeyR2,
+      fallbackUrl: tracks.fallbackUrl,
+    })
     .from(tracks)
-    .where(eq(tracks.id, trackId))
+    .innerJoin(releases, eq(tracks.releaseId, releases.id))
+    .where(
+      isAdmin
+        ? eq(tracks.id, trackId)
+        : and(eq(tracks.id, trackId), eq(releases.status, 'published'), isNull(releases.deletedAt)),
+    )
     .limit(1)
 
   if (!track) {
     return new Response('Track not found', { status: 404 })
   }
 
-  // Try R2 first if we have a key
-  if (track.fileKeyR2) {
+  if (track.fileKeyR2 && isSafeObjectKey(track.fileKeyR2)) {
     try {
       const object = await locals.bucket.get(track.fileKeyR2)
-
       if (object) {
-        const headers = new Headers()
-        headers.set('Content-Type', object.httpMetadata?.contentType || 'audio/mpeg')
-        headers.set('Cache-Control', 'public, max-age=31536000, immutable')
-        headers.set('Accept-Ranges', 'bytes')
-
-        return new Response(object.body, { headers })
+        return new Response(object.body, {
+          headers: audioHeaders(object.httpMetadata?.contentType, 'public, max-age=31536000, immutable'),
+        })
       }
     } catch (error) {
       console.error(`R2 fetch failed for track ${trackId}, trying fallback:`, error)
     }
   }
 
-  // Fallback to archive.org URL
+  // Respaldo: solo https hacia hosts permitidos (archive.org y subdominios), redirecciones validadas
   if (track.fallbackUrl) {
     try {
-      const response = await fetch(track.fallbackUrl)
+      const response = await fetchAllowed(track.fallbackUrl, allowedRemoteHosts(envOf(locals)), {
+        headers: request.headers.get('Range') ? { Range: request.headers.get('Range')! } : {},
+      })
 
-      if (!response.ok) {
-        throw new Error(`Fallback returned ${response.status}`)
+      if (response && (response.ok || response.status === 206)) {
+        const headers = audioHeaders(response.headers.get('Content-Type'), 'public, max-age=86400')
+        for (const h of ['Content-Range', 'Content-Length']) {
+          const v = response.headers.get(h)
+          if (v) headers.set(h, v)
+        }
+        return new Response(response.body, { status: response.status, headers })
       }
-
-      // Stream the fallback response
-      const headers = new Headers()
-      headers.set('Content-Type', response.headers.get('Content-Type') || 'audio/mpeg')
-      headers.set('Cache-Control', 'public, max-age=86400') // Shorter cache for fallback
-
-      // Proxy the response body
-      return new Response(response.body, { headers })
+      console.error(`Fallback rejected or failed for track ${trackId}`)
     } catch (error) {
       console.error(`Fallback fetch failed for track ${trackId}:`, error)
     }
   }
 
-  // No source available
   return new Response('Audio not available', { status: 503 })
 }

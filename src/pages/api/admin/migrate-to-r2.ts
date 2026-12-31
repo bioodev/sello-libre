@@ -2,6 +2,9 @@ import { createDB } from '@/db'
 import { tracks, releases } from '@/db/schema'
 import { eq, isNull } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
+import { allowedRemoteHosts, envOf, fetchAllowed } from '@/lib/security'
+
+const MAX_AUDIO_BYTES = 100 * 1024 * 1024
 
 // Migrate tracks from archive.org fallback URL to R2
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -56,9 +59,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
         }
 
         // Download from archive.org
-        const response = await fetch(track.fallbackUrl)
-        if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.statusText}`)
+        // Solo https hacia hosts permitidos (archive.org); redirecciones validadas
+        const response = await fetchAllowed(track.fallbackUrl, allowedRemoteHosts(envOf(locals)))
+        if (!response || !response.ok) {
+          throw new Error('Fallback URL not allowed or unavailable')
+        }
+        if (Number(response.headers.get('content-length') ?? 0) > MAX_AUDIO_BYTES) {
+          throw new Error('Fallback file too large')
         }
 
         const audioData = await response.arrayBuffer()
@@ -87,11 +94,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
         migrated++
 
       } catch (error) {
+        console.error(`Track ${track.id} migration failed:`, error)
         results.push({
           id: track.id,
-          title: track.title,
-          error: String(error)
-        })
+          title: track.title })
         failed++
       }
     }
@@ -110,9 +116,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   } catch (error) {
     console.error('Migration error:', error)
     return new Response(JSON.stringify({
-      success: false,
-      error: String(error)
-    }), {
+      success: false }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })
@@ -145,7 +149,7 @@ export const GET: APIRoute = async ({ locals }) => {
 
   } catch (error) {
     return new Response(JSON.stringify({
-      error: String(error)
+      error: 'Internal error'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
