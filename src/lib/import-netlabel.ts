@@ -8,6 +8,28 @@ import { artists, releases, releaseArtists, tracks } from '@/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { slugify } from './utils'
 import type { D1Database } from '@cloudflare/workers-types'
+import { archiveDownloadUrl, archiveIdentifier, isBackCoverUrl, pickFrontCover } from './cover-pick'
+
+/**
+ * La portada del JSON puede ser una contraportada (...cover-back.jpg). En ese caso se consulta
+ * https://archive.org/metadata/<id> y se elige la frontal; si no hay, se deja sin portada
+ * (placeholder) antes que mostrar una contraportada.
+ */
+export async function resolveFrontCover(coverFileUrl: string | null | undefined): Promise<string | null> {
+  if (!coverFileUrl) return null
+  if (!isBackCoverUrl(coverFileUrl)) return coverFileUrl
+  const identifier = archiveIdentifier(coverFileUrl)
+  if (!identifier) return null
+  try {
+    const res = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`)
+    if (!res.ok) return null
+    const data = (await res.json()) as { files?: Array<{ name: string; format?: string; source?: string }> }
+    const name = pickFrontCover(data.files ?? [], identifier)
+    return name ? archiveDownloadUrl(identifier, name) : null
+  } catch {
+    return null
+  }
+}
 
 export interface NetlabelItem {
   identifier: string
@@ -144,7 +166,7 @@ export async function importNetlabelData(
           slug: releaseSlug,
           catalogNumber,
           title: cleanTitle(item.title),
-          coverUrl: item.coverFileUrl,
+          coverUrl: await resolveFrontCover(item.coverFileUrl),
           releaseDate: dateToTimestamp(item.date),
           type: 'album',
           status: 'published',

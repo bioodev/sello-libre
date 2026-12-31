@@ -10,8 +10,38 @@ Ejemplo:
 
 import sys
 import json
+import re
 import requests
+from urllib.parse import quote
 from typing import List, Dict, Any
+
+_BACK = re.compile(r"(back|contra|trasera|rear|reverse)", re.I)
+_FRONT = re.compile(r"(cover[-_ ]?front|cover[-_ ]?adelante|front|adelante|portada)", re.I)
+_EXCLUDED = re.compile(r"(thumb|spectrogram|__ia_)", re.I)
+
+
+def pick_front_cover(files: List[Dict[str, Any]], identifier: str) -> str:
+    """Portada frontal (misma lógica que src/lib/cover-pick.ts): nunca contraportadas,
+    miniaturas ni espectrogramas; solo formatos JPEG/PNG. Devuelve "" si no hay."""
+    best_name, best_score = "", -1
+    for f in files:
+        name = f.get("name", "")
+        if (f.get("format") or "").lower() not in ("jpeg", "png"):
+            continue
+        if _EXCLUDED.search(name) or _BACK.search(name):
+            continue
+        score = 10
+        if _FRONT.search(name):
+            score = 100
+        elif re.search("cover", name, re.I):
+            score = 25 if re.search("complete|completa", name, re.I) else 60
+        elif re.sub(r"\.(jpe?g|png)$", "", name.lower()) == identifier.lower():
+            score = 30
+        score += 5 if f.get("source", "original") == "original" else -8
+        if score > best_score or (score == best_score and name < best_name):
+            best_name, best_score = name, score
+    return best_name if best_score >= 20 else ""
+
 
 def get_collection_items(collection_id: str) -> List[Dict[str, Any]]:
     """Get all items from an archive.org collection"""
@@ -103,12 +133,10 @@ def enrich_items(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             # Find cover image
             cover_url = ""
             cover_file_url = ""
-            for file in files:
-                name = file.get("name", "").lower()
-                if any(ext in name for ext in [".jpg", ".jpeg", ".png"]) and "thumb" not in name:
-                    cover_file_url = f"https://archive.org/download/{identifier}/{file['name']}"
-                    cover_url = f"https://archive.org/services/img/{identifier}"
-                    break
+            cover_name = pick_front_cover(files, identifier)
+            if cover_name:
+                cover_file_url = f"https://archive.org/download/{identifier}/{quote(cover_name)}"
+                cover_url = f"https://archive.org/services/img/{identifier}"
 
             enriched.append({
                 "identifier": identifier,

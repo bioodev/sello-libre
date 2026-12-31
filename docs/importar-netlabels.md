@@ -296,3 +296,27 @@ npm run thumbs:generate -- --remote
 ```
 
 Ver [architecture.md](architecture.md#imágenes-de-portada).
+
+## Portadas que son contraportadas
+
+Algunos ítems de archive.org traen varios JPEG (`...cover-front.jpg`, `...cover-back.jpg`, `...cover.jpg`) y el
+scraper antiguo elegía el primero que encontraba, que podía ser la contraportada.
+
+**Importaciones nuevas.** `scripts/scrape-netlabel.py` (`pick_front_cover`) y el importador
+(`resolveFrontCover` en `src/lib/import-netlabel.ts`, lógica común en `src/lib/cover-pick.ts`) ya no eligen
+contraportadas. Prioridad: `cover-front`/`cover_adelante`/`front`/`portada` > cualquier `cover` sin `back` >
+imagen con el nombre del ítem. Solo JPEG/PNG; se descartan miniaturas (`_thumb`), espectrogramas y nombres con
+`back|contra|trasera|rear|reverse`. Si el JSON trae una contraportada, el importador consulta
+`https://archive.org/metadata/<id>`; si no hay frontal, el lanzamiento queda sin portada (placeholder).
+
+**Lanzamientos ya importados.** `scripts/fix-back-covers.mjs` revisa los `releases` cuyo `cover_url` contiene `back`:
+
+```bash
+node scripts/fix-back-covers.mjs                    # plan contra D1 local (no escribe)
+node scripts/fix-back-covers.mjs --remote           # plan contra producción (solo lectura)
+node scripts/fix-back-covers.mjs --from-json f.json # plan desde [{id, slug, cover_url}] (no toca D1)
+node scripts/fix-back-covers.mjs --remote --apply   # escribe: cover_url nuevo y cover_thumb_url/cover_medium_url = NULL
+npm run thumbs:generate -- --remote                 # regenera las miniaturas WebP de los cambiados
+```
+
+Por defecto es un ensayo (`--dry-run` implícito). Los que no tienen frontal se dejan como están y se listan con `!`.
