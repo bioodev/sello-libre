@@ -1,5 +1,5 @@
 // Cambiar el nombre al modificar la estrategia de caché: al activarse, el SW borra las cachés con otro nombre.
-const CACHE_NAME = 'sello-libre-v3'
+const CACHE_NAME = 'sello-libre-v4'
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -65,15 +65,32 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Navegaciones (HTML): red primero; la caché solo sirve sin conexión
-  if (request.mode === 'navigate') {
+  // HTML: red primero; la caché solo sirve sin conexión. Incluye las navegaciones normales y las
+  // del ClientRouter de Astro, que piden la página con fetch() (no son mode 'navigate'); si no,
+  // al volver a una página se serviría una copia vieja hasta recargar.
+  const accept = request.headers.get('accept') || ''
+  const lastSegment = url.pathname.split('/').pop() || ''
+  const isHtml =
+    request.mode === 'navigate' ||
+    request.destination === 'document' ||
+    accept.includes('text/html') ||
+    !lastSegment.includes('.')
+  if (isHtml) {
     event.respondWith(
-      fetch(request).catch(() => caches.match(request).then((hit) => hit || caches.match('/')))
+      fetch(request)
+        .then((response) => {
+          if (response.ok && response.type === 'basic' && !response.headers.has('set-cookie')) {
+            const clone = response.clone()
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
+          }
+          return response
+        })
+        .catch(() => caches.match(request).then((hit) => hit || caches.match('/')))
     )
     return
   }
 
-  // Estáticos (JS/CSS/imágenes/iconos): caché primero y se guardan solo respuestas 200 sin cookies
+  // Estáticos (JS/CSS con hash, imágenes, iconos): caché primero y se guardan solo respuestas 200 sin cookies
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached
