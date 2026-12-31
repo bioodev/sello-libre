@@ -175,6 +175,7 @@ No hay pruebas automatizadas. Las comprobaciones disponibles son:
 
 - Proyecto personal en desarrollo, sin versiones publicadas.
 - Sin pruebas automatizadas, y `tsc` no pasa limpio.
+- Dependencias: OSV-Scanner (2026-12-30) bajó de 174 a 29 avisos; el resto exige Astro 6 (ver [docs/analisis/2026-12-30-osv-scanner.md](docs/analisis/2026-12-30-osv-scanner.md)).
 - `npm run dev` usa el bucket R2 remoto (`remote = true` en `wrangler.toml`), así que necesita
   `wrangler login`. Sin cuenta, cambiar a `remote = false` localmente para usar un R2 simulado.
 - El panel del artista es básico y de solo lectura. El registro de artistas es abierto: cualquiera

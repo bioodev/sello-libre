@@ -23,5 +23,7 @@
   diseño de la integración con YouTube.
 - [analisis/2026-01-24-analisis-critico.md](analisis/2026-01-24-analisis-critico.md): análisis del
   prototipo.
+- [analisis/2026-12-30-osv-scanner.md](analisis/2026-12-30-osv-scanner.md): vulnerabilidades de
+  dependencias (OSV-Scanner), 174 → 29; queda pendiente la migración a Astro 6.
 
 Los planes y análisis describen el proyecto en su fecha; el estado actual está en `architecture.md`.

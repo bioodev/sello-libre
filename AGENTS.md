@@ -11,6 +11,7 @@ npm run db:seed         # datos ficticios (scripts/seed.sql)
 npm run dev             # Astro en http://localhost:8788 (R2 remoto: requiere wrangler login)
 npm run build           # compila a dist/ (debe pasar antes de cada commit)
 npm run typecheck       # tsc --noEmit (hoy con errores conocidos)
+npm run audit:osv       # vulnerabilidades de dependencias (requiere el binario osv-scanner)
 ```
 
 No hay pruebas automatizadas. Despliegue: Cloudflare Pages (`npm run deploy`); no desplegar sin
