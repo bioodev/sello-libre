@@ -43,31 +43,16 @@ Solo actualizaciones dentro del mismo major, sin cambios de código.
 - `zod` 3 → 4 en la copia de Astro/miniflare; `sharp` 0.35 con Astro 6.
 - `domutils`/`css-what` (vía `svgo`) y `esbuild` son herramientas de build; se resuelven con las actualizaciones mayores anteriores.
 
-## CI pendiente
+## CI
 
-Este repositorio no tiene workflows en `.github/workflows/` (su espejo a GitHub no tiene permiso para crearlos). Propuesta para agregar a mano desde GitHub:
+`.github/workflows/osv-scanner.yml` usa el workflow reutilizable oficial
+`google/osv-scanner-action` (v2.8.1):
 
-```yaml
-name: OSV-Scanner
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: '30 12 * * 1'
-permissions:
-  contents: read
-jobs:
-  scan-scheduled:
-    if: github.event_name != 'pull_request'
-    permissions: { actions: read, contents: read, security-events: write }
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@v2.8.1
-  scan-pr:
-    if: github.event_name == 'pull_request'
-    permissions: { actions: read, contents: read, security-events: write }
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.8.1
-```
+- En push a la rama principal, cada lunes y a mano: escanea y reporta **sin fallar**, porque los
+  avisos restantes (tabla de abajo) están aceptados hasta hacer las actualizaciones mayores.
+- En PR: **falla solo si el cambio introduce vulnerabilidades nuevas** frente a la rama base.
+- Los resultados se suben a *Security > Code scanning* solo si el repositorio es público (en
+  privados eso exige GitHub Advanced Security).
 
 ## Hallazgos restantes
 
