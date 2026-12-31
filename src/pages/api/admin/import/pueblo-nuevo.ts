@@ -26,9 +26,7 @@ export const POST: APIRoute = async ({ locals }) => {
     console.error('Import error:', error)
     return new Response(JSON.stringify({
       success: false,
-      message: 'Import failed',
-      error: String(error)
-    }), {
+      message: 'Import failed' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

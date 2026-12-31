@@ -92,7 +92,7 @@ export const GET: APIRoute = async ({ locals }) => {
     })
   } catch (error) {
     console.error('Get artist releases error:', error)
-    return new Response(JSON.stringify({ message: 'Error fetching releases', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Error fetching releases' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

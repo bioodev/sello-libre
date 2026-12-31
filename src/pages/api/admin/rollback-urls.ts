@@ -61,7 +61,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
 
       results.artists = updated.changes || 0
     } catch (error) {
-      results.errors.push({ table: 'artists', error: String(error) })
+      console.error('URL migration failed for artists')
+      results.errors.push({ table: 'artists' })
     }
 
     // 2. Rollback release covers
@@ -75,7 +76,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
 
       results.releases = updated.changes || 0
     } catch (error) {
-      results.errors.push({ table: 'releases', error: String(error) })
+      console.error('URL migration failed for releases')
+      results.errors.push({ table: 'releases' })
     }
 
     // 3. Rollback site settings
@@ -98,7 +100,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
 
       results.siteSettings = updated.changes || 0
     } catch (error) {
-      results.errors.push({ table: 'siteSettings', error: String(error) })
+      console.error('URL migration failed for siteSettings')
+      results.errors.push({ table: 'siteSettings' })
     }
 
     const totalRolledBack = results.artists + results.releases + results.siteSettings
@@ -117,8 +120,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
     console.error('Rollback error:', error)
     return new Response(JSON.stringify({
       success: false,
-      message: 'Rollback failed',
-      error: String(error),
+      message: 'Rollback failed'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -209,7 +211,7 @@ export const GET: APIRoute = async ({ locals }) => {
   } catch (error) {
     console.error('Preview error:', error)
     return new Response(JSON.stringify({
-      error: String(error),
+      error: 'Internal error'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

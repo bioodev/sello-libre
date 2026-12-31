@@ -57,7 +57,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
         results.artists += updated.changes || 0
       }
     } catch (error) {
-      results.errors.push({ table: 'artists', error: String(error) })
+      console.error('URL migration failed for artists')
+      results.errors.push({ table: 'artists' })
     }
 
     // 2. Migrate release covers
@@ -73,7 +74,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
         results.releases += updated.changes || 0
       }
     } catch (error) {
-      results.errors.push({ table: 'releases', error: String(error) })
+      console.error('URL migration failed for releases')
+      results.errors.push({ table: 'releases' })
     }
 
     // 3. Migrate site settings
@@ -98,7 +100,8 @@ export const POST: APIRoute = async ({ locals, request }) => {
         results.siteSettings += updated.changes || 0
       }
     } catch (error) {
-      results.errors.push({ table: 'siteSettings', error: String(error) })
+      console.error('URL migration failed for siteSettings')
+      results.errors.push({ table: 'siteSettings' })
     }
 
     const totalMigrated = results.artists + results.releases + results.siteSettings
@@ -116,8 +119,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
     console.error('Migration error:', error)
     return new Response(JSON.stringify({
       success: false,
-      message: 'Migration failed',
-      error: String(error),
+      message: 'Migration failed'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -196,7 +198,7 @@ export const GET: APIRoute = async ({ locals }) => {
   } catch (error) {
     console.error('Preview error:', error)
     return new Response(JSON.stringify({
-      error: String(error),
+      error: 'Internal error'
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },

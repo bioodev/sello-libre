@@ -106,7 +106,7 @@ export const PUT: APIRoute = async ({ request, locals }) => {
     })
   } catch (error) {
     console.error('Update release error:', error)
-    return new Response(JSON.stringify({ message: 'Error updating release', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Error updating release' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })
@@ -137,7 +137,7 @@ export const DELETE: APIRoute = async ({ request, locals }) => {
     })
   } catch (error) {
     console.error('Delete release error:', error)
-    return new Response(JSON.stringify({ message: 'Error deleting release', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Error deleting release' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

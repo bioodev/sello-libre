@@ -1,6 +1,6 @@
 import { createDB } from '@/db'
 import { siteSettings, releases, artists } from '@/db/schema'
-import { desc, eq, isNull } from 'drizzle-orm'
+import { and, desc, eq, isNull } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
 
 export const prerender = false
@@ -25,7 +25,7 @@ export const GET: APIRoute = async ({ locals }) => {
       updatedAt: releases.updatedAt,
     })
     .from(releases)
-    .where(isNull(releases.deletedAt))
+    .where(and(isNull(releases.deletedAt), eq(releases.status, 'published')))
     .orderBy(desc(releases.updatedAt))
 
   // Get all artists
