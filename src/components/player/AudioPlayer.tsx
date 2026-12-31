@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Play, Pause, SkipForward, SkipBack, X, ListMusic, GripVertical, Volume2, VolumeX, Loader2 } from 'lucide-react'
+import { Play, Pause, SkipForward, SkipBack, X, ListMusic, GripVertical, Volume2, VolumeX, Loader2, ArrowDownToLine } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export interface Track {
@@ -26,6 +26,46 @@ const POSITION_KEY = 'netlabel_player_position'
 const VOLUME_KEY = 'netlabel_player_volume'
 const HIDDEN_KEY = 'netlabel_player_hidden'
 
+export interface PlayerLabels {
+  region: string
+  nowPlaying: string
+  toggleList: string
+  closePlayer: string
+  showPlayer: string
+  seek: string
+  volume: string
+  mute: string
+  unmute: string
+  play: string
+  pause: string
+  next: string
+  previous: string
+  remove: string
+  clearList: string
+  moveHandle: string
+  dock: string
+}
+
+const DEFAULT_LABELS: PlayerLabels = {
+  region: 'Audio player',
+  nowPlaying: 'Now playing',
+  toggleList: 'Show or hide the playlist',
+  closePlayer: 'Close the player',
+  showPlayer: 'Show the player',
+  seek: 'Track position',
+  volume: 'Volume',
+  mute: 'Mute',
+  unmute: 'Unmute',
+  play: 'Play',
+  pause: 'Pause',
+  next: 'Next track',
+  previous: 'Previous track',
+  remove: 'Remove from playlist',
+  clearList: 'Clear playlist',
+  moveHandle: 'Move the player (arrow keys)',
+  dock: 'Dock at bottom',
+}
+
 const DEFAULT_POSITION: PositionState = { x: 16, y: 400 }
 const EDGE_MARGIN = 8
 
@@ -39,15 +79,48 @@ function clampPosition(pos: PositionState, el: HTMLElement | null): PositionStat
   const vh = document.documentElement.clientHeight
   const w = el?.offsetWidth ?? 320
   const h = el?.offsetHeight ?? 170
-  const maxX = Math.max(EDGE_MARGIN, vw - w - EDGE_MARGIN)
-  const maxY = Math.max(EDGE_MARGIN, vh - h - EDGE_MARGIN)
+  // Áreas seguras (notch, indicador de inicio de iOS): el player nunca queda debajo
+  const inset = safeInsets()
+  const minX = Math.max(EDGE_MARGIN, inset.left)
+  const minY = Math.max(EDGE_MARGIN, inset.top)
+  const maxX = Math.max(minX, vw - w - Math.max(EDGE_MARGIN, inset.right))
+  const maxY = Math.max(minY, vh - h - Math.max(EDGE_MARGIN, inset.bottom))
   return {
-    x: Math.round(Math.min(maxX, Math.max(EDGE_MARGIN, pos.x))),
-    y: Math.round(Math.min(maxY, Math.max(EDGE_MARGIN, pos.y))),
+    x: Math.round(Math.min(maxX, Math.max(minX, pos.x))),
+    y: Math.round(Math.min(maxY, Math.max(minY, pos.y))),
   }
 }
 
-export default function AudioPlayer() {
+let insetProbe: HTMLElement | null = null
+
+/** Lee env(safe-area-inset-*) en px mediante un elemento sonda (env() no se puede leer desde JS). */
+function safeInsets() {
+  if (!insetProbe) {
+    insetProbe = document.createElement('div')
+    insetProbe.setAttribute('aria-hidden', 'true')
+    insetProbe.style.cssText =
+      'position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;width:0;height:0;' +
+      'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'
+    document.body.appendChild(insetProbe)
+  }
+  const cs = getComputedStyle(insetProbe)
+  return {
+    top: parseFloat(cs.paddingTop) || 0,
+    right: parseFloat(cs.paddingRight) || 0,
+    bottom: parseFloat(cs.paddingBottom) || 0,
+    left: parseFloat(cs.paddingLeft) || 0,
+  }
+}
+
+const KEY_STEP = 16
+
+interface AudioPlayerProps {
+  locale?: string
+  labels?: Partial<PlayerLabels>
+}
+
+export default function AudioPlayer({ labels: labelsProp }: AudioPlayerProps) {
+  const labels: PlayerLabels = { ...DEFAULT_LABELS, ...labelsProp }
   const audioRef = useRef<HTMLAudioElement>(null)
   const playerRef = useRef<HTMLDivElement>(null)
   const [playlist, setPlaylist] = useState<PlaylistState>({
@@ -66,6 +139,7 @@ export default function AudioPlayer() {
   const [volume, setVolume] = useState(0.8)
   const [isMuted, setIsMuted] = useState(false)
   const [pendingPlay, setPendingPlay] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
 
   // Load playlist, position, volume and hidden state from localStorage on mount
   useEffect(() => {
@@ -138,6 +212,17 @@ export default function AudioPlayer() {
   }, [volume, isMuted])
 
   const currentTrack = playlist.tracks[playlist.currentIndex]
+
+  // Anuncia en una región aria-live el cambio de pista cuando empieza a sonar
+  const currentId = currentTrack?.id
+  const currentTitle = currentTrack?.title
+  const currentArtist = currentTrack?.artist
+  useEffect(() => {
+    if (isPlaying && currentId) {
+      setAnnouncement(`${labels.nowPlaying}: ${currentTitle} — ${currentArtist}`)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentId])
 
   // Generate streaming URL from track ID (supports R2 primary with archive.org fallback)
   const getStreamUrl = useCallback((trackId: string) => {
@@ -303,7 +388,8 @@ export default function AudioPlayer() {
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     if (e.button !== 0) return
     const target = e.target as HTMLElement
-    if (!target.closest('.drag-handle') || target.closest('button')) return
+    const btn = target.closest('button')
+    if (!target.closest('.drag-handle') || (btn && !btn.classList.contains('drag-grip'))) return
     e.preventDefault()
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     setIsDragging(true)
@@ -314,6 +400,25 @@ export default function AudioPlayer() {
     if (!isDragging) return
     setPosition(clampPosition({ x: e.clientX - dragStart.x, y: e.clientY - dragStart.y }, playerRef.current))
   }, [isDragging, dragStart])
+
+  // Alternativa de teclado al arrastre: flechas en el asa (Mayús = paso grande) y Inicio/Fin para acoplar
+  const handleGripKey = useCallback((e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? KEY_STEP * 4 : KEY_STEP
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const d = delta[e.key]
+    if (!d) return
+    e.preventDefault()
+    setPosition((p) => clampPosition({ x: p.x + d[0], y: p.y + d[1] }, playerRef.current))
+  }, [])
+
+  const dockPlayer = useCallback(() => {
+    setPosition((p) => clampPosition({ x: p.x, y: Number.MAX_SAFE_INTEGER }, playerRef.current))
+  }, [])
 
   const handlePointerUp = useCallback((e: React.PointerEvent) => {
     if (!isDragging) return
@@ -339,9 +444,21 @@ export default function AudioPlayer() {
     }
   }, [isHidden, playlist.tracks.length, isPlaylistOpen])
 
+  // Región aria-live siempre presente (también con el player oculto)
+  const liveRegion = (
+    <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {announcement}
+    </div>
+  )
+
   // Don't render if no tracks
   if (playlist.tracks.length === 0) {
-    return <audio ref={audioRef} preload="none" />
+    return (
+      <>
+        <audio ref={audioRef} preload="none" />
+        {liveRegion}
+      </>
+    )
   }
 
   // Show mini restore button when hidden
@@ -349,13 +466,18 @@ export default function AudioPlayer() {
     return (
       <>
         <audio ref={audioRef} preload="metadata" src={currentTrack ? getStreamUrl(currentTrack.id) : undefined} />
+        {liveRegion}
         <button
           onClick={showPlayer}
-          className="fixed bottom-4 left-4 z-50 bg-black text-white p-3 shadow-lg hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-white transition-colors"
-          title="Show player"
-          aria-label="Show audio player"
+          style={{
+            bottom: 'max(1rem, env(safe-area-inset-bottom))',
+            left: 'max(1rem, env(safe-area-inset-left))',
+          }}
+          className="fixed z-50 bg-black text-white border-2 border-white p-3 shadow-lg hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-white transition-colors"
+          title={labels.showPlayer}
+          aria-label={labels.showPlayer}
         >
-          <Play size={20} />
+          <Play size={20} aria-hidden="true" />
         </button>
       </>
     )
@@ -369,8 +491,12 @@ export default function AudioPlayer() {
         src={currentTrack ? getStreamUrl(currentTrack.id) : undefined}
       />
 
+      {liveRegion}
+
       <div
         ref={playerRef}
+        role="region"
+        aria-label={labels.region}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -390,33 +516,54 @@ export default function AudioPlayer() {
         )}
       >
         {/* Drag Handle - Header */}
-        <div className="drag-handle touch-none flex justify-between items-center px-3 py-2 border-b border-gray-800 text-xs uppercase cursor-grab active:cursor-grabbing hover:bg-gray-900 transition-colors select-none">
-          <div className="flex items-center gap-2">
-            <GripVertical size={14} className="text-gray-500" />
-            <span className="text-gray-400">Player</span>
+        <div className="drag-handle touch-none flex justify-between items-center px-3 py-1 sm:py-2 border-b border-gray-800 text-xs uppercase cursor-grab active:cursor-grabbing hover:bg-gray-900 transition-colors select-none">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className="drag-grip touch-none p-2 text-gray-400 hover:text-white focus-visible:ring-2 focus-visible:ring-white cursor-grab"
+              aria-label={labels.moveHandle}
+              title={labels.moveHandle}
+              onKeyDown={handleGripKey}
+            >
+              <GripVertical size={14} aria-hidden="true" />
+            </button>
+            <span className="text-gray-400">{labels.region}</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                dockPlayer()
+              }}
+              className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-2"
+              title={labels.dock}
+              aria-label={labels.dock}
+            >
+              <ArrowDownToLine size={16} aria-hidden="true" />
+            </button>
             <button
               onClick={(e) => {
                 e.stopPropagation()
                 setIsPlaylistOpen(!isPlaylistOpen)
               }}
-              className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-1"
-              title="Toggle playlist"
-              aria-label="Toggle playlist"
+              className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-2"
+              title={labels.toggleList}
+              aria-label={labels.toggleList}
+              aria-expanded={isPlaylistOpen}
             >
-              <ListMusic size={16} />
+              <ListMusic size={16} aria-hidden="true" />
             </button>
             <button
               onClick={(e) => {
                 e.stopPropagation()
                 hidePlayer()
               }}
-              className="hover:text-red-400 focus-visible:ring-2 focus-visible:ring-white p-1"
-              title="Close player"
-              aria-label="Close audio player"
+              className="hover:text-red-400 focus-visible:ring-2 focus-visible:ring-white p-2"
+              title={labels.closePlayer}
+              aria-label={labels.closePlayer}
             >
-              <X size={16} />
+              <X size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -424,7 +571,7 @@ export default function AudioPlayer() {
         {/* Current Track */}
         {currentTrack && (
           <>
-            <div className="px-4 py-3">
+            <div className="px-4 py-2 sm:py-3">
               <p className="font-bold truncate">{currentTrack.title}</p>
               <p className="text-sm text-gray-400 truncate">{currentTrack.artist}</p>
             </div>
@@ -438,8 +585,10 @@ export default function AudioPlayer() {
                   max={duration || 0}
                   value={currentTime}
                   onChange={(e) => seek(Number(e.target.value))}
-                  className="w-full h-1 bg-gray-700 appearance-none cursor-pointer accent-white touch-action-manipulation [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-white"
-                  aria-label="Seek track position"
+                  className="player-range"
+                  style={{ '--fill': `${duration ? (currentTime / duration) * 100 : 0}%` } as React.CSSProperties}
+                  aria-label={labels.seek}
+                  aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
                 />
                 {/* Loading indicator on timeline */}
                 {isLoading && (
@@ -450,22 +599,22 @@ export default function AudioPlayer() {
                   </div>
                 )}
               </div>
-              <div className="flex justify-between text-xs text-gray-400 mt-1 font-mono">
+              <div className="flex justify-between text-xs text-gray-400 mt-1 font-mono tabular-nums">
                 <span>{formatTime(currentTime)}</span>
                 <span>{formatTime(duration)}</span>
               </div>
             </div>
 
             {/* Controls */}
-            <div className="flex justify-center items-center gap-4 py-3 border-t border-gray-800">
-              <button onClick={prev} className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-1" aria-label="Previous track">
-                <SkipBack size={20} />
+            <div className="flex justify-center items-center gap-4 py-2 sm:py-3 border-t border-gray-800">
+              <button onClick={prev} className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-2" aria-label={labels.previous}>
+                <SkipBack size={20} aria-hidden="true" />
               </button>
               <button
                 onClick={togglePlayPause}
                 disabled={isLoading}
                 className="w-12 h-12 bg-white text-black rounded-full flex items-center justify-center hover:bg-gray-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:opacity-50"
-                aria-label={isPlaying ? 'Pause' : 'Play'}
+                aria-label={isPlaying ? labels.pause : labels.play}
               >
                 {isLoading ? (
                   <Loader2 size={20} className="animate-spin" />
@@ -475,14 +624,14 @@ export default function AudioPlayer() {
                   <Play size={20} className="ml-1" />
                 )}
               </button>
-              <button onClick={next} className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-1" aria-label="Next track">
-                <SkipForward size={20} />
+              <button onClick={next} className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-2" aria-label={labels.next}>
+                <SkipForward size={20} aria-hidden="true" />
               </button>
             </div>
 
-            {/* Volume Control */}
-            <div className="flex items-center gap-2 px-4 pb-3">
-              <button onClick={toggleMute} className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-1" aria-label={isMuted || volume === 0 ? 'Unmute' : 'Mute'}>
+            {/* Volume Control (en móvil se omite: el volumen es del dispositivo, y el player ocupa menos) */}
+            <div className="hidden sm:flex items-center gap-2 px-4 pb-3">
+              <button onClick={toggleMute} className="hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-white p-2" aria-label={isMuted || volume === 0 ? labels.unmute : labels.mute}>
                 {isMuted || volume === 0 ? (
                   <VolumeX size={16} />
                 ) : (
@@ -496,10 +645,11 @@ export default function AudioPlayer() {
                 step="0.01"
                 value={isMuted ? 0 : volume}
                 onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                className="flex-1 h-1 bg-gray-700 appearance-none cursor-pointer accent-white touch-action-manipulation [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-2 [&::-webkit-slider-thumb]:h-2 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full"
-                aria-label="Volume control"
+                className="player-range flex-1"
+                style={{ '--fill': `${(isMuted ? 0 : volume) * 100}%` } as React.CSSProperties}
+                aria-label={labels.volume}
               />
-              <span className="text-xs text-gray-400 w-8 text-right font-mono">
+              <span className="text-xs text-gray-400 w-8 text-right font-mono tabular-nums">
                 {Math.round((isMuted ? 0 : volume) * 100)}
               </span>
             </div>
@@ -508,7 +658,7 @@ export default function AudioPlayer() {
 
         {/* Playlist Drawer */}
         {isPlaylistOpen && (
-          <div className="border-t border-gray-800 max-h-48 overflow-y-auto">
+          <div className="border-t border-gray-800 max-h-48 overflow-y-auto overscroll-contain">
             {playlist.tracks.map((track, index) => (
               <div
                 key={track.id}
@@ -522,26 +672,27 @@ export default function AudioPlayer() {
                     setPlaylist(p => ({ ...p, currentIndex: index }))
                     setPendingPlay(true)
                   }}
-                  className="flex-1 text-left"
+                  className="flex-1 text-left min-w-0 focus-visible:ring-2 focus-visible:ring-white"
+                  aria-current={index === playlist.currentIndex ? 'true' : undefined}
                 >
                   <p className="text-sm font-medium truncate">{track.title}</p>
                   <p className="text-xs text-gray-400 truncate">{track.artist}</p>
                 </button>
                 <button
                   onClick={() => removeFromPlaylist(index)}
-                  className="text-red-500 hover:text-red-400 focus-visible:ring-2 focus-visible:ring-white ml-2 p-1"
-                  aria-label={`Remove ${track.title} from playlist`}
+                  className="text-red-400 hover:text-red-300 focus-visible:ring-2 focus-visible:ring-white ml-2 p-2"
+                  aria-label={`${labels.remove}: ${track.title}`}
                 >
-                  <X size={14} />
+                  <X size={14} aria-hidden="true" />
                 </button>
               </div>
             ))}
             {playlist.tracks.length > 0 && (
               <button
                 onClick={clear}
-                className="w-full py-2 text-xs text-gray-400 hover:text-white border-t border-gray-800 uppercase font-bold"
+                className="w-full py-3 text-xs text-gray-400 hover:text-white focus-visible:ring-2 focus-visible:ring-white border-t border-gray-800 uppercase font-bold"
               >
-                Clear Playlist
+                {labels.clearList}
               </button>
             )}
           </div>
