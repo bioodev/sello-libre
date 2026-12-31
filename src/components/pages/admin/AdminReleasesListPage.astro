@@ -4,6 +4,7 @@ import { createDB } from "@/db";
 import { releases, artists, releaseArtists, tracks } from "@/db/schema";
 import { isNull, desc, eq } from "drizzle-orm";
 import { getTranslations, getLocalizedPath, getLocale } from "@/i18n/utils";
+import AdminUiHost from "@/components/admin/AdminUiHost.astro";
 
 const db = createDB(Astro.locals.db);
 const t = getTranslations(Astro);
@@ -57,22 +58,23 @@ function formatDate(timestamp: number) {
     });
 }
 
-// Get status label
+// Etiqueta de estado traducida
 function getStatusLabel(status: string) {
     switch (status) {
         case "published":
-            return locale === "es" ? "Publicado" : "Published";
+            return t.adminUi.statusPublished;
         case "draft":
-            return locale === "es" ? "Borrador" : "Draft";
+            return t.adminUi.statusDraft;
         case "hidden":
-            return locale === "es" ? "Oculto" : "Hidden";
+            return t.adminUi.statusHidden;
         default:
             return status;
     }
 }
 ---
 
-<Layout title={`Manage Releases - Admin`}>
+<Layout title={t.adminUi.manageReleasesTitle}>
+    <AdminUiHost />
     <section class="section">
         <div class="container">
             <div
@@ -80,7 +82,7 @@ function getStatusLabel(status: string) {
             >
                 <div>
                     <p class="font-mono text-xs uppercase opacity-50 mb-1">
-                        /// RELEASE MANAGEMENT
+                        {t.adminUi.releaseManagement}
                     </p>
                     <h1
                         class="font-display text-4xl md:text-5xl tracking-tight"
@@ -101,22 +103,22 @@ function getStatusLabel(status: string) {
                 <button
                     onclick="filterByStatus('all')"
                     class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current bg-current text-(--bg-primary)"
-                    data-status="all">All</button
+                    data-status="all">{t.adminUi.all}</button
                 >
                 <button
                     onclick="filterByStatus('published')"
                     class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
-                    data-status="published">Published</button
+                    data-status="published">{t.adminUi.statusPublished}</button
                 >
                 <button
                     onclick="filterByStatus('draft')"
                     class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
-                    data-status="draft">Drafts</button
+                    data-status="draft">{t.adminUi.statusDraft}</button
                 >
                 <button
                     onclick="filterByStatus('hidden')"
                     class="status-filter px-4 py-2 text-sm font-bold uppercase border-2 border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
-                    data-status="hidden">Hidden</button
+                    data-status="hidden">{t.adminUi.statusHidden}</button
                 >
             </div>
 
@@ -150,7 +152,7 @@ function getStatusLabel(status: string) {
                                 </p>
                                 <div class="flex gap-3 mt-1 text-xs font-mono opacity-50">
                                     <span>{release.catalogNumber}</span>
-                                    <span>{release.trackCount} tracks</span>
+                                    <span>{t.adminUi.tracksCount.replace("{count}", String(release.trackCount))}</span>
                                     <span>
                                         {formatDate(release.releaseDate)}
                                     </span>
@@ -165,7 +167,7 @@ function getStatusLabel(status: string) {
                                     target="_blank"
                                     class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-all"
                                 >
-                                    View
+                                    {t.adminUi.view}
                                 </a>
                                 <a
                                     href={getLocalizedPath(
@@ -180,6 +182,9 @@ function getStatusLabel(status: string) {
                                     class="px-4 py-2 text-sm font-bold uppercase border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-all"
                                     data-release-id={release.id}
                                     data-release-title={release.title}
+                                    data-confirm-title={t.adminUi.deleteReleaseTitle}
+                                    data-confirm-message={t.adminUi.deleteReleaseMessage.replace("{name}", release.title)}
+                                    data-error-message={t.adminUi.deleteReleaseError}
                                     onclick="deleteRelease(this)"
                                 >
                                     {t.admin.delete}
@@ -194,7 +199,7 @@ function getStatusLabel(status: string) {
                 releasesWithDetails.length === 0 && (
                     <div class="text-center py-12 border-2 border-dashed border-current opacity-50">
                         <p class="font-mono text-sm uppercase mb-4">
-                            No releases yet.
+                            {t.adminUi.noReleases}
                         </p>
                         <a
                             href={getLocalizedPath(
@@ -242,22 +247,27 @@ function getStatusLabel(status: string) {
     }
 
     async function deleteRelease(button) {
-        const releaseId = button.dataset.releaseId;
-        const releaseTitle = button.dataset.releaseTitle;
-
-        if (!confirm(`Are you sure you want to delete "${releaseTitle}"?`)) {
-            return;
-        }
-
-        const response = await fetch(`/api/admin/releases/${releaseId}`, {
-            method: "DELETE",
+        const ok = await window.AdminUI.confirm({
+            title: button.dataset.confirmTitle,
+            message: button.dataset.confirmMessage,
         });
+        if (!ok) return;
 
-        if (response.ok) {
-            window.location.reload();
-        } else {
-            const error = await response.json();
-            alert(error.message || "Error deleting release");
+        button.disabled = true;
+        try {
+            const response = await fetch(`/api/admin/releases/${button.dataset.releaseId}`, {
+                method: "DELETE",
+            });
+            if (response.ok) {
+                window.location.reload();
+                return;
+            }
+            const error = await response.json().catch(() => ({}));
+            window.AdminUI.notify(error.message || button.dataset.errorMessage, "error");
+        } catch {
+            window.AdminUI.notify(button.dataset.errorMessage, "error");
         }
+        button.disabled = false;
+        button.focus();
     }
 </script>

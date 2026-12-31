@@ -30,13 +30,16 @@ export function FormInput({
       {label && (
         <label htmlFor={name} className="block text-sm font-bold uppercase">
           {label}
-          {required && <span className="text-red-600 ml-1">*</span>}
+          {required && <span className="text-red-700 ml-1" aria-hidden="true">*</span>}
         </label>
       )}
       <input
         {...register(name)}
         type={type}
         id={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+        aria-required={required || undefined}
         placeholder={placeholder}
         className={cn(
           'w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black',
@@ -44,7 +47,7 @@ export function FormInput({
         )}
       />
       {error && (
-        <p className="text-red-600 text-sm">
+        <p id={`${name}-error`} role="alert" className="text-red-700 text-sm">
           {error.message as string}
         </p>
       )}
@@ -81,12 +84,15 @@ export function FormSelect({
       {label && (
         <label htmlFor={name} className="block text-sm font-bold uppercase">
           {label}
-          {required && <span className="text-red-600 ml-1">*</span>}
+          {required && <span className="text-red-700 ml-1" aria-hidden="true">*</span>}
         </label>
       )}
       <select
         {...register(name)}
         id={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+        aria-required={required || undefined}
         className={cn(
           'w-full border border-black p-2 bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-black',
           error && 'border-red-600 focus-visible:ring-red-600'
@@ -102,7 +108,7 @@ export function FormSelect({
         ))}
       </select>
       {error && (
-        <p className="text-red-600 text-sm">
+        <p id={`${name}-error`} role="alert" className="text-red-700 text-sm">
           {error.message as string}
         </p>
       )}
@@ -139,12 +145,15 @@ export function FormTextarea({
       {label && (
         <label htmlFor={name} className="block text-sm font-bold uppercase">
           {label}
-          {required && <span className="text-red-600 ml-1">*</span>}
+          {required && <span className="text-red-700 ml-1" aria-hidden="true">*</span>}
         </label>
       )}
       <textarea
         {...register(name)}
         id={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+        aria-required={required || undefined}
         placeholder={placeholder}
         rows={rows}
         className={cn(
@@ -153,7 +162,7 @@ export function FormTextarea({
         )}
       />
       {error && (
-        <p className="text-red-600 text-sm">
+        <p id={`${name}-error`} role="alert" className="text-red-700 text-sm">
           {error.message as string}
         </p>
       )}

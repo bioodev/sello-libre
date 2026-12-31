@@ -1276,3 +1276,15 @@ header {
 #contenido:focus {
   outline: none;
 }
+
+/* Mensajes del panel admin (regiones en vivo): sin caja cuando están vacías */
+.admin-msg {
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+.admin-msg:empty {
+  padding: 0;
+  border-width: 0;
+  height: 0;
+  overflow: hidden;
+}

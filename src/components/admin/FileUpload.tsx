@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useId } from 'react'
 import { Upload, X, Image, Music } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +19,8 @@ interface FileUploadProps {
     errorTypeAudio: string
     errorTypeImage: string
     errorFailed: string
+    errorRetry?: string
+    previewAlt?: string
   }
 }
 
@@ -38,15 +40,20 @@ export function FileUpload({
     errorTooLarge: 'File too large. Max:',
     errorTypeAudio: 'Please select an audio file',
     errorTypeImage: 'Please select an image file',
-    errorFailed: 'Upload failed'
+    errorFailed: 'Upload failed',
+    errorRetry: 'Please try again.',
+    previewAlt: 'Uploaded file preview'
   }
 }: FileUploadProps) {
   const [isUploading, setIsUploading] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const errorId = useId()
 
   const uploadFile = useCallback(async (file: File) => {
     setIsUploading(true)
     setProgress(0)
+    setErrorMessage(null)
 
     const formData = new FormData()
     formData.append('file', file)
@@ -65,14 +72,17 @@ export function FileUpload({
         const result = JSON.parse(xhr.responseText)
         onUploadComplete(result.url, result.key)
       } else {
-        const error = JSON.parse(xhr.responseText)
-        alert(`${labels.errorFailed}: ${error.message || 'Unknown error'}`)
+        let message = ''
+        try {
+          message = JSON.parse(xhr.responseText).message || ''
+        } catch {}
+        setErrorMessage(message ? `${labels.errorFailed}: ${message}` : labels.errorFailed)
       }
       setIsUploading(false)
     }
 
     xhr.onerror = () => {
-      alert(`${labels.errorFailed}. Please try again.`)
+      setErrorMessage(`${labels.errorFailed}. ${labels.errorRetry ?? ''}`.trim())
       setIsUploading(false)
     }
 
@@ -83,24 +93,25 @@ export function FileUpload({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
+      setErrorMessage(null)
       // Validate file type
       const isAudio = file.type.startsWith('audio/')
       const isImage = file.type.startsWith('image/')
 
       if (type === 'track' && !isAudio) {
-        alert(labels.errorTypeAudio)
+        setErrorMessage(labels.errorTypeAudio)
         return
       }
 
       if ((type === 'cover' || type === 'image') && !isImage) {
-        alert(labels.errorTypeImage)
+        setErrorMessage(labels.errorTypeImage)
         return
       }
 
       // Validate file size (max 50MB for audio, 10MB for images)
       const maxSize = type === 'track' ? 50 * 1024 * 1024 : 10 * 1024 * 1024
       if (file.size > maxSize) {
-        alert(`${labels.errorTooLarge} ${maxSize / (1024 * 1024)}MB`)
+        setErrorMessage(`${labels.errorTooLarge} ${maxSize / (1024 * 1024)} MB`)
         return
       }
 
@@ -119,7 +130,7 @@ export function FileUpload({
           {type === 'cover' || type === 'image' ? (
             <img
               src={currentUrl}
-              alt="Uploaded file preview"
+              alt={labels.previewAlt ?? ''}
               width="64"
               height="64"
               className="w-16 h-16 object-contain mx-auto border border-black rounded"
@@ -131,13 +142,15 @@ export function FileUpload({
           )}
           <p className="text-xs font-mono truncate">{currentUrl.split('/').pop()}</p>
           <div className="flex items-center justify-center gap-3">
-            <label className="cursor-pointer">
+            <label className="cursor-pointer focus-within:ring-2 focus-within:ring-black rounded">
               <input
                 type="file"
                 accept={accept || (type === 'cover' || type === 'image' ? 'image/*' : 'audio/*')}
                 onChange={handleFileChange}
-                className="hidden"
+                className="sr-only"
                 disabled={isUploading}
+                aria-invalid={errorMessage ? true : undefined}
+                aria-describedby={errorMessage ? errorId : undefined}
               />
               <span className="text-black text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded">
                 <Upload size={14} /> {labels.change}
@@ -158,8 +171,10 @@ export function FileUpload({
             type="file"
             accept={accept || (type === 'cover' || type === 'image' ? 'image/*' : 'audio/*')}
             onChange={handleFileChange}
-            className="hidden"
+            className="sr-only"
             disabled={isUploading}
+            aria-invalid={errorMessage ? true : undefined}
+            aria-describedby={errorMessage ? errorId : undefined}
           />
           {isUploading ? (
             <div className="flex flex-col items-center justify-center">
@@ -167,7 +182,7 @@ export function FileUpload({
               <p className="font-bold">{labels.uploading} {progress}%</p>
               <div className="w-full bg-gray-200 h-2 mt-3 max-w-xs mx-auto">
                 <div
-                  className="bg-black h-2 transition-all"
+                  className="bg-black h-2 transition-[width]"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -187,6 +202,13 @@ export function FileUpload({
           )}
         </label>
       )}
+      <p
+        id={errorId}
+        role="alert"
+        className={cn('text-sm font-bold text-red-700', errorMessage && 'mt-3')}
+      >
+        {errorMessage}
+      </p>
     </div>
   )
 }

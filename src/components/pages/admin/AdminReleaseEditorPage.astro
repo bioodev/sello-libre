@@ -5,6 +5,7 @@ import { releases, artists, releaseArtists, tracks } from "@/db/schema";
 import { eq, isNull, desc } from "drizzle-orm";
 import { getTranslations, getLocalizedPath } from "@/i18n/utils";
 import ReleaseDescriptionForm from "@/components/admin/ReleaseDescriptionForm";
+import AdminUiHost from "@/components/admin/AdminUiHost.astro";
 
 interface Props {
     id?: number;
@@ -97,7 +98,7 @@ const labels = {
         ? t.form?.updateRelease || "Update Release"
         : t.form?.createRelease || "Create Release",
     cancel: t.admin?.cancel || "Cancel",
-    selectArtist: t.form?.selectArtist || "Select Artist...",
+    selectArtist: t.form?.selectArtist || "Select Artist…",
     noArtists: t.form?.noArtists || "No artists found.",
     createOne: t.form?.createOne || "Create one first",
     trackTitle: t.form?.trackTitle || "Track Title",
@@ -108,10 +109,31 @@ const labels = {
     draft: t.form?.draft || "Draft",
     published: t.form?.published || "Published",
     hidden: t.form?.hidden || "Hidden",
+    album: t.adminUi.album,
+    ep: t.adminUi.ep,
+    single: t.adminUi.single,
+    ui: {
+        fieldRequired: t.adminUi.fieldRequired,
+        formInvalid: t.adminUi.formInvalid,
+        saveError: t.adminUi.saveError,
+        networkError: t.adminUi.networkError,
+        uploadFailed: t.adminUi.uploadFailed,
+        uploadFailedRetry: t.adminUi.uploadFailedRetry,
+        selectImage: t.adminUi.selectImage,
+        selectAudio: t.adminUi.selectAudio,
+        tooLarge: t.adminUi.tooLarge,
+        uploadDone: t.adminUi.uploadDone,
+        uploadAudio: t.adminUi.uploadAudio,
+        change: t.adminUi.change,
+        remove: t.adminUi.remove,
+        uploading: t.adminUi.uploading,
+        removeTrack: t.adminUi.removeTrack,
+    },
 };
 ---
 
 <Layout title={`${title} - Admin`}>
+    <AdminUiHost />
     <section class="section">
         <div class="container max-w-3xl">
             <div class="flex items-center justify-between mb-8">
@@ -124,17 +146,15 @@ const labels = {
                 </a>
             </div>
 
-            <form id="release-form" class="space-y-6">
+            <form id="release-form" class="space-y-6" novalidate>
                 {id && <input type="hidden" name="id" value={release.id} />}
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-bold mb-1 uppercase"
-                            >{labels.title} *</label
-                        >
+                        <label for="f-title" class="block text-sm font-bold mb-1 uppercase">{labels.title} *</label>
                         <input
                             type="text"
-                            name="title"
+                            id="f-title" name="title"
                             value={release.title}
                             required
                             class="w-full border border-black p-2"
@@ -142,12 +162,10 @@ const labels = {
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold mb-1 uppercase"
-                            >{labels.catalogNumber} *</label
-                        >
+                        <label for="f-catalogNumber" class="block text-sm font-bold mb-1 uppercase">{labels.catalogNumber} *</label>
                         <input
                             type="text"
-                            name="catalogNumber"
+                            id="f-catalogNumber" name="catalogNumber"
                             value={release.catalogNumber}
                             required
                             class="w-full border border-black p-2 font-mono"
@@ -158,54 +176,48 @@ const labels = {
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-bold mb-1 uppercase"
-                            >{labels.slug} *</label
-                        >
+                        <label for="f-slug" class="block text-sm font-bold mb-1 uppercase">{labels.slug} *</label>
                         <input
                             type="text"
-                            name="slug"
+                            id="f-slug" aria-describedby="f-slug-help" name="slug"
                             value={release.slug}
                             required
                             class="w-full border border-black p-2 font-mono"
                             placeholder="release-title"
                         />
-                        <p class="text-xs text-gray-500 mt-1">
+                        <p id="f-slug-help" class="text-xs text-gray-500 mt-1">
                             {labels.slugHelp}
                         </p>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold mb-1 uppercase"
-                            >{labels.type} *</label
-                        >
+                        <label for="f-type" class="block text-sm font-bold mb-1 uppercase">{labels.type} *</label>
                         <select
-                            name="type"
+                            id="f-type" name="type"
                             required
                             class="w-full border border-black p-2"
                         >
                             <option
                                 value="album"
                                 selected={release.type === "album"}
-                                >Album</option
+                                >{labels.album}</option
                             >
                             <option value="ep" selected={release.type === "ep"}
-                                >EP</option
+                                >{labels.ep}</option
                             >
                             <option
                                 value="single"
                                 selected={release.type === "single"}
-                                >Single</option
+                                >{labels.single}</option
                             >
                         </select>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold mb-1 uppercase"
-                        >{labels.status} *</label
-                    >
+                    <label for="f-status" class="block text-sm font-bold mb-1 uppercase">{labels.status} *</label>
                     <select
-                        name="status"
+                        id="f-status" aria-describedby="f-status-help" name="status"
                         required
                         class="w-full border border-black p-2"
                     >
@@ -225,18 +237,16 @@ const labels = {
                             >{labels.hidden}</option
                         >
                     </select>
-                    <p class="text-xs text-gray-500 mt-1">
+                    <p id="f-status-help" class="text-xs text-gray-500 mt-1">
                         {labels.statusHelp}
                     </p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold mb-1 uppercase"
-                        >{labels.releaseDate} *</label
-                    >
+                    <label for="f-releaseDate" class="block text-sm font-bold mb-1 uppercase">{labels.releaseDate} *</label>
                     <input
                         type="date"
-                        name="releaseDate"
+                        id="f-releaseDate" name="releaseDate"
                         value={release.releaseDate}
                         required
                         class="w-full border border-black p-2"
@@ -246,18 +256,16 @@ const labels = {
                 <ReleaseDescriptionForm
                     initialData={release.descriptionMarkdown || ''}
                     labels={{
-                        description: 'Description (Markdown)',
-                        placeholder: '## About this release\n\nTracklist, credits, recording info...'
+                        description: t.adminUi.descriptionLabel,
+                        placeholder: t.adminUi.descriptionPlaceholder
                     }}
                     client:load
                 />
 
                 <div>
-                    <label class="block text-sm font-bold mb-1 uppercase"
-                        >{labels.primaryArtist} *</label
-                    >
+                    <label for="f-artistId" class="block text-sm font-bold mb-1 uppercase">{labels.primaryArtist} *</label>
                     <select
-                        name="artistId"
+                        id="f-artistId" name="artistId"
                         required
                         class="w-full border border-black p-2 bg-white text-black"
                     >
@@ -304,7 +312,7 @@ const labels = {
                                     <img
                                         id="cover-image"
                                         src={release.coverUrl}
-                                        alt="Current cover"
+                                        alt={t.adminUi.coverPreviewAlt}
                                         width="128"
                                         height="128"
                                         class="w-32 h-32 object-cover mx-auto border border-black"
@@ -313,16 +321,16 @@ const labels = {
                                         {release.coverUrl.split('/').pop()}
                                     </p>
                                     <div class="flex items-center justify-center gap-3">
-                                        <label class="cursor-pointer">
+                                        <label class="cursor-pointer focus-within:ring-2 focus-within:ring-black">
                                             <input
                                                 type="file"
                                                 id="cover-file-input"
                                                 accept="image/*"
-                                                class="hidden"
+                                                class="sr-only"
                                             />
                                             <span class="text-black text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded">
                                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                                Change
+                                                {labels.ui.change}
                                             </span>
                                         </label>
                                         <button
@@ -331,7 +339,7 @@ const labels = {
                                             class="text-red-600 text-sm flex items-center gap-1 hover:underline font-bold focus-visible:ring-2 focus-visible:ring-black rounded"
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                            Remove
+                                            {labels.ui.remove}
                                         </button>
                                     </div>
                                 </div>
@@ -341,7 +349,7 @@ const labels = {
                                         type="file"
                                         id="cover-file-input"
                                         accept="image/*"
-                                        class="hidden"
+                                        class="sr-only"
                                     />
                                     <div id="upload-placeholder" class="flex flex-col items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="mb-3" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -354,7 +362,7 @@ const labels = {
                         <!-- Progress bar (hidden by default) -->
                         <div id="upload-progress" class="hidden flex flex-col items-center justify-center">
                             <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-black mb-2"></div>
-                            <p class="font-bold">Uploading <span id="progress-percent">0</span>%</p>
+                            <p class="font-bold">{labels.ui.uploading} <span id="progress-percent">0</span>%</p>
                             <div class="w-full bg-gray-200 h-2 mt-3 max-w-xs mx-auto">
                                 <div id="progress-bar" class="bg-black h-2 transition-all" style="width: 0%"></div>
                             </div>
@@ -404,21 +412,21 @@ const labels = {
                                                         <div class="track-file-info flex items-center gap-2 p-2 bg-gray-50 border border-black">
                                                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                                                             <span class="text-xs font-mono truncate flex-1">{track.fileKeyR2.split('/').pop()}</span>
-                                                            <button type="button" class="track-change-btn text-xs font-bold hover:underline">Change</button>
-                                                            <button type="button" class="track-remove-btn text-xs font-bold text-red-600 hover:underline">Remove</button>
+                                                            <button type="button" class="track-change-btn text-xs font-bold hover:underline">{labels.ui.change}</button>
+                                                            <button type="button" class="track-remove-btn text-xs font-bold text-red-600 hover:underline">{labels.ui.remove}</button>
                                                             <input type="hidden" name="fileKey" value={track.fileKeyR2} />
                                                         </div>
                                                     ) : (
-                                                        <label class="track-upload-label block border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
-                                                            <input type="file" accept="audio/*" class="track-file-input hidden" />
-                                                            <span class="text-xs font-bold">Upload Audio</span>
+                                                        <label class="track-upload-label block focus-within:ring-2 focus-within:ring-black border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
+                                                            <input type="file" accept="audio/*" class="track-file-input sr-only" />
+                                                            <span class="text-xs font-bold">{labels.ui.uploadAudio}</span>
                                                         </label>
                                                     )
                                                 }
                                                 <div class="track-upload-progress hidden">
                                                     <div class="flex items-center gap-2">
                                                         <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
-                                                        <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+                                                        <span class="text-xs">{labels.ui.uploading} <span class="progress-percent">0</span>%</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -438,6 +446,7 @@ const labels = {
                                             <button
                                                 type="button"
                                                 class="track-delete-btn w-full px-2 border border-red-600 text-red-600 hover:bg-red-50"
+                                                aria-label={labels.ui.removeTrack}
                                             >
                                                 ×
                                             </button>
@@ -455,12 +464,11 @@ const labels = {
                     </button>
                 </div>
 
-                <div
+                <p
                     id="error"
-                    class="hidden bg-red-50 border border-red-600 text-red-600 p-3 text-sm"
-                >
-                    Error
-                </div>
+                    role="alert"
+                    class="admin-msg border border-red-600 bg-red-50 text-red-700 text-sm"
+                ></p>
 
                 <button
                     type="submit"
@@ -540,15 +548,17 @@ const labels = {
             if (xhr.status === 200) {
                 const result = JSON.parse(xhr.responseText);
                 updateCoverUI(result.url);
+                window.AdminUI.notify(labels.ui.uploadDone, "success");
             } else {
-                const error = JSON.parse(xhr.responseText);
-                alert(`Upload failed: ${error.message || "Unknown error"}`);
+                let error = {};
+                try { error = JSON.parse(xhr.responseText); } catch {}
+                window.AdminUI.notify(`${labels.ui.uploadFailed}: ${error.message || ""}`, "error");
             }
         };
 
         xhr.onerror = () => {
             hideProgress();
-            alert("Upload failed. Please try again.");
+            window.AdminUI.notify(labels.ui.uploadFailedRetry, "error");
         };
 
         xhr.open("POST", "/api/admin/upload");
@@ -560,13 +570,13 @@ const labels = {
         if (file) {
             // Validate image type
             if (!file.type.startsWith("image/")) {
-                alert("Please select an image file");
+                window.AdminUI.notify(labels.ui.selectImage, "error");
                 return;
             }
             // Validate file size (max 10MB)
             const maxSize = 10 * 1024 * 1024;
             if (file.size > maxSize) {
-                alert(`File too large. Max: ${maxSize / (1024 * 1024)}MB`);
+                window.AdminUI.notify(labels.ui.tooLarge.replace("{max}", String(maxSize / (1024 * 1024))), "error");
                 return;
             }
             showProgress();
@@ -618,15 +628,17 @@ const labels = {
                 if (xhr.status === 200) {
                     const result = JSON.parse(xhr.responseText);
                     updateTrackFileUI(container, result.url, result.key);
+                    window.AdminUI.notify(labels.ui.uploadDone, "success");
                 } else {
-                    const error = JSON.parse(xhr.responseText);
-                    alert(`Upload failed: ${error.message || 'Unknown error'}`);
+                    let error = {};
+                try { error = JSON.parse(xhr.responseText); } catch {}
+                    window.AdminUI.notify(`${labels.ui.uploadFailed}: ${error.message || ''}`, 'error');
                 }
             };
 
             xhr.onerror = () => {
                 hideProgress();
-                alert('Upload failed. Please try again.');
+                window.AdminUI.notify(labels.ui.uploadFailedRetry, 'error');
             };
 
             xhr.open('POST', '/api/admin/upload');
@@ -638,14 +650,14 @@ const labels = {
                 <div class="track-file-info flex items-center gap-2 p-2 bg-gray-50 border border-black">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     <span class="text-xs font-mono truncate flex-1">${key.split('/').pop()}</span>
-                    <button type="button" class="track-change-btn text-xs font-bold hover:underline">Change</button>
-                    <button type="button" class="track-remove-btn text-xs font-bold text-red-600 hover:underline">Remove</button>
+                    <button type="button" class="track-change-btn text-xs font-bold hover:underline">${labels.ui.change}</button>
+                    <button type="button" class="track-remove-btn text-xs font-bold text-red-600 hover:underline">${labels.ui.remove}</button>
                     <input type="hidden" name="fileKey" value="${key}" />
                 </div>
                 <div class="track-upload-progress hidden">
                     <div class="flex items-center gap-2">
                         <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
-                        <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+                        <span class="text-xs">${labels.ui.uploading} <span class="progress-percent">0</span>%</span>
                     </div>
                 </div>
             `;
@@ -655,12 +667,12 @@ const labels = {
 
         function handleFileSelect(file) {
             if (!file.type.startsWith('audio/')) {
-                alert('Please select an audio file');
+                window.AdminUI.notify(labels.ui.selectAudio, 'error');
                 return;
             }
             const maxSize = 50 * 1024 * 1024; // 50MB
             if (file.size > maxSize) {
-                alert(`File too large. Max: ${maxSize / (1024 * 1024)}MB`);
+                window.AdminUI.notify(labels.ui.tooLarge.replace("{max}", String(maxSize / (1024 * 1024))), "error");
                 return;
             }
             showProgress();
@@ -678,14 +690,14 @@ const labels = {
 
         removeBtn?.addEventListener('click', () => {
             container.innerHTML = `
-                <label class="track-upload-label block border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
-                    <input type="file" accept="audio/*" class="track-file-input hidden" />
-                    <span class="text-xs font-bold">Upload Audio</span>
+                <label class="track-upload-label block focus-within:ring-2 focus-within:ring-black border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
+                    <input type="file" accept="audio/*" class="track-file-input sr-only" />
+                    <span class="text-xs font-bold">${labels.ui.uploadAudio}</span>
                 </label>
                 <div class="track-upload-progress hidden">
                     <div class="flex items-center gap-2">
                         <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
-                        <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+                        <span class="text-xs">${labels.ui.uploading} <span class="progress-percent">0</span>%</span>
                     </div>
                 </div>
             `;
@@ -736,14 +748,14 @@ const labels = {
       </div>
       <div class="col-span-5">
         <div class="track-upload-container">
-          <label class="track-upload-label block border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
-            <input type="file" accept="audio/*" class="track-file-input hidden" />
-            <span class="text-xs font-bold">Upload Audio</span>
+          <label class="track-upload-label block focus-within:ring-2 focus-within:ring-black border border-dashed border-black p-2 text-center cursor-pointer hover:bg-gray-50">
+            <input type="file" accept="audio/*" class="track-file-input sr-only" />
+            <span class="text-xs font-bold">${labels.ui.uploadAudio}</span>
           </label>
           <div class="track-upload-progress hidden">
             <div class="flex items-center gap-2">
               <div class="animate-spin h-3 w-3 border border-black border-t-transparent rounded-full"></div>
-              <span class="text-xs">Uploading <span class="progress-percent">0</span>%</span>
+              <span class="text-xs">${labels.ui.uploading} <span class="progress-percent">0</span>%</span>
             </div>
           </div>
         </div>
@@ -762,6 +774,7 @@ const labels = {
         <button
           type="button"
           class="track-delete-btn w-full px-2 border border-red-600 text-red-600 hover:bg-red-50"
+          aria-label="${labels.ui.removeTrack}"
         >
           ×
         </button>
@@ -797,6 +810,11 @@ const labels = {
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        errorDiv.textContent = "";
+        if (!window.AdminUI.validateForm(form, { required: labels.ui.fieldRequired })) {
+            errorDiv.textContent = labels.ui.formInvalid;
+            return;
+        }
         submitBtn.disabled = true;
         submitBtn.textContent = labels.loading;
 
@@ -860,12 +878,10 @@ const labels = {
                 window.location.href = `/releases/${result.slug}`;
             } else {
                 const error = await response.json();
-                errorDiv.textContent = error.message || "Error saving release";
-                errorDiv.classList.remove("hidden");
+                errorDiv.textContent = error.message || labels.ui.saveError;
             }
         } catch (err) {
-            errorDiv.textContent = "Network error";
-            errorDiv.classList.remove("hidden");
+            errorDiv.textContent = labels.ui.networkError;
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = labels.save;

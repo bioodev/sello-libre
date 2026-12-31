@@ -11,6 +11,7 @@ if (!Astro.locals.user || Astro.locals.user.role !== 'admin') {
 const t = getTranslations(Astro)
 const labels = {
   ...t.migrate,
+  cancel: t.admin.cancel,
   common: {
     admin: t.nav.admin,
     back: t.common.back

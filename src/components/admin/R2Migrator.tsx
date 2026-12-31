@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 
 interface MigrationStatus {
   total: number
@@ -65,6 +66,7 @@ interface MigrateLabels {
   allMigratedDesc: string
   confirmMigrateAll: string
   migratingCount: string
+  cancel?: string
 }
 
 interface R2MigratorProps {
@@ -79,6 +81,7 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
   const [result, setResult] = useState<MigrationResult | null>(null)
   const [batchSize, setBatchSize] = useState(5)
   const [selectedRelease, setSelectedRelease] = useState<number | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
 
   // Load status on mount
   useEffect(() => {
@@ -138,14 +141,14 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
     }
   }
 
-  const handleMigrateAll = async () => {
+  const handleMigrateAll = () => {
     if (!status || status.pending === 0) return
+    setConfirmOpen(true)
+  }
 
-    const confirmed = confirm(
-      labels.confirmMigrateAll.replace('{count}', String(status.pending))
-    )
-
-    if (!confirmed) return
+  const runMigrateAll = async () => {
+    setConfirmOpen(false)
+    if (!status || status.pending === 0) return
 
     setMigrating(true)
     setResult(null)
@@ -198,6 +201,16 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
 
   return (
     <div class="space-y-6">
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title={labels.migrateAll}
+        message={labels.confirmMigrateAll.replace('{count}', String(status?.pending ?? 0))}
+        confirmLabel={labels.migrateAll}
+        cancelLabel={labels.cancel ?? 'Cancel'}
+        closeLabel={labels.close}
+        onConfirm={runMigrateAll}
+        onCancel={() => setConfirmOpen(false)}
+      />
       {/* Header */}
       <div>
         <h2 class="font-display text-2xl mb-2">{labels.title}</h2>
@@ -328,7 +341,7 @@ export default function R2Migrator({ labels }: R2MigratorProps) {
       {/* Results */}
       {result && (
         <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <div class={`p-4 border-2 ${
+          <div role={result.success ? 'status' : 'alert'} class={`p-4 border-2 ${
             result.success
               ? 'bg-green-50 dark:bg-green-950/30 border-green-500 text-green-700 dark:text-green-400'
               : 'bg-red-50 dark:bg-red-950/30 border-red-500 text-red-700 dark:text-red-400'

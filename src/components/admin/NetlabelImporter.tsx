@@ -215,7 +215,7 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
             </div>
 
             {error && (
-              <div class="p-4 bg-red-50 dark:bg-red-950/30 border-2 border-red-500 text-red-700 dark:text-red-400">
+              <div role="alert" class="p-4 bg-red-50 dark:bg-red-950/30 border-2 border-red-500 text-red-700 dark:text-red-400">
                 <p class="text-sm font-medium">❌ Error</p>
                 <p class="text-sm mt-1">{error}</p>
               </div>
@@ -291,7 +291,7 @@ export default function NetlabelImporter({ labels }: NetlabelImporterProps) {
       {/* Result */}
       {result && (
         <div class="border-2 border-neutral-200 dark:border-neutral-800 p-6 space-y-4">
-          <div class={`p-4 border-2 ${
+          <div role={result.success ? 'status' : 'alert'} class={`p-4 border-2 ${
             result.success
               ? 'bg-green-50 dark:bg-green-950/30 border-green-500 text-green-700 dark:text-green-400'
               : 'bg-red-50 dark:bg-red-950/30 border-red-500 text-red-700 dark:text-red-400'

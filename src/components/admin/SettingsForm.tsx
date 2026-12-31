@@ -168,12 +168,12 @@ export default function SettingsForm({ initialData, onSave, labels }: SettingsFo
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-12">
         {/* Status Messages */}
         {saveStatus === 'success' && (
-          <div className="bg-green-100 border border-green-600 text-green-800 p-4 rounded">
+          <div role="status" className="bg-green-100 border border-green-600 text-green-800 p-4 rounded">
             {labels.success}
           </div>
         )}
         {saveStatus === 'error' && (
-          <div className="bg-red-100 border border-red-600 text-red-800 p-4 rounded">
+          <div role="alert" className="bg-red-100 border border-red-600 text-red-800 p-4 rounded">
             {labels.error}
           </div>
         )}

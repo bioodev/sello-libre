@@ -6,12 +6,13 @@ import { FormInput } from './FormInput'
 import { FileUpload } from './FileUpload'
 import { MDXEditorField } from './MDXEditorField'
 
-const artistSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  bioMarkdown: z.string().optional(),
-  imageUrl: z.string().optional(),
-  youtubeChannelId: z.string().optional(),
-})
+const buildArtistSchema = (requiredMessage: string) =>
+  z.object({
+    name: z.string().trim().min(1, requiredMessage),
+    bioMarkdown: z.string().optional(),
+    imageUrl: z.string().optional(),
+    youtubeChannelId: z.string().optional(),
+  })
 
 type ArtistFormData = {
   name: string
@@ -46,7 +47,8 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
   const [validatingYoutube, setValidatingYoutube] = useState(false)
 
   const methods = useForm<ArtistFormData>({
-    resolver: zodResolver(artistSchema),
+    resolver: zodResolver(buildArtistSchema(labels.required)),
+    shouldFocusError: true,
     defaultValues: initialData,
   })
 
@@ -144,13 +146,13 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
             onBlur={(e) => validateYoutubeUrl(e.target.value)}
           />
           {validatingYoutube && (
-            <p className="text-sm text-gray-600">{labels.validating || 'Validating...'}</p>
+            <p role="status" className="text-sm text-gray-600">{labels.validating || 'Validating...'}</p>
           )}
           {youtubeValid === true && (
-            <p className="text-sm text-green-600">✓ {labels.validChannel || 'Valid channel'}</p>
+            <p role="status" className="text-sm text-green-700">✓ {labels.validChannel || 'Valid channel'}</p>
           )}
           {youtubeValid === false && (
-            <p className="text-sm text-red-600">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
+            <p role="alert" className="text-sm text-red-700">✗ {labels.invalidChannel || 'Invalid channel or URL'}</p>
           )}
         </div>
 
@@ -169,7 +171,7 @@ export function ArtistForm({ initialData, isEdit = false, labels }: ArtistFormPr
         />
 
         {error && (
-          <div className="bg-red-50 border border-red-600 text-red-600 p-3 text-sm">
+          <div role="alert" className="bg-red-50 border border-red-600 text-red-700 p-3 text-sm">
             {error}
           </div>
         )}
