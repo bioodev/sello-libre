@@ -1,7 +1,8 @@
-/* Google Fonts - Distinctive typography for netlabel aesthetic */
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
+/* Las fuentes (Bebas Neue, Space Grotesk, JetBrains Mono) se cargan con <link> en Layout.astro. */
 @import "tailwindcss";
+
+/* `dark:` sigue la clase .dark del selector de tema del sitio, no el tema del sistema operativo */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Tell Tailwind v4 which files to scan for classes */
 @source "../**/*.astro";
@@ -47,8 +48,26 @@
     padding: 0;
   }
 
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+
   html {
     scroll-behavior: smooth;
+    /* Header sticky: los anclas y el foco por teclado no quedan bajo la barra */
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -197,6 +216,10 @@ header {
   100% { transform: translateX(-50%); }
 }
 
+.card-enter {
+  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .animate-slide-up {
   animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -268,9 +291,16 @@ header {
 
 /* Accent variant */
 .btn-accent {
-  background: var(--accent);
-  color: white;
+  /* #fff sobre #c42e00: 5,6:1 (el acento puro #ff3d00 daba ~3,6:1) */
+  background: #c42e00;
+  color: #fff;
   box-shadow: 4px 4px 0 var(--text-primary);
+}
+
+.dark .btn-accent {
+  /* #000 sobre #ff6b35: ~8:1 */
+  background: var(--accent);
+  color: #000;
 }
 
 .btn-accent:hover {
@@ -295,22 +325,37 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Solo opacity (no visibility:hidden): el botón debe poder recibir el foco con Tab */
   opacity: 0;
-  visibility: hidden;
   background: rgba(0, 0, 0, 0.7);
-  transition: opacity 0.3s ease,
-              visibility 0.3s ease;
+  transition: opacity 0.3s ease;
 }
 
-.group:hover .play-overlay {
+.group:hover .play-overlay,
+.group:focus-within .play-overlay {
   opacity: 1;
-  visibility: visible;
+}
+
+/* Sin hover (táctil): el botón siempre visible */
+@media (hover: none) {
+  .play-overlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* El overlay queda por encima del enlace estirado de la tarjeta (z-index 1), pero solo el
+   botón recibe clics: el resto del área sigue llevando al lanzamiento. */
+.play-overlay {
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* Button inside overlay needs highest z-index */
 .play-overlay > * {
   position: relative;
   z-index: 10;
+  pointer-events: auto;
 }
 
 /* Simple play button */
@@ -1110,7 +1155,8 @@ header {
   .cover-frame:has(.cover-img.is-loaded) {
     animation: none;
   }
-  .js .cover-img {
+  /* Las portadas prioritarias (loading=eager, candidatas a LCP) no se ocultan */
+  .js .cover-img:not([loading="eager"]) {
     opacity: 0;
     transition: opacity 0.35s ease;
   }
@@ -1125,4 +1171,108 @@ header {
     .cover-frame { animation: none; }
     .js .cover-img { transition: none; }
   }
+}
+
+/* Movimiento reducido: sin marquee infinito, entradas escalonadas ni desplazamiento suave */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-content {
+    animation: none !important;
+  }
+}
+
+/* Botón ▶ por pista: siempre visible en táctil; con ratón aparece al pasar o al enfocar la fila */
+.track-play {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .track-play {
+    opacity: 0;
+  }
+  .group:hover .track-play,
+  .group:focus-within .track-play,
+  .track-play:focus-visible {
+    opacity: 1;
+  }
+}
+
+/* Sliders del reproductor: área táctil de 24 px de alto con línea visual fina de 4 px */
+.player-range {
+  --fill: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.player-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--fill), #4b5563 var(--fill));
+}
+.player-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: #4b5563;
+}
+.player-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: #fff;
+}
+.player-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.player-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.player-range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Enlace «Saltar al contenido»: oculto hasta recibir el foco con teclado */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 200;
+  padding: 0.75rem 1rem;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+/* Destino del foco programático (tabindex=-1): sin contorno */
+#contenido:focus {
+  outline: none;
 }

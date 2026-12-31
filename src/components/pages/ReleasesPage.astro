@@ -108,60 +108,46 @@ const epsSingles = releasesWithArtists.filter(
                         <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 stagger-children">
                             {albums.map((release, index) => (
                                 <div
-                                    class="release-card card-hover group"
-                                    style={`opacity: 0; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: ${index * 40}ms;`}
+                                    class:list={["release-card card-hover group relative", index >= 6 && "card-enter"]}
+                                    style={index >= 6 ? `animation-delay: ${(index - 6) * 40}ms;` : undefined}
                                 >
-                                    <a
-                                        href={getLocalizedPath(
-                                            `/releases/${release.slug}`,
-                                            Astro,
+                                    <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
+                                        <CoverImage release={release} alt="" sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" priority={index < 6} />
+                                        {release.tracks.length > 0 && (
+                                            <div class="play-overlay">
+                                                <button
+                                                    type="button"
+                                                    class="play-button-glass px-6 py-3 text-sm font-bold uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-white rounded-lg"
+                                                    data-track-id={release.tracks[0].id}
+                                                    data-track-title={release.tracks[0].title}
+                                                    data-track-artist={release.artists.map((a) => a.name).join(", ")}
+                                                    data-track-url={`/api/stream/${release.tracks[0].id}`}
+                                                    onclick="window.netlabel?.addToPlaylist?.({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl })"
+                                                    aria-label={`${t.releasesPlay}: ${release.title}, ${t.player.by} ${release.artists.map((a) => a.name).join(", ")}`}
+                                                >
+                                                    <span aria-hidden="true">▶</span> {t.releasesPlay}
+                                                </button>
+                                            </div>
                                         )}
-                                        class="block"
-                                    >
-                                        <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
-                                            <CoverImage release={release} sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" priority={index < 6} />
-                                            {release.tracks.length > 0 && (
-                                                <div class="play-overlay">
-                                                    <button
-                                                        class="play-button-glass px-6 py-3 text-sm font-bold uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-white rounded-lg"
-                                                        data-track-id={
-                                                            release.tracks[0].id
-                                                        }
-                                                        data-track-title={
-                                                            release.tracks[0]
-                                                                .title
-                                                        }
-                                                        data-track-artist={release.artists
-                                                            .map((a) => a.name)
-                                                            .join(", ")}
-                                                        data-track-url={`/api/stream/${release.tracks[0].id}`}
-                                                        onclick="event.stopPropagation(); if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
-                                                    >
-                                                        ▶ {t.releasesPlay}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div class="p-3 border-l-2 border-transparent group-hover:border-(--accent) transition-colors">
-                                            <p class="font-bold text-sm link-accent">
-                                                {release.title}
-                                            </p>
-                                            <p class="text-sm opacity-70 mt-1">
-                                                {release.artists
-                                                    .map((a) => a.name)
-                                                    .join(", ")}
-                                            </p>
-                                            <p class="text-xs font-mono mt-1 opacity-50 flex items-center gap-2">
-                                                <span class="badge">LP</span>
-                                                <span>
-                                                    {release.catalogNumber} ·{" "}
-                                                    {formatDate(
-                                                        release.releaseDate,
-                                                    )}
-                                                </span>
-                                            </p>
-                                        </div>
-                                    </a>
+                                    </div>
+                                    <div class="p-3 border-l-2 border-transparent group-hover:border-(--accent) group-focus-within:border-(--accent) transition-colors">
+                                        <p class="font-bold text-sm">
+                                            <a
+                                                href={getLocalizedPath(`/releases/${release.slug}`, Astro)}
+                                                class="link-accent after:absolute after:inset-0 after:z-[1] after:content-['']"
+                                            >{release.title}</a>
+                                        </p>
+                                        <p class="text-sm opacity-70 mt-1">
+                                            {release.artists.map((a) => a.name).join(", ")}
+                                        </p>
+                                        <p class="text-xs font-mono mt-1 flex items-center gap-2 text-(--text-secondary)">
+                                            <span class="badge">LP</span>
+                                            <span>
+                                                {release.catalogNumber} ·{" "}
+                                                {formatDate(release.releaseDate)}
+                                            </span>
+                                        </p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -183,67 +169,48 @@ const epsSingles = releasesWithArtists.filter(
                         <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4 stagger-children">
                             {epsSingles.map((release, index) => (
                                 <div
-                                    class="release-card card-hover group"
-                                    style={`opacity: 0; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: ${index * 40}ms;`}
+                                    class:list={["release-card card-hover group relative", index >= 6 && "card-enter"]}
+                                    style={index >= 6 ? `animation-delay: ${(index - 6) * 40}ms;` : undefined}
                                 >
-                                    <a
-                                        href={getLocalizedPath(
-                                            `/releases/${release.slug}`,
-                                            Astro,
-                                        )}
-                                        class="block"
-                                    >
-                                        <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
-                                            <CoverImage release={release} sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" priority={false} />
-                                            {release.tracks.length > 0 && (
-                                                <div class="play-overlay">
-                                                    <button
-                                                        class="play-button-glass px-6 py-3 text-sm font-bold uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-white rounded-lg"
-                                                        data-track-id={
-                                                            release.tracks[0].id
-                                                        }
-                                                        data-track-title={
-                                                            release.tracks[0]
-                                                                .title
-                                                        }
-                                                        data-track-artist={release.artists
-                                                            .map((a) => a.name)
-                                                            .join(", ")}
-                                                        data-track-url={`/api/stream/${release.tracks[0].id}`}
-                                                        onclick="event.stopPropagation(); if(window.netlabel) { window.netlabel.addToPlaylist({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl }) }"
-                                                    >
-                                                        ▶ {t.releasesPlay}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div class="p-3 border-l-2 border-transparent group-hover:border-(--accent) transition-colors">
-                                            <p class="font-bold text-sm link-accent">
-                                                {release.title}
-                                            </p>
-                                            <p class="text-sm opacity-70 mt-1">
-                                                {release.artists
-                                                    .map((a) => a.name)
-                                                    .join(", ")}
-                                            </p>
-                                            <p class="text-xs font-mono mt-1 opacity-50 flex items-center gap-2">
-                                                <span
-                                                    class="badge"
-                                                    style="background: var(--accent-secondary)"
+                                    <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
+                                        <CoverImage release={release} alt="" sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" priority={false} />
+                                        {release.tracks.length > 0 && (
+                                            <div class="play-overlay">
+                                                <button
+                                                    type="button"
+                                                    class="play-button-glass px-6 py-3 text-sm font-bold uppercase tracking-wider focus-visible:ring-2 focus-visible:ring-white rounded-lg"
+                                                    data-track-id={release.tracks[0].id}
+                                                    data-track-title={release.tracks[0].title}
+                                                    data-track-artist={release.artists.map((a) => a.name).join(", ")}
+                                                    data-track-url={`/api/stream/${release.tracks[0].id}`}
+                                                    onclick="window.netlabel?.addToPlaylist?.({ id: this.dataset.trackId, title: this.dataset.trackTitle, artist: this.dataset.trackArtist, url: this.dataset.trackUrl })"
+                                                    aria-label={`${t.releasesPlay}: ${release.title}, ${t.player.by} ${release.artists.map((a) => a.name).join(", ")}`}
                                                 >
-                                                    {release.type === "ep"
-                                                        ? "EP"
-                                                        : "SGL"}
-                                                </span>
-                                                <span>
-                                                    {release.catalogNumber} ·{" "}
-                                                    {formatDate(
-                                                        release.releaseDate,
-                                                    )}
-                                                </span>
-                                            </p>
-                                        </div>
-                                    </a>
+                                                    <span aria-hidden="true">▶</span> {t.releasesPlay}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div class="p-3 border-l-2 border-transparent group-hover:border-(--accent) group-focus-within:border-(--accent) transition-colors">
+                                        <p class="font-bold text-sm">
+                                            <a
+                                                href={getLocalizedPath(`/releases/${release.slug}`, Astro)}
+                                                class="link-accent after:absolute after:inset-0 after:z-[1] after:content-['']"
+                                            >{release.title}</a>
+                                        </p>
+                                        <p class="text-sm opacity-70 mt-1">
+                                            {release.artists.map((a) => a.name).join(", ")}
+                                        </p>
+                                        <p class="text-xs font-mono mt-1 flex items-center gap-2 text-(--text-secondary)">
+                                            <span class="badge" style="background: var(--accent-secondary); color: #000">
+                                                {release.type === "ep" ? "EP" : "SGL"}
+                                            </span>
+                                            <span>
+                                                {release.catalogNumber} ·{" "}
+                                                {formatDate(release.releaseDate)}
+                                            </span>
+                                        </p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -263,16 +230,4 @@ const epsSingles = releasesWithArtists.filter(
         </div>
     </section>
 
-    <style>
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    </style>
 </Layout>
