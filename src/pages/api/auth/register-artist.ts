@@ -3,6 +3,9 @@ import { users, artists, sessions } from '@/db/schema'
 import { eq, isNull } from 'drizzle-orm'
 import { scrypt, randomBytes } from 'crypto'
 import type { APIRoute } from 'astro'
+import { json, envOf, flag } from '@/lib/security'
+import { setSessionCookie, SESSION_MAX_AGE } from '@/lib/session'
+import { rateKey, isLimited, hit } from '@/lib/rate-limit'
 
 // Generate scrypt hash
 async function hashPassword(password: string): Promise<string> {
@@ -17,11 +20,35 @@ async function hashPassword(password: string): Promise<string> {
 }
 
 export const POST: APIRoute = async ({ request, locals, cookies }) => {
+  // Registro abierto desactivado por defecto: solo ALLOW_ARTIST_REGISTRATION="true" lo habilita
+  const env = envOf(locals)
+  if (!flag(env.ALLOW_ARTIST_REGISTRATION)) {
+    return json({ message: 'Not found' }, 404)
+  }
+
   try {
     const db = createDB(locals.db as any)
-    const body = await request.json()
+    let body: any
+    try {
+      body = await request.json()
+    } catch {
+      return json({ message: 'Invalid request' }, 400)
+    }
 
-    const { artistId, email, password } = body
+    const artistId = body?.artistId
+    const email = typeof body?.email === 'string' ? body.email.trim() : ''
+    const password = typeof body?.password === 'string' ? body.password : ''
+
+    if (!email.includes('@') || email.length > 254 || password.length < 12 || password.length > 1024) {
+      return json({ message: 'A valid email and a password of at least 12 characters are required' }, 400)
+    }
+
+    const kv = env.SESSION as KVNamespace | undefined
+    const rlKey = await rateKey('register-ip', request.headers.get('cf-connecting-ip') ?? 'unknown')
+    if (await isLimited(kv, rlKey, 5)) {
+      return json({ message: 'Too many attempts. Try again later.' }, 429)
+    }
+    await hit(kv, rlKey, 3600)
 
     // Validate artist exists
     const artist = await db
@@ -77,7 +104,7 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
 
     // Create session
     const sessionToken = randomBytes(32).toString('base64url')
-    const expiresAt = Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 7) // 7 days
+    const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE
 
     await db.insert(sessions).values({
       id: sessionToken,
@@ -85,28 +112,18 @@ export const POST: APIRoute = async ({ request, locals, cookies }) => {
       expiresAt: expiresAt,
     })
 
-    // Set session cookie (httpOnly: false for client-side access, can be improved later)
-    const response = new Response(JSON.stringify({
+    const response = json({
       success: true,
       message: 'Account created successfully',
-      user: { id: newUser.id, email: newUser.email, role: 'artist' }
-    }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      user: { id: newUser.id, email: newUser.email, role: 'artist' },
     })
 
-    cookies.set('netlabel_session', sessionToken, {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    })
+    setSessionCookie(cookies, sessionToken, request.url)
 
     return response
   } catch (error) {
     console.error('Artist registration error:', error)
-    return new Response(JSON.stringify({ message: 'Error creating account', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Error creating account' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

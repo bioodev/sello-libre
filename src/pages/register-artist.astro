@@ -3,6 +3,12 @@ import Layout from '@/layouts/Layout.astro'
 import { createDB } from '@/db'
 import { artists } from '@/db/schema'
 import { isNull, desc } from 'drizzle-orm'
+import { envOf, flag } from '@/lib/security'
+
+// Registro de artistas desactivado por defecto (ALLOW_ARTIST_REGISTRATION="true" para habilitarlo)
+if (!flag(envOf(Astro.locals).ALLOW_ARTIST_REGISTRATION)) {
+  return new Response('Not found', { status: 404 })
+}
 
 const db = createDB(Astro.locals.db)
 
@@ -63,7 +69,7 @@ const artistsData = await db
             type="password"
             name="password"
             required
-            minlength="8"
+            minlength="12"
             class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
             placeholder="At least 8 characters"
             autocomplete="new-password"
@@ -76,7 +82,7 @@ const artistsData = await db
             type="password"
             name="confirmPassword"
             required
-            minlength="8"
+            minlength="12"
             class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
             placeholder="Repeat password"
             autocomplete="new-password"

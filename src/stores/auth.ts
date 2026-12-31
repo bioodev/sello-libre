@@ -1,99 +1,66 @@
 import { atom } from 'nanostores'
 
 /**
- * Auth store - tracks if user is logged in
- * This store is shared across all components that need auth state
+ * Estado de sesión del cliente.
+ * La cookie de sesión es httpOnly (JavaScript no puede leerla), así que el estado se
+ * consulta al servidor con GET /api/auth/me.
  */
 
 // Store for logged-in state
 export const isLoggedIn = atom<boolean>(false)
 
-// Store for user data (optional, can be extended)
+// Store for user data
 export const user = atom<{ email?: string; role?: string } | null>(null)
 
-// Cache cookie check result to avoid repeated parsing
-let cachedCookieValue = ''
-let cachedHasSession = false
+type AuthResponse = { authenticated?: boolean; user?: { email?: string; role?: string } | null }
 
-/**
- * Check if session cookie exists (optimized with caching)
- */
-function hasSessionCookie(): boolean {
-  if (typeof document === 'undefined') return false
+let inFlight: Promise<void> | null = null
 
-  const currentCookie = document.cookie
+/** Consulta /api/auth/me y actualiza los stores (solo notifica si algo cambió). */
+export function refreshAuthState(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve()
+  if (inFlight) return inFlight
 
-  // Cache hit - avoid expensive includes() call
-  if (currentCookie === cachedCookieValue) {
-    return cachedHasSession
-  }
+  inFlight = fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
+    .then((res): Promise<AuthResponse> | AuthResponse =>
+      res.ok ? res.json() : { authenticated: false, user: null },
+    )
+    .then((data) => {
+      const authenticated = Boolean(data?.authenticated)
+      if (isLoggedIn.get() !== authenticated) isLoggedIn.set(authenticated)
+      user.set(authenticated ? (data.user ?? null) : null)
+    })
+    .catch(() => {
+      // Sin red: se conserva el último estado conocido
+    })
+    .finally(() => {
+      inFlight = null
+    })
 
-  // Cache miss - update cache
-  cachedCookieValue = currentCookie
-  cachedHasSession = currentCookie.includes('netlabel_session=')
-
-  return cachedHasSession
+  return inFlight
 }
 
-/**
- * Initialize auth state from cookies
- * Call this on app startup to sync with server session
- */
-export function initAuthState() {
-  isLoggedIn.set(hasSessionCookie())
-}
+// Compatibilidad con los nombres anteriores
+export const initAuthState = refreshAuthState
+export const checkAuthState = refreshAuthState
 
-/**
- * Check auth state and update store
- * Useful to call after login/logout actions
- */
-export function checkAuthState() {
-  const hasSession = hasSessionCookie()
-
-  // Only update if changed (prevents unnecessary re-renders)
-  if (isLoggedIn.get() !== hasSession) {
-    isLoggedIn.set(hasSession)
-  }
-}
-
-// Polling interval reference for cleanup
-let authCheckInterval: ReturnType<typeof setInterval> | null = null
 let isInitialized = false
 
 /**
- * Start auth state polling (event-based would be better, but cookies don't emit events)
- * Reduced frequency: 5s instead of 1s (80% less CPU usage)
- */
-function startAuthPolling() {
-  if (authCheckInterval) return // Already started
-
-  // Check every 5 seconds instead of 1 second (80% reduction in checks)
-  authCheckInterval = setInterval(checkAuthState, 5000)
-}
-
-/**
- * Stop auth state polling (for cleanup)
- */
-export function stopAuthPolling() {
-  if (authCheckInterval) {
-    clearInterval(authCheckInterval)
-    authCheckInterval = null
-  }
-}
-
-/**
- * Initialize the auth store (call this from a React component useEffect)
- * This prevents SSR/hydration issues by only initializing in the browser
+ * Inicializa el store (llamar desde un useEffect). Refresca al montar, en cada navegación
+ * de Astro (astro:page-load, que cubre login/logout) y al volver a la pestaña.
  */
 export function initializeAuthStore() {
   if (isInitialized || typeof document === 'undefined') return
-
   isInitialized = true
-  initAuthState()
-  startAuthPolling()
 
-  // Cleanup on page unload to prevent memory leaks
-  if (typeof window !== 'undefined') {
-    window.addEventListener('beforeunload', stopAuthPolling)
-  }
+  refreshAuthState()
+  document.addEventListener('astro:page-load', () => void refreshAuthState())
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void refreshAuthState()
+  })
+}
+
+export function stopAuthPolling() {
+  // Ya no hay sondeo; se mantiene por compatibilidad
 }

@@ -86,7 +86,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
       role: 'admin',
     })
 
-    return json({ success: true, message: 'Admin user created', email }, 201)
+    return json({ success: true, message: 'Admin user created' }, 201)
   } catch (error) {
     console.error('Init error:', error)
     return json({ message: 'Internal server error' }, 500)

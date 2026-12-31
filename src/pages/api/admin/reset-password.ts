@@ -1,5 +1,5 @@
 import { createDB } from '@/db'
-import { users } from '@/db/schema'
+import { users, sessions } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { scrypt, randomBytes } from 'crypto'
 import type { APIRoute } from 'astro'
@@ -27,12 +27,23 @@ export const POST: APIRoute = async ({ request, locals }) => {
       })
     }
 
+    if (typeof email !== 'string' || typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 1024) {
+      return new Response(JSON.stringify({ message: 'newPassword must be a string of at least 12 characters' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
     const db = createDB(locals.db as any)
     const passwordHash = await hashPassword(newPassword)
 
     await db.update(users)
       .set({ passwordHash })
       .where(eq(users.email, email))
+
+    // Cierra todas las sesiones abiertas de esa cuenta
+    const [target] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1)
+    if (target) await db.delete(sessions).where(eq(sessions.userId, target.id))
 
     return new Response(JSON.stringify({
       success: true,
@@ -43,7 +54,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     })
   } catch (error) {
     console.error('Reset password error:', error)
-    return new Response(JSON.stringify({ message: 'Internal server error', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Internal server error' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

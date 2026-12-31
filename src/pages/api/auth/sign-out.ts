@@ -2,12 +2,13 @@ import type { APIRoute } from 'astro'
 import { createDB } from '@/db'
 import { sessions } from '@/db/schema'
 import { eq } from 'drizzle-orm'
+import { SESSION_COOKIE, clearSessionCookie } from '@/lib/session'
 
+// Solo POST: un GET con efectos secundarios permitiría cerrar la sesión desde otro sitio
+// (<img src="/api/auth/sign-out">). El middleware valida además el origen.
 export const POST: APIRoute = async ({ cookies, locals, redirect }) => {
-  // Get session token before clearing cookie
-  const sessionToken = cookies.get('netlabel_session')?.value
+  const sessionToken = cookies.get(SESSION_COOKIE)?.value
 
-  // Delete session from database
   if (sessionToken && locals.db) {
     try {
       const db = createDB(locals.db as any)
@@ -17,32 +18,7 @@ export const POST: APIRoute = async ({ cookies, locals, redirect }) => {
     }
   }
 
-  // Clear the session cookie
-  cookies.delete('netlabel_session', {
-    path: '/',
-  })
+  clearSessionCookie(cookies)
 
-  return redirect('/')
-}
-
-export const GET: APIRoute = async ({ cookies, locals, redirect }) => {
-  // Get session token before clearing cookie
-  const sessionToken = cookies.get('netlabel_session')?.value
-
-  // Delete session from database
-  if (sessionToken && locals.db) {
-    try {
-      const db = createDB(locals.db as any)
-      await db.delete(sessions).where(eq(sessions.id, sessionToken))
-    } catch (error) {
-      console.error('Error deleting session from DB:', error)
-    }
-  }
-
-  // Clear the session cookie
-  cookies.delete('netlabel_session', {
-    path: '/',
-  })
-
-  return redirect('/')
+  return redirect('/', 303)
 }

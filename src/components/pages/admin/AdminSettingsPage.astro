@@ -5,9 +5,8 @@ import { siteSettings } from "@/db/schema";
 import SettingsForm from "@/components/admin/SettingsForm";
 import { getTranslations, getLocalizedPath } from "@/i18n/utils";
 
-// Double check authentication
-const sessionToken = Astro.cookies.get("netlabel_session")?.value;
-if (!Astro.locals.user || !sessionToken) {
+// Double check authentication (la cookie es httpOnly; el middleware ya resolvió la sesión)
+if (!Astro.locals.user || Astro.locals.user.role !== "admin") {
     return Astro.redirect(getLocalizedPath("/login", Astro));
 }
 
