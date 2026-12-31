@@ -23,6 +23,7 @@
     "import:pueblo-nuevo": "curl -X POST http://localhost:8788/api/admin/import/pueblo-nuevo",
     "import:netlabel": "echo 'Usage: curl -X POST <site-url>/api/admin/import/netlabel -d @<json-file>'",
     "thumbs:generate": "node scripts/generate-cover-thumbs.mjs",
+    "og:build": "node scripts/build-og.mjs",
     "typecheck": "tsc --noEmit",
     "audit:osv": "osv-scanner scan source -r ."
   },
