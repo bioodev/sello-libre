@@ -1,4 +1,5 @@
 ---
+import CoverImage from "@/components/CoverImage.astro";
 import Layout from "@/layouts/Layout.astro";
 import { createDB } from "@/db";
 import { releases, artists, releaseArtists, tracks } from "@/db/schema";
@@ -81,6 +82,8 @@ const moreReleases = await db
         catalogNumber: releases.catalogNumber,
         title: releases.title,
         coverUrl: releases.coverUrl,
+        coverThumbUrl: releases.coverThumbUrl,
+        coverMediumUrl: releases.coverMediumUrl,
         releaseDate: releases.releaseDate,
         type: releases.type,
     })
@@ -152,14 +155,7 @@ function getTypeLabel(type: string) {
                         <div
                             class="relative overflow-hidden border border-black aspect-square mb-4 md:mb-6 max-w-[400px] mx-auto md:mx-0"
                         >
-                            <img
-                                src={release.coverUrl ||
-                                    "/placeholder-cover.svg"}
-                                alt={release.title}
-                                width="600"
-                                height="600"
-                                class="w-full h-full object-cover"
-                            />
+                            <CoverImage release={release} sizes="(max-width: 400px) 100vw, 400px" priority={true} variant="medium" />
                         </div>
 
                         <div class="border-t border-black pt-4 md:pt-6">
@@ -327,17 +323,7 @@ function getTypeLabel(type: string) {
                                             class="group"
                                         >
                                             <div class="relative overflow-hidden border border-black aspect-square">
-                                                <img
-                                                    src={
-                                                        rel.coverUrl ||
-                                                        "/placeholder-cover.svg"
-                                                    }
-                                                    alt={rel.title}
-                                                    width="400"
-                                                    height="400"
-                                                    class="w-full h-full object-cover"
-                                                    loading="lazy"
-                                                />
+                                                <CoverImage release={rel} sizes="(min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw" priority={false} />
                                             </div>
                                             <div class="p-2 md:p-3">
                                                 <p class="font-bold text-xs md:text-sm leading-tight">

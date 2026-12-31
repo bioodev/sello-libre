@@ -1,4 +1,5 @@
 ---
+import CoverImage from "@/components/CoverImage.astro";
 import Layout from '@/layouts/Layout.astro'
 import { createDB } from '@/db'
 import { releases, artists, releaseArtists, tracks, siteSettings } from '@/db/schema'
@@ -39,6 +40,8 @@ const releasesData = await db
     catalogNumber: releases.catalogNumber,
     title: releases.title,
     coverUrl: releases.coverUrl,
+    coverThumbUrl: releases.coverThumbUrl,
+    coverMediumUrl: releases.coverMediumUrl,
     releaseDate: releases.releaseDate,
     type: releases.type,
   })
@@ -108,14 +111,7 @@ const releasesList = releasesWithArtists
           <div class="release-card card-hover group" style={`opacity: 0; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: ${index * 50}ms;`}>
             <a href={locale === 'en' ? `/en/releases/${release.slug}` : `/releases/${release.slug}`} class="block">
               <div class="relative overflow-hidden border-2 border-current aspect-square corner-accent">
-                <img
-                  src={release.coverUrl || '/placeholder-cover.svg'}
-                  alt={release.title}
-                  width="400"
-                  height="400"
-                  class="w-full h-full object-cover"
-                  loading="lazy"
-                />
+                <CoverImage release={release} sizes="(min-width: 1280px) 17vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" priority={index < 6} />
                 {release.tracks.length > 0 && (
                   <div class="play-overlay">
                     <button

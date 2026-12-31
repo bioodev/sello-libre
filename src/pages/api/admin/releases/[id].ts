@@ -55,6 +55,8 @@ export const PUT: APIRoute = async ({ request, locals }) => {
         releaseDate: releaseDateTimestamp,
         descriptionMarkdown,
         coverUrl,
+        // Portada cambiada: las miniaturas generadas ya no valen (se regeneran con npm run thumbs:generate)
+        ...(coverUrl !== existing[0].coverUrl ? { coverThumbUrl: null, coverMediumUrl: null } : {}),
         updatedAt: sql`strftime('%s', 'now')`,
       })
       .where(eq(releases.id, Number(id)))
