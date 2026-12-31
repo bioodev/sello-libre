@@ -3,6 +3,7 @@
 ## Referencia
 
 - [context.md](context.md): propósito, audiencia, alcance y glosario.
+- [design.md](design.md): sistema de diseño y pantallas del panel de administración.
 - [architecture.md](architecture.md): componentes, datos, dependencias e infraestructura.
 - [arquitectura.trama](arquitectura.trama): fuente del diagrama (`img/arquitectura.svg`).
 
