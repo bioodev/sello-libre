@@ -526,6 +526,21 @@ done
 
 ---
 
+### Miniaturas de portadas (migración 0011)
+
+Tras desplegar el código que usa `cover_thumb_url` / `cover_medium_url`, aplica la migración y genera
+las miniaturas (necesita `wrangler login`; el script usa `sharp` desde `devDependencies`):
+
+```bash
+npm run db:migrate:prod
+npm run thumbs:generate -- --remote --dry-run   # revisar qué se procesará
+npm run thumbs:generate -- --remote
+```
+
+Es idempotente: solo procesa portadas sin miniaturas (`--force` regenera todas, `--limit N` acota).
+Repítelo después de importar lanzamientos nuevos; hasta entonces el sitio usa la miniatura de
+archive.org como respaldo. Detalle en [architecture.md](architecture.md#imágenes-de-portada).
+
 ## Dominios Personalizados
 
 ### Paso 1: Agregar dominio

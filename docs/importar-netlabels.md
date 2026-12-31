@@ -285,3 +285,14 @@ jq '.totalItems, .totalAudioFiles' docs/textone-netlabel_full.json
 # 5. Verificar
 curl https://mi-sitio.pages.dev/releases
 ```
+
+## Después de importar: miniaturas de portadas
+
+Las portadas importadas apuntan al JPG original de archive.org (varios MB). Tras importar, genera
+las miniaturas WebP propias:
+
+```bash
+npm run thumbs:generate -- --remote
+```
+
+Ver [architecture.md](architecture.md#imágenes-de-portada).

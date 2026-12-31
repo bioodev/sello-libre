@@ -7,6 +7,7 @@ Guía operativa para agentes que trabajan en Sello Libre. El detalle está en [d
 ```bash
 npm install
 npm run db:migrate      # migraciones D1 locales
+npm run thumbs:generate # miniaturas WebP de portadas (local; -- --remote en producción)
 npm run db:seed         # datos ficticios (scripts/seed.sql)
 npm run dev             # Astro en http://localhost:8788 (R2 remoto: requiere wrangler login)
 npm run build           # compila a dist/ (debe pasar antes de cada commit)

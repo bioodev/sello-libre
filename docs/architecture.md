@@ -85,8 +85,9 @@ con Workers.
 
 ## Datos
 
-Esquema en `src/db/schema.ts`, migraciones en `migrations/0001`–`0010`.
+Esquema en `src/db/schema.ts`, migraciones en `migrations/0001`–`0011`.
 
+- `releases` guarda también `cover_thumb_url` (WebP 400 px) y `cover_medium_url` (WebP 800 px), migración 0011; ver «Imágenes de portada».
 - `artists`, `releases`, `release_artists` (N:M con rol), `tracks`.
 - `users` (roles `admin` y `artist`), `sessions`.
 - `site_settings`: identidad, textos, SEO, redes, logo y atribución del catálogo (`catalog_attribution`, `catalog_attribution_url`, migración 0010), editable desde `/admin/settings`. La atribución se muestra en el pie y en «Acerca de» solo si no está vacía; la URL pasa por `safeHttpUrl` (solo http/https).
@@ -99,6 +100,39 @@ Esquema en `src/db/schema.ts`, migraciones en `migrations/0001`–`0010`.
 formato que produce `scripts/scrape-netlabel.py` desde una colección de archive.org. Crea artistas,
 lanzamientos y pistas con `fallback_url` apuntando a archive.org. `migrate-to-r2` copia después el
 audio a R2 sin borrar el respaldo. La muestra incluida está en `src/data/pueblo-nuevo-muestra.json`.
+
+## Imágenes de portada
+
+Las portadas originales (JPG de archive.org de 3 MB) no se sirven en las rejillas. `scripts/generate-cover-thumbs.mjs`
+(`npm run thumbs:generate`) descarga cada original (solo archive.org y subdominios, o R2 si ya está en
+`/api/files/`), genera WebP cuadrados de 400 y 800 px con `sharp`, los sube a R2 como
+`covers/thumbs/<slug>-400.webp` y `-800.webp` y guarda las rutas `/api/files/...` en `releases`. Por
+defecto opera en local; con `--remote` en producción. Opciones: `--dry-run`, `--limit N`, `--force`.
+
+`src/components/CoverImage.astro` elige `miniatura 400 > 800 > miniatura de archive.org
+(services/img/<id>, 180 px) > original > placeholder`, con `srcset` 400w/800w y `sizes` según las
+columnas de cada rejilla. La página del lanzamiento usa la de 800 px (`variant="medium"`). Solo los
+primeros 6 elementos de cada rejilla son `priority` (eager + `fetchpriority=high`). El contenedor
+`.cover-frame` muestra un skeleton con pulso; un script global en `Layout.astro` marca `is-loaded`
+(fade-in), cae al placeholder SVG si la imagen falla y se re-ejecuta en `astro:page-load`. Con
+`prefers-reduced-motion` no hay pulso ni fade, y sin JS (sin clase `js` en `<html>`) la imagen se ve
+siempre. La CSP (`img-src 'self' data: blob: https:`) no necesita cambios.
+
+Portadas nuevas (importación o subida): no se generan miniaturas automáticamente (Workers no ejecuta
+`sharp`); tras importar hay que correr `npm run thumbs:generate -- --remote`. Mientras tanto se usa el
+respaldo de archive.org. Al cambiar `cover_url` desde el panel (`PUT /api/admin/releases/[id]`) se
+borran las miniaturas para que se regeneren. Las imágenes de artistas (`artists.image_url`) las sube
+el administrador y no vienen de archive.org, así que no tienen miniaturas propias (usan el mismo
+componente para skeleton y fallback).
+
+## Navegación y precarga
+
+`Layout.astro` usa `<ClientRouter />` (antes `<ViewTransitions />`, obsoleto); el reproductor sigue
+persistiendo con `transition:persist` y el script de tema reaplica la clase `dark` y `js` en
+`astro:before-swap`. `astro.config.mjs` define `prefetch: { prefetchAll: true, defaultStrategy: 'hover' }`.
+Los enlaces a `/admin`, `/login`, `/artist`, `/api` (también bajo `/en`) y con `download` llevan
+`data-astro-prefetch="false"` (en el markup de `NavbarAuth` y por un script global para el resto).
+`experimental.clientPrerender` se mantiene; es compatible con Astro 5.16.
 
 ## Dependencias principales
 
