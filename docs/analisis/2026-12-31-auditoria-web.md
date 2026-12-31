@@ -38,6 +38,36 @@ Diagnósticos principales:
 
 Lo más grave en accesibilidad: **anclas anidadas** en las tarjetas de la home. El parser HTML las rompe y deja 24 enlaces vacíos (`link-name`). El botón «Escuchar» de cada tarjeta es **inalcanzable con teclado**. El menú móvil no gestiona el foco. Los `dark:` de Tailwind siguen el SO y no el selector de tema del sitio.
 
+## 1b. Estado de los hallazgos (actualizado tras las correcciones)
+
+Verificado en local (`wrangler pages dev`, D1 local, sin tocar producción). Lighthouse A11y después: `/` móvil **100** (antes 83), `/` escritorio **100** (87), `/releases/orilla` móvil **100** (92). SEO sigue en 69 por el noindex deliberado del modo demo. Comprobado a mano: Tab llega al botón «Escuchar ahora» y lo muestra; menú móvil a 375 px (aria-expanded, foco dentro, `inert`, Esc devuelve el foco); tema oscuro con SO claro y tema claro con SO oscuro; `prefers-reduced-motion` (sin marquee, sin entradas, scroll auto); reproductor (región, aria-live, movimiento con flechas, sliders de 24 px).
+
+| Id | Estado | Commit |
+|---|---|---|
+| C1 anclas anidadas | corregido (enlace estirado en Home, Artista, Lanzamientos) | b443bbe |
+| C2 botón escuchar por teclado | corregido (solo opacity, `:focus-within`, visible en `hover:none`) | b443bbe |
+| A1 variante `dark` | corregido | b443bbe |
+| A2 colores fijos de ReleasePage | corregido (variables del tema); admin y formularios admin pendientes | b443bbe |
+| A3 menú móvil | corregido | 40a3f37 |
+| A4 skip link / `main#contenido` | corregido (foco a main tras navegar) | 40a3f37 |
+| A5 reduced motion | corregido | b443bbe |
+| A6 LCP / TTFB | corregido: sin opacity:0 en primera fila, fuentes por `<link>`, consultas de la home 48 a 2, `auth/me` diferido. Sin remedir LCP en emulación | b443bbe, 40a3f37 |
+| A7 reproductor | corregido (safe areas, teclado, aria-live, sliders, i18n, compacto en móvil); `window.netlabel?.addToPlaylist?.` en los `onclick` | 236ba31, b443bbe |
+| A8 ▶ por pista en táctil | corregido | b443bbe |
+| A9 Modal / login | corregido (`Modal`, `LoginModal`, `login.astro`) | f874e06 |
+| M1 aria-label con texto visible | corregido | b443bbe, 40a3f37 |
+| M2 contraste (insignias, btn-accent) | corregido | b443bbe |
+| M3 iconos falsos del pie | corregido | f874e06 |
+| M4 objetivos táctiles | corregido en cabecera, enlaces de artista y player | b443bbe, 40a3f37 |
+| M5 i18n | parcial: ReleasePage, ArtistsPage, menú, player, login, título/meta de `/en/`; pendiente ArtistPage, admin, resto de páginas |  40a3f37 |
+| M6 fuentes | corregido (preconnect + link con swap; no autoalojadas) | 40a3f37 |
+| M7 theme-color | corregido (metas con media y actualización al cambiar tema); `manifest.json` sin tocar | 40a3f37 |
+| M8 encabezados / `…` | parcial: «Release Info» ya no es h3, `tabular-nums`, `alt=""` en tarjetas; pendiente `…` en admin | b443bbe |
+| M9 service worker | parcial: quitado `console.log`; estrategia de `/` pendiente | 40a3f37 |
+| M10 `transition: all` | pendiente | |
+| B1-B7 | pendientes (B4 parcial: `touch-action: manipulation` global y `overscroll-contain` en lista del player; B6 parcial: `auth/me` diferido) | |
+| Trabajo mayor: admin, `alert()`, cache en el borde, `client:idle`, autoalojar fuentes | pendiente | |
+
 ## 2. Hallazgos priorizados
 
 ### CRÍTICO
