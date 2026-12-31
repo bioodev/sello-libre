@@ -9,6 +9,8 @@ import YouTubeVideos from "@/components/YouTubeVideos";
 
 const db = createDB(Astro.locals.db);
 const { slug } = Astro.params;
+// Borradores, ocultos y borrados solo los ve un admin
+const isAdmin = Astro.locals.user?.role === "admin";
 
 // i18n
 const t = getTranslations(Astro);
@@ -18,7 +20,11 @@ const locale = getLocale(Astro);
 const artistData = await db
     .select()
     .from(artists)
-    .where(eq(artists.slug, slug))
+    .where(
+        isAdmin
+            ? eq(artists.slug, slug)
+            : and(eq(artists.slug, slug), isNull(artists.deletedAt)),
+    )
     .limit(1);
 
 if (artistData.length === 0) {
@@ -41,7 +47,13 @@ const artistReleases = await db
     .from(releaseArtists)
     .innerJoin(releases, eq(releaseArtists.releaseId, releases.id))
     .where(
-        and(eq(releaseArtists.artistId, artist.id), isNull(releases.deletedAt)),
+        isAdmin
+            ? and(eq(releaseArtists.artistId, artist.id), isNull(releases.deletedAt))
+            : and(
+                  eq(releaseArtists.artistId, artist.id),
+                  isNull(releases.deletedAt),
+                  eq(releases.status, "published"),
+              ),
     )
     .orderBy(desc(releases.releaseDate));
 

@@ -2,12 +2,14 @@
 import Layout from "@/layouts/Layout.astro";
 import { createDB } from "@/db";
 import { releases, artists, releaseArtists, tracks } from "@/db/schema";
-import { eq, isNull, desc } from "drizzle-orm";
+import { eq, isNull, desc, and } from "drizzle-orm";
 import { getTranslations, getLocale, getLocalizedPath } from "@/i18n/utils";
 import Markdown from "@/components/ui/Markdown.astro";
 
 const db = createDB(Astro.locals.db);
 const { slug } = Astro.params;
+// Borradores, ocultos y borrados solo los ve un admin
+const isAdmin = Astro.locals.user?.role === "admin";
 
 // i18n
 const t = getTranslations(Astro);
@@ -17,7 +19,15 @@ const locale = getLocale(Astro);
 const releaseData = await db
     .select()
     .from(releases)
-    .where(eq(releases.slug, slug))
+    .where(
+        isAdmin
+            ? eq(releases.slug, slug)
+            : and(
+                  eq(releases.slug, slug),
+                  eq(releases.status, "published"),
+                  isNull(releases.deletedAt),
+              ),
+    )
     .limit(1);
 
 if (releaseData.length === 0) {
@@ -65,7 +75,15 @@ const moreReleases = await db
     })
     .from(releaseArtists)
     .innerJoin(releases, eq(releaseArtists.releaseId, releases.id))
-    .where(eq(releaseArtists.artistId, releaseArtistsData[0]?.id || 0))
+    .where(
+        isAdmin
+            ? eq(releaseArtists.artistId, releaseArtistsData[0]?.id || 0)
+            : and(
+                  eq(releaseArtists.artistId, releaseArtistsData[0]?.id || 0),
+                  eq(releases.status, "published"),
+                  isNull(releases.deletedAt),
+              ),
+    )
     .orderBy(desc(releases.releaseDate))
     .limit(6);
 
