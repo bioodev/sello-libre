@@ -6,20 +6,6 @@ import { eq, isNull, desc, count } from 'drizzle-orm'
 
 const db = createDB(Astro.locals.db)
 
-// Get artist ID from session (would need middleware to populate)
-// For now, we'll get it from localStorage cookie/session
-const sessionCookie = Astro.cookies.get('netlabel_session')?.value
-
-// Fetch current user (we'll need to validate session and get user)
-// For now, placeholder logic - in production this would come from secure middleware
-let currentUser = null
-let artistId = null
-
-if (sessionCookie) {
-  // In production, validate session and get user from DB
-  // For now, we'll use client-side JavaScript to show content based on role
-}
-
 // Placeholder - in production, get from validated session
 const artistReleasesData = []
 const stats = { releases: 0, tracks: 0 }
@@ -72,6 +58,9 @@ const stats = { releases: 0, tracks: 0 }
 </Layout>
 
 <script is:inline>
+  // Escapa texto de la API antes de insertarlo con innerHTML (evita XSS por títulos)
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+
   // Load artist's releases from API
   async function loadArtistReleases() {
     try {
@@ -85,20 +74,20 @@ const stats = { releases: 0, tracks: 0 }
         container.innerHTML = data.releases.map((release: any) => `
           <div class="flex items-center gap-4 p-4 border border-black hover:bg-gray-50 transition-colors">
             <img
-              src="${release.coverUrl || '/placeholder-cover.svg'}"
-              alt="${release.title}"
+              src="${esc(release.coverUrl || '/placeholder-cover.svg')}"
+              alt="${esc(release.title)}"
               class="w-16 h-16 object-cover border border-black"
             />
             <div class="flex-1">
               <div class="flex items-center gap-2">
-                <h3 class="font-bold">${release.title}</h3>
+                <h3 class="font-bold">${esc(release.title)}</h3>
                 <span class="px-2 py-0.5 text-xs font-medium border rounded-full ${getStatusBadgeClass(release.status)}">
                   ${getStatusLabel(release.status)}
                 </span>
               </div>
-              <p class="text-sm text-gray-500">${release.catalogNumber}</p>
+              <p class="text-sm text-gray-500">${esc(release.catalogNumber)}</p>
               <div class="flex gap-3 mt-1 text-xs text-gray-400">
-                <span>${release.type}</span>
+                <span>${esc(release.type)}</span>
                 <span>${release.trackCount} tracks</span>
               </div>
             </div>
@@ -110,7 +99,7 @@ const stats = { releases: 0, tracks: 0 }
                 Edit
               </a>
               <a
-                href="/releases/${release.slug}"
+                href="/releases/${esc(release.slug)}"
                 target="_blank"
                 class="px-3 py-1.5 text-sm border border-black bg-white text-black hover:bg-gray-100 transition-colors"
               >

@@ -1,4 +1,5 @@
 ---
+import { jsonForScript } from '@/lib/security'
 /**
  * JSON-LD Structured Data Component
  * Adds schema.org markup for SEO and rich snippets
@@ -112,4 +113,4 @@ function generateJsonLd(type: string, data: Record<string, any>) {
 }
 ---
 
-<Fragment set:html={`<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`} />
+<Fragment set:html={`<script type="application/ld+json">${jsonForScript(jsonLd)}</script>`} />

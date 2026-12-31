@@ -2,6 +2,32 @@ import { createDB } from '@/db'
 import { siteSettings } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
+import { json, safeHttpUrl } from '@/lib/security'
+
+const URL_FIELDS = ['soundcloudUrl', 'bandcampUrl', 'instagramUrl', 'twitterUrl', 'youtubeUrl', 'spotifyUrl', 'discordUrl', 'telegramUrl'] as const
+const TEXT_LIMITS: Record<string, number> = {
+  siteName: 200, slogan: 300, description: 5000, story: 20000, metaTitle: 300,
+  metaDescription: 600, metaKeywords: 600, contactEmail: 254, footerText: 500, marqueeText: 500,
+}
+
+/** Valida la entrada: URLs solo http(s), logo/favicon http(s) o ruta propia, textos acotados. */
+function validateSettings(data: any): string | null {
+  if (!data || typeof data !== 'object') return 'Invalid body'
+  if (data.siteUrl != null && data.siteUrl !== '' && !safeHttpUrl(data.siteUrl)) return 'siteUrl must be an http(s) URL'
+  for (const f of URL_FIELDS) {
+    if (data[f] != null && data[f] !== '' && !safeHttpUrl(data[f])) return `${f} must be an http(s) URL`
+  }
+  for (const f of ['logoUrl', 'faviconUrl']) {
+    const v = data[f]
+    if (v != null && v !== '' && !safeHttpUrl(v) && !(typeof v === 'string' && v.startsWith('/') && !v.startsWith('//'))) {
+      return `${f} must be an http(s) URL or a site path`
+    }
+  }
+  for (const [f, max] of Object.entries(TEXT_LIMITS)) {
+    if (data[f] != null && (typeof data[f] !== 'string' || data[f].length > max)) return `${f} is invalid or too long`
+  }
+  return null
+}
 
 // GET site settings
 export const GET: APIRoute = async ({ locals }) => {
@@ -45,7 +71,7 @@ export const GET: APIRoute = async ({ locals }) => {
     })
   } catch (error) {
     console.error('Get settings error:', error)
-    return new Response(JSON.stringify({ message: 'Error fetching settings', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Error fetching settings' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })
@@ -62,6 +88,8 @@ export const PUT: APIRoute = async ({ locals, request }) => {
   try {
     const db = createDB(locals.db as any)
     const data = await request.json()
+    const invalid = validateSettings(data)
+    if (invalid) return json({ message: invalid }, 400)
 
     // Check if settings exist (should always be id=1)
     const existing = await db
@@ -141,7 +169,7 @@ export const PUT: APIRoute = async ({ locals, request }) => {
     }
   } catch (error) {
     console.error('Update settings error:', error)
-    return new Response(JSON.stringify({ message: 'Error updating settings', error: String(error) }), {
+    return new Response(JSON.stringify({ message: 'Error updating settings' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
     })

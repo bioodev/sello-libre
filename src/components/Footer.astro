@@ -2,6 +2,7 @@
 import { createDB } from '@/db'
 import { siteSettings } from '@/db/schema'
 import { getTranslations, getLocale, getLocalizedPath } from '@/i18n/utils'
+import { safeHttpUrl } from '@/lib/security'
 
 interface Props {
   siteName?: string
@@ -18,7 +19,21 @@ const settingsData = await db
   .from(siteSettings)
   .limit(1)
 
-const settings = settingsData[0]
+const rawSettings = settingsData[0]
+// Enlaces de redes: solo http(s) (evita javascript:, data:, ...)
+const settings = rawSettings
+  ? {
+      ...rawSettings,
+      discordUrl: safeHttpUrl(rawSettings.discordUrl),
+      telegramUrl: safeHttpUrl(rawSettings.telegramUrl),
+      bandcampUrl: safeHttpUrl(rawSettings.bandcampUrl),
+      soundcloudUrl: safeHttpUrl(rawSettings.soundcloudUrl),
+      spotifyUrl: safeHttpUrl(rawSettings.spotifyUrl),
+      youtubeUrl: safeHttpUrl(rawSettings.youtubeUrl),
+      instagramUrl: safeHttpUrl(rawSettings.instagramUrl),
+      twitterUrl: safeHttpUrl(rawSettings.twitterUrl),
+    }
+  : rawSettings
 
 const {
   siteName = 'Sello Libre',

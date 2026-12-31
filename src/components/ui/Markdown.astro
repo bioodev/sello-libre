@@ -1,13 +1,16 @@
 ---
+import { sanitizeHtml } from '@/lib/sanitize'
+
 interface Props {
   content: string
   class?: string
 }
 
 const { content, class: className = '' } = Astro.props
+const safeContent = sanitizeHtml(content)
 ---
 
-<article class={['prose prose-sm max-w-none', ...className]} set:html={content} />
+<article class={['prose prose-sm max-w-none', ...className]} set:html={safeContent} />
 
 <style>
   .prose {
