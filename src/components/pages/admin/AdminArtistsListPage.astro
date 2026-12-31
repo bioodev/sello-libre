@@ -1,10 +1,10 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AdminShell from "@/components/admin/AdminShell.astro";
+import AdminIcon from "@/components/admin/AdminIcon.astro";
 import { createDB } from "@/db";
 import { artists, releases, releaseArtists } from "@/db/schema";
 import { isNull, desc, eq } from "drizzle-orm";
 import { getTranslations, getLocalizedPath } from "@/i18n/utils";
-import AdminUiHost from "@/components/admin/AdminUiHost.astro";
 
 const db = createDB(Astro.locals.db);
 const t = getTranslations(Astro);
@@ -41,105 +41,87 @@ const artistsWithCounts = await Promise.all(
 );
 ---
 
-<Layout title={t.adminUi.manageArtistsTitle}>
-    <AdminUiHost />
-    <section class="section">
-        <div class="container">
-            <div
-                class="flex items-center justify-between mb-8 pb-4 border-b-2 border-current"
-            >
-                <div>
-                    <p class="font-mono text-xs uppercase opacity-50 mb-1">
-                        {t.adminUi.artistManagement}
-                    </p>
-                    <h1
-                        class="font-display text-4xl md:text-5xl tracking-tight"
-                    >
-                        {t.admin.artists}
-                    </h1>
-                </div>
-                <a
-                    href={getLocalizedPath("/admin/artists/new", Astro)}
-                    class="btn-brutalist btn-accent"
-                >
-                    + {t.admin.newArtist}
+<AdminShell
+    title={t.adminUi.manageArtistsTitle}
+    heading={t.admin.artists}
+    eyebrow={t.adminUi.artistManagement}
+    ui
+>
+    <a slot="actions" href={getLocalizedPath("/admin/artists/new", Astro)} class="adm-btn adm-btn-primary">
+        <AdminIcon name="plus" size={16} />
+        {t.admin.newArtist}
+    </a>
+
+    {
+        artistsWithCounts.length > 0 && (
+            <ul class="grid gap-3 list-none">
+                {artistsWithCounts.map((artist) => (
+                    <li class="adm-row">
+                        <img
+                            src={artist.imageUrl || "/placeholder-artist.svg"}
+                            alt=""
+                            width="64"
+                            height="64"
+                            loading="lazy"
+                            class="adm-thumb"
+                        />
+                        <div class="min-w-0 flex-1 basis-48">
+                            <h2 class="font-bold text-lg leading-tight break-words">{artist.name}</h2>
+                            <p class="text-sm text-(--text-secondary)">
+                                {t.adminUi.releasesCount.replace("{count}", String(artist.releaseCount))}
+                            </p>
+                        </div>
+                        <div class="adm-actions">
+                            <a
+                                href={getLocalizedPath(`/artists/${artist.slug}`, Astro)}
+                                target="_blank"
+                                rel="noopener"
+                                class="adm-btn adm-btn-sm"
+                            >
+                                {t.adminUi.view}
+                                <span class="sr-only">
+                                    {artist.name} {t.a11y.newTab}
+                                </span>
+                            </a>
+                            <a
+                                href={getLocalizedPath(`/admin/artists/${artist.id}/edit`, Astro)}
+                                class="adm-btn adm-btn-sm"
+                            >
+                                {t.admin.edit}
+                                <span class="sr-only">{artist.name}</span>
+                            </a>
+                            <button
+                                type="button"
+                                class="adm-btn adm-btn-sm adm-btn-danger"
+                                data-artist-id={artist.id}
+                                data-artist-name={artist.name}
+                                data-confirm-title={t.adminUi.deleteArtistTitle}
+                                data-confirm-message={t.adminUi.deleteArtistMessage.replace("{name}", artist.name)}
+                                data-error-message={t.adminUi.deleteArtistError}
+                                onclick="deleteArtist(this)"
+                            >
+                                {t.admin.delete}
+                                <span class="sr-only">{artist.name}</span>
+                            </button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        )
+    }
+
+    {
+        artistsWithCounts.length === 0 && (
+            <div class="adm-empty">
+                <AdminIcon name="artists" size={32} />
+                <p class="font-mono text-sm uppercase">{t.adminUi.noArtists}</p>
+                <a href={getLocalizedPath("/admin/artists/new", Astro)} class="adm-btn adm-btn-primary">
+                    {t.admin.newArtist}
                 </a>
             </div>
-
-            <div class="space-y-3">
-                {
-                    artistsWithCounts.map((artist) => (
-                        <div class="flex items-center gap-4 p-4 border-2 border-current hover:border-(--accent) hover:bg-(--bg-secondary) transition-colors group corner-accent">
-                            <img
-                                src={
-                                    artist.imageUrl || "/placeholder-artist.svg"
-                                }
-                                alt={artist.name}
-                                class="w-20 h-20 object-cover border-2 border-current group-hover:scale-105 transition-transform"
-                            />
-                            <div class="flex-1">
-                                <h3 class="font-bold text-lg link-accent">
-                                    {artist.name}
-                                </h3>
-                                <p class="text-sm opacity-60">
-                                    {t.adminUi.releasesCount.replace("{count}", String(artist.releaseCount))}
-                                </p>
-                            </div>
-                            <div class="flex gap-2">
-                                <a
-                                    href={getLocalizedPath(
-                                        `/artists/${artist.slug}`,
-                                        Astro,
-                                    )}
-                                    target="_blank"
-                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
-                                >
-                                    {t.adminUi.view}
-                                </a>
-                                <a
-                                    href={getLocalizedPath(
-                                        `/admin/artists/${artist.id}/edit`,
-                                        Astro,
-                                    )}
-                                    class="px-4 py-2 text-sm font-bold uppercase border border-current hover:bg-(--accent) hover:text-white hover:border-(--accent) transition-colors"
-                                >
-                                    {t.admin.edit}
-                                </a>
-                                <button
-                                    class="px-4 py-2 text-sm font-bold uppercase border-2 border-red-600 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
-                                    data-artist-id={artist.id}
-                                    data-artist-name={artist.name}
-                                    data-confirm-title={t.adminUi.deleteArtistTitle}
-                                    data-confirm-message={t.adminUi.deleteArtistMessage.replace("{name}", artist.name)}
-                                    data-error-message={t.adminUi.deleteArtistError}
-                                    onclick="deleteArtist(this)"
-                                >
-                                    {t.admin.delete}
-                                </button>
-                            </div>
-                        </div>
-                    ))
-                }
-            </div>
-
-            {
-                artistsWithCounts.length === 0 && (
-                    <div class="text-center py-12 border-2 border-dashed border-current opacity-50">
-                        <p class="font-mono text-sm uppercase mb-4">
-                            {t.adminUi.noArtists}
-                        </p>
-                        <a
-                            href={getLocalizedPath("/admin/artists/new", Astro)}
-                            class="btn-brutalist inline-block"
-                        >
-                            {t.admin.newArtist}
-                        </a>
-                    </div>
-                )
-            }
-        </div>
-    </section>
-</Layout>
+        )
+    }
+</AdminShell>
 
 <script is:inline>
     async function deleteArtist(button) {
