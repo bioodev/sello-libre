@@ -55,6 +55,11 @@ export default defineConfig({
       prefixDefaultLocale: false
     }
   },
+  // Precarga al pasar el ratón (hover); se excluyen /admin, /login, /api y descargas con data-astro-prefetch="false"
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover'
+  },
   experimental: {
     clientPrerender: true
   },

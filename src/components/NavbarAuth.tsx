@@ -25,6 +25,7 @@ export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
     return (
       <a
         href={loginUrl}
+        data-astro-prefetch="false"
         className="text-sm font-semibold uppercase hover:text-gray-600 dark:hover:text-gray-400 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors rounded"
         style={{ color: 'var(--text-primary)' }}
       >
@@ -38,6 +39,7 @@ export default function NavbarAuth({ loginUrl, adminUrl }: NavbarAuthProps) {
     <div className="flex items-center gap-1">
       <a
         href={adminUrl}
+        data-astro-prefetch="false"
         style={{ padding: '0.5rem' }}
         className="min-h-[36px] hover:bg-(--accent) hover:text-white dark:hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white rounded text-current transition-colors"
         aria-label="Admin"

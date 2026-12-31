@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import Navbar from "@/components/Navbar.astro";
 import Footer from "@/components/Footer.astro";
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 import AudioPlayer from "@/components/player/AudioPlayer";
 import { createDB } from "@/db";
 import { siteSettings } from "@/db/schema";
@@ -118,6 +118,8 @@ const schemaData = schema || defaultSchema;
     <script is:inline>
       // Apply theme immediately to prevent flash on first load
       (function () {
+        // `js` habilita el fade-in/skeleton de las portadas (sin JS se ven siempre)
+        document.documentElement.classList.add("js");
         if (
           localStorage.theme === "dark" ||
           (!("theme" in localStorage) &&
@@ -153,12 +155,77 @@ const schemaData = schema || defaultSchema;
       // Apply theme to the new document before swap
       document.addEventListener("astro:before-swap", (event) => {
         applyTheme(event.newDocument);
+        // El swap reemplaza las clases de <html>: conservar `js`
+        event.newDocument.documentElement.classList.add("js");
       });
 
       // Re-apply after page load (for non-transition navigations)
       document.addEventListener("astro:page-load", () => {
         applyTheme();
       });
+    </script>
+
+    <!-- Portadas: marca como cargadas (fade-in) o cae al placeholder si falla -->
+    <script>
+      function markLoaded(img) {
+        img.classList.add("is-loaded");
+      }
+      function onFail(img) {
+        const ph = img.dataset.placeholder;
+        if (ph && !img.src.endsWith(ph) && img.dataset.failed !== "1") {
+          img.dataset.failed = "1";
+          img.removeAttribute("srcset");
+          img.removeAttribute("sizes");
+          img.src = ph;
+        } else {
+          markLoaded(img);
+        }
+      }
+      // Sin precarga: /admin, /login, /api, área de artista y descargas (también en /en/...)
+      const NO_PREFETCH = /^(\/en)?\/(admin|login|artist|api)(\/|$)/;
+      function markNoPrefetch() {
+        document.querySelectorAll("a[href]").forEach((a) => {
+          if (a.dataset.astroPrefetch) return;
+          let path = "";
+          try {
+            path = new URL(a.href, location.href).pathname;
+          } catch {}
+          if (NO_PREFETCH.test(path) || a.hasAttribute("download")) {
+            a.dataset.astroPrefetch = "false";
+          }
+        });
+      }
+      function scanCovers() {
+        document.querySelectorAll("img[data-cover]").forEach((img) => {
+          if (img.classList.contains("is-loaded")) return;
+          if (img.complete) {
+            img.naturalWidth > 0 ? markLoaded(img) : onFail(img);
+          }
+        });
+      }
+      // load/error no burbujean: captura en document, una sola vez
+      document.addEventListener(
+        "load",
+        (e) => {
+          const t = e.target;
+          if (t instanceof HTMLImageElement && t.hasAttribute("data-cover")) markLoaded(t);
+        },
+        true,
+      );
+      document.addEventListener(
+        "error",
+        (e) => {
+          const t = e.target;
+          if (t instanceof HTMLImageElement && t.hasAttribute("data-cover")) onFail(t);
+        },
+        true,
+      );
+      document.addEventListener("astro:page-load", () => {
+        markNoPrefetch();
+        scanCovers();
+      });
+      markNoPrefetch();
+      scanCovers();
     </script>
 
     <!-- DNS Prefetch for performance -->
@@ -224,7 +291,7 @@ const schemaData = schema || defaultSchema;
       }}
     />
 
-    <ViewTransitions />
+    <ClientRouter />
   </head>
   <body>
     <!-- SVG Filters for liquid glass effect -->
