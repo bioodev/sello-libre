@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { X } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 
 const loginSchema = z.object({
-  email: z.string().email('Email inválido'),
+  email: z.string().email('Correo inválido'),
   password: z.string().min(6, 'Mínimo 6 caracteres'),
 })
 
@@ -55,21 +54,25 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Admin Login" size="sm">
+    <Modal isOpen={isOpen} onClose={onClose} title="Acceso de administración" closeLabel="Cerrar" size="sm">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div>
           <label htmlFor="email" className="block text-sm font-bold mb-1 uppercase">
-            Email
+            Correo
           </label>
           <input
             {...register('email')}
             type="email"
             id="email"
             autoComplete="email"
-            className="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            spellCheck={false}
+            autoCapitalize="none"
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? 'email-error' : undefined}
+            className="w-full bg-transparent border border-(--border-color) p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
           />
           {errors.email && (
-            <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>
+            <p id="email-error" role="alert" className="text-red-700 dark:text-red-400 text-sm mt-1">{errors.email.message}</p>
           )}
         </div>
 
@@ -82,15 +85,17 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
             type="password"
             id="password"
             autoComplete="current-password"
-            className="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            aria-invalid={errors.password ? true : undefined}
+            aria-describedby={errors.password ? 'password-error' : undefined}
+            className="w-full bg-transparent border border-(--border-color) p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
           />
           {errors.password && (
-            <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>
+            <p id="password-error" role="alert" className="text-red-700 dark:text-red-400 text-sm mt-1">{errors.password.message}</p>
           )}
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-600 text-red-600 p-3 text-sm">
+          <div role="alert" className="border border-red-600 text-red-700 dark:text-red-400 p-3 text-sm">
             {error}
           </div>
         )}
@@ -99,16 +104,16 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 border border-black py-2 px-4 font-bold hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            className="flex-1 border border-(--border-color) py-2 px-4 font-bold hover:bg-(--bg-secondary) focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
           >
-            Cancel
+            Cancelar
           </button>
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 bg-black text-white font-bold py-2 px-4 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="flex-1 bg-(--text-primary) text-(--bg-primary) font-bold py-2 px-4 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
           >
-            {isLoading ? 'Iniciando…' : 'Login'}
+            {isLoading ? 'Entrando…' : 'Entrar'}
           </button>
         </div>
       </form>

@@ -124,48 +124,28 @@ const icons = {
         )}
       </nav>
 
-      <!-- Zone 3: Social Icons -->
-      <div class="footer-social">
-        {socialLinks.length > 0 ? (
-          <>
-            {socialLinks.map(link => (
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="footer-social-link"
-                aria-label={link.name}
-                set:html={icons[link.icon]}
-              />
-            ))}
-          </>
-        ) : (
-          <>
-            <span
-              class="footer-social-link footer-social-link--disabled"
-              aria-label="Social networks not configured"
-              set:html={icons.discord}
+      <!-- Zone 3: Social Icons (solo si hay redes configuradas) -->
+      {socialLinks.length > 0 && (
+        <div class="footer-social">
+          {socialLinks.map(link => (
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-social-link"
+              aria-label={`${link.name} ${t.a11y.newTab}`}
+              set:html={icons[link.icon]}
             />
-            <span
-              class="footer-social-link footer-social-link--disabled"
-              aria-label="Social networks not configured"
-              set:html={icons.instagram}
-            />
-            <span
-              class="footer-social-link footer-social-link--disabled"
-              aria-label="Social networks not configured"
-              set:html={icons.youtube}
-            />
-          </>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
 
     <!-- Bottom row: Legal/Copyright (full width) -->
     <div class="footer-legal-row">
       <div class="footer-legal">
         <span>{footerText}</span>
-        <span class="footer-separator">•</span>
+        <span class="footer-separator" aria-hidden="true">•</span>
         <span>{t.footerDevelopedBy} <a href="https://github.com/bioodev/" target="_blank" rel="noopener" class="link-accent">Bioodev</a></span>
       </div>
       {settings?.catalogAttribution && (

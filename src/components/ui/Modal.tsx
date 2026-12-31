@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react'
+import { ReactNode, useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -9,7 +9,12 @@ interface ModalProps {
   children: ReactNode
   className?: string
   size?: 'sm' | 'md' | 'lg' | 'xl'
+  /** Etiqueta del botón de cierre (por defecto "Cerrar") */
+  closeLabel?: string
 }
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 export function Modal({
   isOpen,
@@ -17,18 +22,51 @@ export function Modal({
   title,
   children,
   className,
-  size = 'md'
+  size = 'md',
+  closeLabel = 'Cerrar',
 }: ModalProps) {
+  const titleId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
+    if (!isOpen) return
+    const opener = document.activeElement as HTMLElement | null
+    document.body.style.overflow = 'hidden'
+
+    // Foco inicial: primer control del contenido (o el propio diálogo)
+    const dialog = dialogRef.current
+    const first = dialog?.querySelector<HTMLElement>('input, select, textarea') ?? dialog?.querySelector<HTMLElement>(FOCUSABLE)
+    ;(first ?? dialog)?.focus()
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !dialog) return
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE))
+      if (items.length === 0) {
+        e.preventDefault()
+        return
+      }
+      const firstEl = items[0]
+      const lastEl = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault()
+        lastEl.focus()
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault()
+        firstEl.focus()
+      }
     }
+    document.addEventListener('keydown', onKey)
+
     return () => {
+      document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
+      opener?.focus?.()
     }
-  }, [isOpen])
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
@@ -45,8 +83,13 @@ export function Modal({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
         className={cn(
-          'w-full bg-white border-2 border-black shadow-lg',
+          'w-full bg-(--bg-primary) text-(--text-primary) border-2 border-(--border-color) shadow-lg focus:outline-none',
           sizeClasses[size],
           className
         )}
@@ -54,14 +97,15 @@ export function Modal({
       >
         {/* Header */}
         {title && (
-          <div className="flex justify-between items-center px-6 py-4 border-b border-black">
-            <h2 className="text-lg font-bold uppercase">{title}</h2>
+          <div className="flex justify-between items-center px-6 py-4 border-b border-(--border-color)">
+            <h2 id={titleId} className="text-lg font-bold uppercase">{title}</h2>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black rounded"
-              aria-label="Close modal"
+              className="p-2 hover:bg-(--bg-secondary) focus-visible:ring-2 focus-visible:ring-(--accent) rounded"
+              aria-label={closeLabel}
             >
-              <X size={20} />
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
         )}

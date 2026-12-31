@@ -1,27 +1,32 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { useEffect } from "astro:js";
+import { getTranslations } from "@/i18n/utils";
+
+const t = getTranslations(Astro);
+const f = t.loginForm;
 ---
 
-<Layout title="Login - Sello Libre">
+<Layout title={`${f.title} - Sello Libre`}>
   <section class="section flex items-center justify-center">
     <div class="w-full max-w-md">
       <div class=" p-8">
         <h1 class="text-2xl font-bold uppercase mb-6 text-center">
-          Admin Login
+          {f.title}
         </h1>
 
-        <form id="login-form" class="space-y-4" method="POST">
+        <form id="login-form" class="space-y-4" method="POST" data-submitting={f.submitting} data-submit={f.submit} data-error={f.error}>
           <div>
             <label for="email" class="block text-sm font-bold mb-1 uppercase">
-              Email
+              {f.email}
             </label>
             <input
               type="email"
               id="email"
               name="email"
               required
-              class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              spellcheck="false"
+              autocapitalize="none"
+              class="w-full bg-transparent border border-(--border-color) p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               autocomplete="email"
             />
           </div>
@@ -31,31 +36,30 @@ import { useEffect } from "astro:js";
               for="password"
               class="block text-sm font-bold mb-1 uppercase"
             >
-              Password
+              {f.password}
             </label>
             <input
               type="password"
               id="password"
               name="password"
               required
-              class="w-full border border-black p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              class="w-full bg-transparent border border-(--border-color) p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               autocomplete="current-password"
             />
           </div>
 
           <div
             id="error"
-            class="hidden bg-red-50 border border-red-600 text-red-600 p-3 text-sm"
-          >
-            Invalid email or password
-          </div>
+            role="alert"
+            class="hidden border border-red-600 text-red-700 dark:text-red-400 p-3 text-sm"
+          ></div>
 
           <button
             type="submit"
             id="submit-btn"
-            class="w-full bg-black text-white font-bold py-2 px-4 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            class="w-full bg-(--text-primary) text-(--bg-primary) font-bold py-2 px-4 disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2"
           >
-            Login
+            {f.submit}
           </button>
         </form>
       </div>
@@ -64,45 +68,56 @@ import { useEffect } from "astro:js";
 </Layout>
 
 <script>
-  const form = document.getElementById("login-form");
-  const errorDiv = document.getElementById("error");
-  const submitBtn = document.getElementById("submit-btn");
+  function initLogin() {
+    const form = document.getElementById("login-form") as HTMLFormElement | null;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    const errorDiv = document.getElementById("error");
+    const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
 
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const formData = new FormData(form);
-    const email = formData.get("email");
-    const password = formData.get("password");
-
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Logging in...";
+    function showError(message: string) {
+      if (!errorDiv) return;
+      errorDiv.textContent = message;
+      errorDiv.classList.remove("hidden");
+      document.getElementById("email")?.focus();
     }
 
-    try {
-      const response = await fetch("/api/auth/sign-in/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorDiv?.classList.add("hidden");
 
-      if (response.ok) {
-        window.location.href = "/admin";
-      } else {
-        const json = await response.json();
-        errorDiv?.classList.remove("hidden");
-        if (json.message && errorDiv) {
-          errorDiv.textContent = json.message;
+      const formData = new FormData(form);
+      const email = formData.get("email");
+      const password = formData.get("password");
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = form.dataset.submitting || "";
+      }
+
+      try {
+        const response = await fetch("/api/auth/sign-in/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
+        if (response.ok) {
+          window.location.href = "/admin";
+        } else {
+          const json = await response.json().catch(() => ({}));
+          showError(json.message || form.dataset.error || "");
+        }
+      } catch {
+        showError(form.dataset.error || "");
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = form.dataset.submit || "";
         }
       }
-    } catch {
-      errorDiv?.classList.remove("hidden");
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Login";
-      }
-    }
-  });
+    });
+  }
+  initLogin();
+  document.addEventListener("astro:page-load", initLogin);
 </script>
