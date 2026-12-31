@@ -12,6 +12,7 @@ npm run db:seed         # datos ficticios (scripts/seed.sql)
 npm run dev             # Astro en http://localhost:8788 (R2 remoto: requiere wrangler login)
 npm run build           # compila a dist/ (debe pasar antes de cada commit)
 npm run typecheck       # tsc --noEmit (hoy con errores conocidos)
+npm run og:build        # regenera public/og.png (1200x630; node scripts/build-og.mjs, descarga fuentes OFL)
 npm run audit:osv       # vulnerabilidades de dependencias (requiere el binario osv-scanner)
 ```
 
@@ -24,6 +25,7 @@ pedido explícito.
 - `src/db/schema.ts` esquema Drizzle; `migrations/` SQL de D1 (numeradas, nunca editar una ya
   aplicada en producción salvo datos iniciales).
 - `src/middleware.ts` sesión, control de acceso a `/admin` y `/api/admin`, CSRF y cabeceras de seguridad.
+- `src/lib/seo.ts` (metas, licencias CC, Markdown seguro) y `catalog.ts` (consultas públicas y `.md`): usados por Layout, `sitemap.xml`, `llms.txt` y `[slug].md`.
 - `src/lib/security.ts`, `sanitize.ts`, `session.ts`, `rate-limit.ts`: utilidades de seguridad (hosts permitidos, saneado de HTML, cookie, límite de intentos).
 - `src/i18n/locales/{es,en}.json` textos; español por defecto.
 

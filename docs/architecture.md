@@ -69,7 +69,9 @@ con Workers.
 | `/api/auth/me` | Estado de sesión para el cliente |
 | `/api/youtube/videos` | Últimos videos de un canal vía RSS |
 | `/api/admin/*` | CRUD, ajustes, subida, importación, migración a R2 y de URLs |
-| `/api/sitemap.xml`, `/api/robots.txt` | SEO |
+| `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt` | SEO y agentes (ver «SEO, Open Graph y Markdown») |
+| `/api/sitemap.xml` | Redirección 301 a `/sitemap.xml` |
+| `/releases/[slug].md`, `/artists/[slug].md` (y `/en/...`) | Versión Markdown |
 
 ### Cliente
 
@@ -158,3 +160,32 @@ y no deben renombrarse:
 `wrangler pages secret put` o en `.dev.vars` en local. `R2_PUBLIC_URL` indica el dominio público del
 bucket y no está en el código. R2 está en modo `remote = true`, por lo que el desarrollo local usa el bucket
 real.
+
+## SEO, Open Graph y Markdown para agentes
+
+- **Metas** (`src/layouts/Layout.astro`): props opcionales `ogImage`, `ogImageWidth/Height`,
+  `ogImageAlt`, `ogType` y `markdownHref`. Por defecto `og:image` es `/og.png` (1200×630,
+  generada con `node scripts/build-og.mjs`) con URL absoluta desde `siteUrl`. Los lanzamientos usan
+  `og:type=music.album` y su portada (`cover_medium_url` 800 px, luego miniatura 400 px, luego
+  miniatura de archive.org; un SVG o la ausencia de portada cae a `/og.png`); los artistas, su imagen.
+  `twitter:card` es `summary_large_image` con la imagen genérica y `summary` con portadas cuadradas.
+  `twitter:site` se deriva de `twitterUrl` (x.com/twitter.com) y se omite si no hay usuario.
+  También `og:image:alt`, `og:site_name`, `og:locale` y `og:locale:alternate`.
+- **JSON-LD** (`components/seo/JsonLd.astro`, serializado con `jsonForScript`): `MusicAlbum` en
+  lanzamientos (artistas, fecha, pistas como `ItemList` de `MusicRecording` con duración ISO 8601,
+  licencia CC) y `MusicGroup` con sus `album` en artistas; el resto de páginas, `WebPage`, más
+  `Organization`. Solo campos que existen en la BD.
+- **Sitemap** (`src/pages/sitemap.xml.ts`): portada, listados, `about`, cada lanzamiento `published`
+  sin borrar y cada artista sin borrar, en es y en, con `xhtml:link` y `lastmod` (`updated_at`).
+- **robots.txt** (`src/pages/robots.txt.ts`, sustituye al estático): `Allow: /`, bloquea admin, login y
+  `/api/` salvo `/api/files/` e `/api/image/` (portadas), y declara `Sitemap: <siteUrl>/sitemap.xml`.
+  Con `DEMO_MODE` no se cierra nada: el `noindex` va en la cabecera `X-Robots-Tag` (middleware).
+- **Markdown** (`src/lib/catalog.ts`, rutas `[slug].md.ts`): `text/markdown; charset=utf-8` con datos,
+  licencia, pistas, enlaces y atribución del catálogo; la descripción se limpia de HTML crudo
+  (`safeMarkdown`). 404 si no está publicado. `[slug].md` es más específico que `[slug]`, así que
+  slugs con puntos siguen sirviendo HTML. Las páginas enlazan su `.md` con `rel="alternate"`.
+- **llms.txt / llms-full.txt**: índice según llmstxt.org y catálogo concatenado (tope de 100
+  lanzamientos y ~400 KB).
+- **Caché y middleware**: estas respuestas llevan `Cache-Control: public, max-age=300` (el middleware
+  solo toca HTML) y reciben las mismas cabeceras de seguridad y `X-Robots-Tag`. Los enlaces a
+  `.md/.txt/.xml` quedan fuera del prefetch (`NO_PREFETCH` en Layout).

@@ -43,7 +43,11 @@ Las capturas usan los datos ficticios de `scripts/seed.sql`.
 - **Registro de artistas.** Cuentas con rol `artist`, separadas del rol `admin`.
 - **Videos de YouTube.** Muestra los últimos videos de un canal a partir de su RSS público.
 - **Bilingüe.** Español por defecto y rutas en inglés bajo `/en/`.
-- **SEO y PWA.** `sitemap.xml`, `robots.txt`, JSON-LD, manifiesto y service worker.
+- **SEO.** `/sitemap.xml` (es/en con alternates y `lastmod`), `robots.txt` dinámico, metas Open Graph y
+  Twitter por página (portada del lanzamiento o `/og.png`) y JSON-LD `MusicAlbum`/`MusicGroup`.
+- **Agentes de IA.** `/llms.txt` y `/llms-full.txt`, y versión Markdown de cada lanzamiento y artista
+  publicados añadiendo `.md` a la URL (`/releases/<slug>.md`, también bajo `/en/`).
+- **PWA.** Manifiesto y service worker.
 - **Diseño** minimalista en blanco y negro, con modo oscuro.
 
 ## Arquitectura
