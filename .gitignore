@@ -50,3 +50,4 @@ temp/
 /data/*.db
 /releases/
 docs/notas/
+__pycache__/

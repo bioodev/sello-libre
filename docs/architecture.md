@@ -189,3 +189,9 @@ real.
 - **Caché y middleware**: estas respuestas llevan `Cache-Control: public, max-age=300` (el middleware
   solo toca HTML) y reciben las mismas cabeceras de seguridad y `X-Robots-Tag`. Los enlaces a
   `.md/.txt/.xml` quedan fuera del prefetch (`NO_PREFETCH` en Layout).
+
+## Frontend: fuentes y panel admin
+
+- Fuentes autoalojadas (Bebas Neue, Space Grotesk, JetBrains Mono; OFL, licencias en `public/fonts/LICENSE-OFL.txt`), `@font-face` con `font-display: swap` en `global.css`; la CSP ya no admite Google Fonts.
+- Panel admin: mensajes y confirmaciones accesibles. Páginas Astro con `AdminUiHost.astro` + `public/js/admin-ui.js` (`window.AdminUI`: `notify`, `confirm` con `<dialog>`, errores por campo); islas React con `ui/Modal` y `ui/ConfirmDialog`. No se usa `alert()`/`confirm()`.
+- Portadas: `src/lib/cover.ts` (fuentes de imagen) y `src/lib/cover-pick.ts` (elección de la portada frontal en archive.org; ver `docs/importar-netlabels.md`).

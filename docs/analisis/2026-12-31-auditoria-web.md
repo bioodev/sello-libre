@@ -59,14 +59,14 @@ Verificado en local (`wrangler pages dev`, D1 local, sin tocar producción). Lig
 | M2 contraste (insignias, btn-accent) | corregido | b443bbe |
 | M3 iconos falsos del pie | corregido | f874e06 |
 | M4 objetivos táctiles | corregido en cabecera, enlaces de artista y player | b443bbe, 40a3f37 |
-| M5 i18n | parcial: ReleasePage, ArtistsPage, menú, player, login, título/meta de `/en/`; pendiente ArtistPage, admin, resto de páginas |  40a3f37 |
-| M6 fuentes | corregido (preconnect + link con swap; no autoalojadas) | 40a3f37 |
+| M5 i18n | parcial: ReleasePage, ArtistsPage, ArtistPage, menú, player, login, título/meta de `/en/`, listas y editor de admin (claves `adminUi`, `artistPage`); pendiente resto de páginas admin (dashboard, importar, ajustes) y `/artist/*` | 40a3f37, 03a471a |
+| M6 fuentes | corregido: autoalojadas en `public/fonts` (OFL, latin, swap, preload de título y cuerpo); sin Google Fonts ni en la CSP | 57b24e1 |
 | M7 theme-color | corregido (metas con media y actualización al cambiar tema); `manifest.json` sin tocar | 40a3f37 |
-| M8 encabezados / `…` | parcial: «Release Info» ya no es h3, `tabular-nums`, `alt=""` en tarjetas; pendiente `…` en admin | b443bbe |
+| M8 encabezados / `…` | parcial: «Release Info» ya no es h3, `tabular-nums`, `alt=""` en tarjetas; `…` tipográfico en textos visibles | b443bbe |
 | M9 service worker | parcial: quitado `console.log`; estrategia de `/` pendiente | 40a3f37 |
-| M10 `transition: all` | pendiente | |
+| M10 `transition: all` | corregido (propiedades concretas en CSS y clases `transition-colors`/`transition-[width]`) | d256869 |
 | B1-B7 | pendientes (B4 parcial: `touch-action: manipulation` global y `overscroll-contain` en lista del player; B6 parcial: `auth/me` diferido) | |
-| Trabajo mayor: admin, `alert()`, cache en el borde, `client:idle`, autoalojar fuentes | pendiente | |
+| Trabajo mayor | `alert()`/`confirm()` del admin sustituidos por regiones `role=status/alert`, `<dialog>`/`Modal` y errores por campo (10aacdf); `client:idle` en player y auth, `client:visible` en YouTube (4e859c1); fuentes autoalojadas (57b24e1). Pendiente: cache en el borde, revisión manual del admin con sesión, remedir LCP en producción. LCP local móvil (CPU 4x, Fast 3G, datos de demo): 832–1316 ms antes, 966–1219 ms después (ruido mayor que el efecto; el render delay de ~0,6 s domina y no depende de la imagen) | 10aacdf, 4e859c1 |
 
 ## 2. Hallazgos priorizados
 
