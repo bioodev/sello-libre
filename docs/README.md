@@ -3,6 +3,9 @@
 ## Referencia
 
 - [context.md](context.md): propósito, audiencia, alcance y glosario.
+- [features.md](features.md): detalle de cada función.
+- [installation.md](installation.md): primer administrador, configuración y despliegue.
+- [limitations.md](limitations.md): límites y pruebas.
 - [design.md](design.md): sistema de diseño y pantallas del panel de administración.
 - [architecture.md](architecture.md): componentes, datos, dependencias e infraestructura.
 - [arquitectura.trama](arquitectura.trama): fuente del diagrama (`img/arquitectura.svg`).

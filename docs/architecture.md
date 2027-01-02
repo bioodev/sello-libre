@@ -199,3 +199,23 @@ real.
 - Fuentes autoalojadas (Bebas Neue, Space Grotesk, JetBrains Mono; OFL, licencias en `public/fonts/LICENSE-OFL.txt`), `@font-face` con `font-display: swap` en `global.css`; la CSP ya no admite Google Fonts.
 - Panel admin: mensajes y confirmaciones accesibles. Páginas Astro con `AdminUiHost.astro` + `public/js/admin-ui.js` (`window.AdminUI`: `notify`, `confirm` con `<dialog>`, errores por campo); islas React con `ui/Modal` y `ui/ConfirmDialog`. No se usa `alert()`/`confirm()`.
 - Portadas: `src/lib/cover.ts` (fuentes de imagen) y `src/lib/cover-pick.ts` (elección de la portada frontal en archive.org; ver `docs/importar-netlabels.md`).
+
+## Estructura
+
+- `src/pages/`: rutas de Astro. Público en la raíz y en `en/`, panel en `admin/`, panel del artista
+  en `artist/` y API en `api/` (`admin/`, `auth/`, `stream/`, `files/`, `image/`, `youtube/`).
+- `src/components/`: componentes de Astro y React (`player/`, `admin/`, `pages/`, `ui/`, `seo/`).
+- `src/db/`: esquema de Drizzle y cliente de D1.
+- `src/lib/`: importación de netlabels, R2, Markdown, YouTube y utilidades.
+- `src/i18n/`: textos en español e inglés.
+- `src/data/pueblo-nuevo-muestra.json`: muestra de importación (ver abajo).
+- `migrations/`: migraciones SQL de D1.
+- `scripts/`: datos de ejemplo, importación, raspado de archive.org y migración de URLs.
+- `docs/`: documentación ([índice](README.md)).
+
+### Datos de ejemplo de Pueblo Nuevo
+
+`src/data/pueblo-nuevo-muestra.json` contiene los metadatos públicos de tres lanzamientos del netlabel
+chileno Pueblo Nuevo, tomados de archive.org y publicados con licencia CC BY-NC-SA 4.0. Los audios y
+las portadas no están en el repositorio: se enlazan en archive.org. El importador del panel usa esta
+muestra; para un catálogo completo se genera el JSON con `scripts/scrape-netlabel.py`.
