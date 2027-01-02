@@ -61,10 +61,14 @@ con Workers.
 
 ### API
 
+El audio sin publicar (borrador, oculto, borrado o sin pista) solo se entrega a admin, con
+`Cache-Control: private, no-store`; al resto se responde 404 (`src/lib/audio-access.ts`). El control es
+de la aplicación: no cubre un acceso público `r2.dev` activado en el bucket.
+
 | Ruta | Función |
 |---|---|
-| `/api/stream/[id]` | Audio de lanzamientos publicados desde R2; si falla, desde `fallbackUrl` (https, hosts permitidos) |
-| `/api/files/[...path]` | Archivos de R2 con caché y ETag; solo imagen raster y audio inline, el resto como descarga |
+| `/api/stream/[id]` | Audio desde R2; si falla, desde `fallbackUrl` (https, hosts permitidos). Sin publicar, solo admin. También acepta una clave R2 de audio, con la misma regla |
+| `/api/files/[...path]` | Archivos de R2 con caché y ETag; solo imagen raster y audio inline, el resto como descarga. Audio sin publicar, solo admin |
 | `/api/image/[...path]` | Proxy de imágenes de hosts permitidos (https, 10 MB, sin SVG) |
 | `/api/auth/me` | Estado de sesión para el cliente |
 | `/api/youtube/videos` | Últimos videos de un canal vía RSS |

@@ -34,7 +34,7 @@
 | 20 | Baja | `robots.txt` solo dinámico en `/api/robots.txt`. | `api/robots.txt.ts` | Los rastreadores no lo ven y indexan `/login`, `/admin`. | C: `public/robots.txt`; en `DEMO_MODE` además `X-Robots-Tag: noindex`. |
 | 21 | Baja | Cookie con nombre antiguo y sin prefijo `__Host-`. | `lib/session.ts` | Sin impacto directo. | A: cambiar el nombre rompería sesiones; documentado en AGENTS.md. |
 | 22 | Baja | Registro (si se activa): el mensaje "Email already registered" enumera cuentas; el reclamo de perfiles sigue sin verificación. | `register-artist.ts` | Solo con `ALLOW_ARTIST_REGISTRATION="true"`. | A: por eso está apagado por defecto. |
-| 23 | Baja | Las rutas de lectura pública de R2 no distinguen borradores: `/api/files/<clave>` sirve cualquier objeto si se conoce la clave. | `files/[...path].ts` | Las claves llevan UUID (no adivinables). | A. |
+| 23 | Baja | Las rutas de lectura pública de R2 no distinguen borradores: `/api/files/<clave>` sirve cualquier objeto si se conoce la clave. | `files/[...path].ts` | Las claves subidas desde el panel llevan UUID, pero las migradas desde archive.org son `tracks/<lanzamiento>/<pista>.mp3` (adivinables). | C (2027-01-02) para audio: sin publicar, solo admin (`lib/audio-access.ts`), también en `/api/stream/<clave>`. A: portadas e imágenes siguen sin distinguir borradores. |
 | 24 | Info | Dependencias: OSV bajó de 174 a 29 avisos (2026-12-30, ver [análisis OSV](2026-12-30-osv-scanner.md)); el resto exige Astro 6 y adaptador mayor. Se añadió `xss` (sin avisos conocidos en esta fecha). | `package.json` | Vulnerabilidades de Astro/Vite/Hono en producción. | A: pendiente la migración mayor; reevaluar con `npm run audit:osv`. |
 
 ## Revisado sin hallazgo

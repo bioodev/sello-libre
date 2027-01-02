@@ -175,8 +175,10 @@ muestra; para un catálogo completo se genera el JSON con `scripts/scrape-netlab
 
 ## Pruebas
 
-No hay pruebas automatizadas. Las comprobaciones disponibles son:
+Solo hay pruebas automatizadas del control de acceso al audio. Las comprobaciones disponibles son:
 
+- `npm test`: ejecuta las rutas de audio sobre SQLite en memoria y un bucket simulado (Node 22.15 o
+  superior; no usa Cloudflare).
 - `npm run build`: compila sin errores.
 - `npm run typecheck`: hoy informa errores de tipos (sobre todo `locals.db as any` y cuerpos JSON sin
   tipar); el build no depende de él.
@@ -185,7 +187,7 @@ No hay pruebas automatizadas. Las comprobaciones disponibles son:
 
 - Demo de portafolio, sin versiones publicadas. Para un uso real se recomienda otra arquitectura
   (estática con CMS en git): ver [ADR 0001](docs/adr/0001-mantener-ssr-cloudflare-como-demo-vs-cms-git.md).
-- Sin pruebas automatizadas, y `tsc` no pasa limpio.
+- Pruebas automatizadas solo del acceso al audio, y `tsc` no pasa limpio.
 - Dependencias: OSV-Scanner (2026-12-30) bajó de 174 a 29 avisos; el resto exige Astro 6 (ver [docs/analisis/2026-12-30-osv-scanner.md](docs/analisis/2026-12-30-osv-scanner.md)).
 - `npm run dev` usa el bucket R2 remoto (`remote = true` en `wrangler.toml`), así que necesita
   `wrangler login`. Sin cuenta, cambiar a `remote = false` localmente para usar un R2 simulado.

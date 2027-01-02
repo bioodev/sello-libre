@@ -2,11 +2,12 @@ import { createDB } from '@/db'
 import { tracks, releases } from '@/db/schema'
 import { and, eq, isNull } from 'drizzle-orm'
 import type { APIRoute } from 'astro'
+import { PRIVATE_CACHE, hasAudioPrefix, isPublishedAudioKey } from '@/lib/audio-access'
 import { AUDIO_TYPES, allowedRemoteHosts, baseType, envOf, fetchAllowed, isSafeObjectKey } from '@/lib/security'
 
 // Stream audio with R2 primary, archive.org fallback.
 // La clave "directa" de R2 solo admite los prefijos que genera la app para audio.
-const AUDIO_KEY_PREFIXES = ['track/', 'tracks/']
+// Sin publicar, solo para admin (ver lib/audio-access).
 
 function audioHeaders(contentType: string | null | undefined, cache: string): Headers {
   const type = baseType(contentType)
@@ -27,13 +28,18 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
 
   if (!/^\d+$/.test(key)) {
     // Acceso directo por clave de R2 (compatibilidad): solo audio bajo prefijos conocidos
-    if (!isSafeObjectKey(key) || !AUDIO_KEY_PREFIXES.some((p) => key.startsWith(p))) {
+    if (!isSafeObjectKey(key) || !hasAudioPrefix(key)) {
       return new Response('Not Found', { status: 404 })
     }
+    const isPublic = await isPublishedAudioKey(locals.db, key)
+    if (!isPublic && locals.user?.role !== 'admin') return new Response('Not Found', { status: 404 })
     const object = await locals.bucket.get(key)
     if (!object) return new Response('Not Found', { status: 404 })
     return new Response(object.body, {
-      headers: audioHeaders(object.httpMetadata?.contentType, 'public, max-age=31536000, immutable'),
+      headers: audioHeaders(
+        object.httpMetadata?.contentType,
+        isPublic ? 'public, max-age=31536000, immutable' : PRIVATE_CACHE,
+      ),
     })
   }
 
@@ -47,6 +53,8 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
       id: tracks.id,
       fileKeyR2: tracks.fileKeyR2,
       fallbackUrl: tracks.fallbackUrl,
+      status: releases.status,
+      deletedAt: releases.deletedAt,
     })
     .from(tracks)
     .innerJoin(releases, eq(tracks.releaseId, releases.id))
@@ -61,12 +69,17 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
     return new Response('Track not found', { status: 404 })
   }
 
+  const isPublic = track.status === 'published' && track.deletedAt == null
+
   if (track.fileKeyR2 && isSafeObjectKey(track.fileKeyR2)) {
     try {
       const object = await locals.bucket.get(track.fileKeyR2)
       if (object) {
         return new Response(object.body, {
-          headers: audioHeaders(object.httpMetadata?.contentType, 'public, max-age=31536000, immutable'),
+          headers: audioHeaders(
+            object.httpMetadata?.contentType,
+            isPublic ? 'public, max-age=31536000, immutable' : PRIVATE_CACHE,
+          ),
         })
       }
     } catch (error) {
@@ -82,7 +95,7 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
       })
 
       if (response && (response.ok || response.status === 206)) {
-        const headers = audioHeaders(response.headers.get('Content-Type'), 'public, max-age=86400')
+        const headers = audioHeaders(response.headers.get('Content-Type'), isPublic ? 'public, max-age=86400' : PRIVATE_CACHE)
         for (const h of ['Content-Range', 'Content-Length']) {
           const v = response.headers.get(h)
           if (v) headers.set(h, v)

@@ -1,10 +1,12 @@
 import type { APIRoute } from 'astro'
+import { PRIVATE_CACHE, hasAudioPrefix, isPublishedAudioKey } from '@/lib/audio-access'
 import { baseType, isSafeObjectKey, safeServeHeaders } from '@/lib/security'
 
 /**
  * Sirve archivos de R2 (portadas, imágenes, audio).
  *
  * Seguridad:
+ * - El audio sin publicar solo se entrega a admin (ver lib/audio-access).
  * - Clave validada (sin `..`, sin barras iniciales ni caracteres de control).
  * - Solo imagen raster y audio se sirven inline con su tipo; cualquier otro tipo guardado
  *   (HTML, SVG, ...) sale como application/octet-stream con Content-Disposition: attachment.
@@ -30,11 +32,22 @@ export const GET: APIRoute = async ({ params, locals, request }) => {
     }
 
     const storedType = baseType(object.httpMetadata?.contentType)
+    // Audio por prefijo o por tipo; se responde igual que si no existiera
+    let isPrivate = false
+    if (hasAudioPrefix(path) || storedType.startsWith('audio/')) {
+      isPrivate = !(await isPublishedAudioKey(locals.db, path))
+      if (isPrivate && locals.user?.role !== 'admin') {
+        return new Response('File not found', { status: 404 })
+      }
+    }
+
     const headers = safeServeHeaders(storedType, path.split('/').pop() || 'download')
     const servedType = baseType(headers.get('Content-Type'))
     headers.set('ETag', object.httpEtag)
 
-    if (servedType.startsWith('image/')) {
+    if (isPrivate) {
+      headers.set('Cache-Control', PRIVATE_CACHE)
+    } else if (servedType.startsWith('image/')) {
       headers.set('Cache-Control', 'public, max-age=31536000, immutable')
     } else if (servedType.startsWith('audio/')) {
       headers.set('Cache-Control', 'public, max-age=604800')
