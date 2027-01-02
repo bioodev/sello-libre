@@ -58,7 +58,7 @@ El diagrama se genera con [Trama](https://github.com/bioodev/trama) desde [docs/
 
 Astro renderiza en el servidor (adaptador de Cloudflare) y React se usa en islas: reproductor,
 formularios del panel e importador. El middleware lee la cookie de sesión, valida la sesión en D1 y
-exige rol `admin` en `/admin` y `/api/admin`. El detalle está en
+exige rol `admin` en `/admin`, `/en/admin` y `/api/admin`. El detalle está en
 [docs/architecture.md](docs/architecture.md).
 
 ## Requisitos

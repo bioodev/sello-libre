@@ -29,7 +29,7 @@ Navegador ── Cloudflare Pages (Astro SSR + middleware)
 - Añade a toda respuesta SSR CSP, `X-Frame-Options`, `Referrer-Policy`, `nosniff`,
   `Permissions-Policy` y HSTS (https); con `DEMO_MODE`, `X-Robots-Tag: noindex`. `public/_headers`
   cubre solo los estáticos.
-- Exige rol `admin` en `/admin/**` (redirige) y `/api/admin/**` (401/403). Compara la ruta real y el
+- Exige rol `admin` en `/admin/**` y `/en/admin/**` (redirige) y `/api/admin/**` (401/403). Compara la ruta real y el
   patrón de ruta para que rutas codificadas no salten el control. `/api/admin/init` queda fuera del
   control de sesión porque se usa antes de que exista ningún usuario; se protege con su propio secreto.
 

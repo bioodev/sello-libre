@@ -24,7 +24,7 @@ pedido explícito.
 - `src/pages/` rutas (público, `en/`, `admin/`, `artist/`, `api/`); `src/components/` Astro y React.
 - `src/db/schema.ts` esquema Drizzle; `migrations/` SQL de D1 (numeradas, nunca editar una ya
   aplicada en producción salvo datos iniciales).
-- `src/middleware.ts` sesión, control de acceso a `/admin` y `/api/admin`, CSRF y cabeceras de seguridad.
+- `src/middleware.ts` sesión, control de acceso a `/admin`, `/en/admin` y `/api/admin`, CSRF y cabeceras de seguridad.
 - `src/lib/seo.ts` (metas, licencias CC, Markdown seguro) y `catalog.ts` (consultas públicas y `.md`): usados por Layout, `sitemap.xml`, `llms.txt` y `[slug].md`.
 - `src/lib/security.ts`, `sanitize.ts`, `session.ts`, `rate-limit.ts`: utilidades de seguridad (hosts permitidos, saneado de HTML, cookie, límite de intentos).
 - `src/i18n/locales/{es,en}.json` textos; español por defecto.

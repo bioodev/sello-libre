@@ -146,7 +146,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const user = context.locals.user
   const isAdmin = user?.role === 'admin'
 
-  if (under('/admin') && !isAdmin) {
+  if ((under('/admin') || under('/en/admin')) && !isAdmin) {
     const target = user ? '/artist/dashboard' : '/login'
     return withSecurityHeaders(Response.redirect(new URL(target, request.url), 302), request, noindex)
   }
